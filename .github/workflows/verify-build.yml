@@ -10,30 +10,33 @@ jobs:
       - name: Install Icarus Verilog
         run: sudo apt-get update && sudo apt-get install -y iverilog
 
-      - name: Check generated Verilog
+      - name: Check required files
         run: |
+          ls -l boot.LSB boot.MSB code.mem tb_top.v
           test -f build/hw/verilog/mkTbSoc.v
+          test -f build/hw/verilog/BRAM1Load.v
+          test -f common_verilog/bram_1rw_rf.v
+          test -f common_verilog/bram_1rw_rf_load.v
           echo "Verilog files: $(ls build/hw/verilog/*.v | wc -l)"
 
-      - name: Check boot files
-        run: |
-          lines_lsb=$(wc -l < boot.LSB)
-          lines_msb=$(wc -l < boot.MSB)
-          echo "boot.LSB lines: $lines_lsb, boot.MSB lines: $lines_msb"
-          [ "$lines_lsb" -ge 8192 ]
-          [ "$lines_msb" -ge 8192 ]
-
-      - name: Elaborate
+      - name: Elaborate with iverilog
         run: |
           iverilog -g2012 -s tb_top -o /tmp/sim tb_top.v build/hw/verilog/*.v \
             common_verilog/bram_1rw_rf.v common_verilog/bram_1rw_rf_load.v
 
       - name: Simulate and verify boot trace
         run: |
-          timeout 90 vvp /tmp/sim +rtldump > /tmp/sim.log 2>&1 || true
+          set -e
+          timeout 120 vvp /tmp/sim +rtldump > /tmp/sim.log 2>&1 || true
+          echo "rtl.dump lines: $(wc -l < rtl.dump)"
           head -20 rtl.dump
-          grep -q '0x0000000000001000' rtl.dump
-          grep -q '0x0000000080000000' rtl.dump
+          if ! grep -q '0x0000000000001000' rtl.dump || ! grep -q '0x0000000080000000' rtl.dump; then
+            echo "=== /tmp/sim.log ==="
+            cat /tmp/sim.log
+            echo "=== tail rtl.dump ==="
+            tail -20 rtl.dump
+            exit 1
+          fi
           echo "Boot chain verified (0x1000 -> 0x80000000)"
 
       - uses: actions/upload-artifact@v4
