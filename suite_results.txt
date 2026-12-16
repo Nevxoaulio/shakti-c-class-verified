@@ -15,7 +15,7 @@ PASS  rv64ui-p-blt
 PASS  rv64ui-p-bltu
 PASS  rv64ui-p-bne
 PASS  rv64ui-p-fence
-PASS  rv64ui-p-fence
+PASS  rv64ui-p-fence_i
 PASS  rv64ui-p-jal
 PASS  rv64ui-p-jalr
 PASS  rv64ui-p-lb
@@ -27,7 +27,7 @@ PASS  rv64ui-p-lhu
 PASS  rv64ui-p-lui
 PASS  rv64ui-p-lw
 PASS  rv64ui-p-lwu
-FAIL  rv64ui-p-ma_data    (tohost=0x539; misaligned accesses trap per RISC-V spec §2.6 - no split-access LSU in this config)
+FAIL  rv64ui-p-ma_data    (tohost=0x539; traps misaligned accesses per RISC-V spec 2.6; split-access LSU not implemented)
 PASS  rv64ui-p-or
 PASS  rv64ui-p-ori
 PASS  rv64ui-p-sb
@@ -56,3 +56,4 @@ PASS  rv64ui-p-subw
 PASS  rv64ui-p-sw
 PASS  rv64ui-p-xor
 PASS  rv64ui-p-xori
+=== SUMMARY: PASS=54 FAIL=1 ===

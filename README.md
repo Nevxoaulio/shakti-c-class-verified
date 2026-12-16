@@ -1,30 +1,37 @@
 <div class="title-block" style="text-align: center;" align="center">
 
 [![License](https://img.shields.io/badge/License-BSD%203--Clause-blue.svg)](LICENSE.iitm)
-[![Verified Build](https://github.com/Nevxoaulio/shakti-c-class-verified/actions/workflows/verify.yml/badge.svg)](https://github.com/Nevxoaulio/shakti-c-class-verified/actions/workflows/verify.yml)
-# C-Class Core Generator — Verified BSC 2026.01 Build
+[![Verify Build](https://github.com/Nevxoaulio/shakti-c-class-verified/actions/workflows/verify.yml/badge.svg)](https://github.com/Nevxoaulio/shakti-c-class-verified/actions/workflows/verify.yml)
+# Shakti C-Class RISC-V — Verified BSC 2026.01 Build
 </div>
 
 ---
 
-## Verified Build & Boot Trace (BSC 2026.01 + Icarus Verilog)
+## Verified Build, Boot & Test Suite (BSC 2026.01 + Icarus Verilog)
 
-This fork adds the fixes required to build and boot the Shakti **C-Class** RISC-V core cleanly on modern Ubuntu 24.04 with Bluespec `bsc 2026.01` and Icarus Verilog.
+Verified build of the **Shakti C-Class** RISC-V core from Bluespec BSV sources on Ubuntu 24.04 with **BSC 2026.01** and **Icarus Verilog**.
+
+### Verified Boot Trace (`vvp sim +rtldump`)
 
 ~~~text
-core 0: 3 0x0000000000001000 (0x800002b7) x5 0xffffffff80000000   # lui  t0, 0x80000 (RV64 sign-ext)
-core 0: 3 0x0000000000001004 (0x02029293) x5 0x8000000000000000   # slli t0, 32
-core 0: 3 0x0000000000001008 (0x0202d293) x5 0x0000000080000000   # srli t0, 32
-core 0: 3 0x000000000000100c (0x00028067)                          # jr   t0
-core 0: 3 0x0000000080000000 (0x00000013)                          # nop  (code.mem entry)
-core 0: 3 0x0000000080000004 (0x00000013)                          # nop
-core 0: 3 0x0000000080000008 (0x00000013)                          # nop
-core 0: 3 0x000000008000000c (0x00000013)                          # nop
-core 0: 3 0x0000000080000010 (0xffdff06f)                          # jal  x0, -4
-core 0: 3 0x000000008000000c (0x00000013)                          # loops
+core   0: 3 0x0000000000001000 (0x800002b7) x5 0xffffffff80000000   # lui  t0, 0x80000 (RV64 sign-ext)
+core   0: 3 0x0000000000001004 (0x02029293) x5 0x8000000000000000   # slli t0, 32
+core   0: 3 0x0000000000001008 (0x0202d293) x5 0x0000000080000000   # srli t0, 32
+core   0: 3 0x000000000000100c (0x00028067)                          # jr   t0
+core   0: 3 0x0000000080000000 (0x0500006f)                          # j    +0x50 (rv64ui-p-add entry)
+core   0: 3 0x0000000080000050 (0x00000093) x1 0x0000000000000000    # reg init
 ~~~
 
-### Quick Start
+### Verified `rv64ui-p` Test Suite: **54 / 55 PASS**
+
+- **54 PASS**: All RV64I ALU, branches, loads/stores, shifts, `jal/jalr`, `fence`, `fence_i`, `ld_st`, `simple`, etc.
+- **1 FAIL**: `rv64ui-p-ma_data` (`tohost = 0x539`) — traps misaligned loads/stores (`Load_addr_misaligned` / `Store_addr_misaligned` in `src/stage3.bsv`), compliant with RISC-V Unprivileged Spec §2.6. Hardware split-access LSU is not enabled in this config.
+
+Full results in `suite_results.txt`.
+
+---
+
+## Quick Start
 
 ~~~bash
 # 1. Build Verilog from BSV (~4 min cold)
@@ -36,70 +43,33 @@ make generate_verilog 2>&1 | tee gen_verilog.log
 # 2. Generate bootloader halves
 ./scripts/gen_boot.sh
 
-# 3. Compile + simulate
+# 3. Compile + simulate (default code.mem = rv64ui-p-add)
 ./scripts/run_sim.sh
 ~~~
 
-### 10 Gotchas Fixed in This Fork
+---
 
-1. **Reset >= 512 cycles** (`reset_cycles=512` in `makefile.inc`). A 10-cycle reset leaves the core dead (`inst_count=0`).
-2. **`code.mem` must be 64-bit packed** (16 hex digits/line = 2 instructions) for `BRAM2BELoad` (`DATA_WIDTH=64`). Use `scripts/pack_mem.py`.
-3. **RV64 `lui` sign-extends**: use `lui; slli 32; srli 32; jr` to jump to `0x80000000`.
-4. **`boot.LSB` / `boot.MSB` are interleaved by address parity** (even addresses in LSB, odd in MSB; 8193 lines each including `@00000000`). Use `scripts/gen_boot.sh`.
-5. **`rtl.dump` requires `vvp sim +rtldump`**.
-6. **Do not pass `-B`** to `make generate_verilog` (tries to rebuild `/opt/bsc-.../lib/Libraries/*.bo`).
-7. **`BRAM1Load.v` recovered from git blob `ee7d806`** (`src/common_verilog/BRAM1Load.v`) and included in `common_verilog/` + `build/hw/verilog/`.
-8. **Only include one copy of `bram_1rw_rf.v`** (use `common_verilog/`, not `bsvwrappers/common_lib/`).
-9. **BSV ~450 warnings are normal** (`S0089`, `G0010`, `G0020`, etc.); check `^Error:|BSC COMPILE ERROR` for real failures.
-10. **Verilator needs `--no-timing`** and `-Wno-PINCONNECTEMPTY -Wno-DECLFILENAME -Wno-MODDUP -Wno-WIDTHTRUNC -Wno-WIDTHEXPAND`.
+## Fixes Applied in This Fork
 
-### Status
-
-- BSV rebuild: exit 0, 91 `.v` files
-- iverilog elaboration: exit 0
-- Boot chain: `0x1000 -> 0x80000000`, 15k+ trace lines
-- `make test` unavailable (`verification/` not in this branch)
-- rv64ui-p-add PASSED: wrote `0x0000000000000001` to `tohost` (`0x80001000`) in 17,823 trace lines (`code.mem` is the real compiled `rv64ui-p-add` ELF packed to 64-bit).
+1. **`fence` fixed (`src/decoder.bsv`)**: Removed `Fence` from `microtrap`; forced `rd=0`, `rs1=0`, `immediate=0` for `FENCE` / `FENCE.I`.
+2. **`fence_i` fixed (`src/stage3.bsv` + `caches_mmu/src/dcache/dcache1rw.bsv`)**: Bypassed misaligned trap for Fence/FenceI; dcache fence waits for dirty writeback response (`rg_fence_pending`) before completing.
+3. **RV64 `lui` sign-extension**: Bootloader uses `lui; slli 32; srli 32; jr` to reach `0x80000000`.
+4. **Interleaved `boot.LSB` / `boot.MSB`**: Even addresses in LSB, odd in MSB; 8193 lines each.
+5. **64-bit `code.mem`**: 16 hex digits/line (2 instructions) for `BRAM2BELoad` (`DATA_WIDTH=64`).
+6. **Reset >= 512 cycles**: `tb_top.v` holds `RST_N` low for 1000 cycles.
+7. **Recovered `BRAM1Load.v`**: Restored from git blob `ee7d806` (`src/common_verilog/BRAM1Load.v`).
+8. **Single copy of `bram_1rw_rf.v`**: Use `common_verilog/` copies only.
+9. **SHA-256 CI**: `verify.yml` uses `GIT_DEFAULT_HASH=sha256` and checks `tohost = 1`.
 
 ---
 
-## Original Upstream Documentation
-
-## What is C-Class
-
-C-Class is a member of the [SHAKTI](https://shakti.org.in) family of processors.
-It is an extremely configurable and commercial-grade 5-stage in-order core supporting the standard
-RV64GCSUN ISA extensions. The core generator in this repository is capable of configuring the core
-to generate a wide variety of design instances from the same high-level source code. The design instances
-can serve domains ranging from embedded systems, motor-control, IoT, storage, industrial applications
-all the way to low-cost high-performance linux based applications such as networking, gateways etc.
-
-There have been multiple successful silicon [prototypes](http://shakti.org.in/tapeout.html)
-of the different instances of the C-class thus proving its versatility. The extreme parameterization
-of the design in conjunction with using an HLS like Bluespec, it makes it easy to add new features
-and design points on a continual basis.
-
-## Why Bluespec
-The entire core is implemented in [Bluespec System Verilog (BSV)](https://github.com/BSVLang/Main),
-an open-source high-level hardware description language. Apart from guaranteeing synthesizable
-circuits, BSV also gives you a high-level abstraction, like going from assembly [level programming]
-to C. You don’t do the dirty work, the compiler does all the work for you. It enables users to work
-at a much higher level thereby increasing throughput.
-
-The language is now supported by an open-source Bluespec compiler, which can generate synthesizable
-verilog compatible for FPGA and ASIC targets.
-
-## License
-All of the source code available in this repository is under the BSD license.
-Please refer to LICENSE.iitm for more details.
-
-## Get Started [here](https://c-class.readthedocs.io/)
-
-## Credits — Original SHAKTI C-Class Team (IIT Madras / CDAC)
+## Original Upstream Documentation & Credits
 
 Original upstream project: [gitlab.com/shaktiproject/cores/c-class](https://gitlab.com/shaktiproject/cores/c-class)
 
-### Original Contributors (in alphabetical order of last name):
+C-Class is a member of the [SHAKTI](https://shakti.org.in) family of processors from **IIT Madras and CDAC**.
+
+### Original Contributors (in alphabetical order of last name)
 - Rahul Bodduna
 - Neel Gala
 - Vinod Ganesan
@@ -116,4 +86,7 @@ Original upstream project: [gitlab.com/shaktiproject/cores/c-class](https://gitl
 - Aditya Terkar
 - Sugandha Tiwari
 
-For any queries, please contact **shakti.iitm@gmail.com**
+Contact: **shakti.iitm@gmail.com**
+
+## License
+Upstream BSD license — see `LICENSE.iitm`.

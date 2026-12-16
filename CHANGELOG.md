@@ -1,24 +1,24 @@
 # Changelog
 
-## [1.0.0] — Verified BSC 2026.01 Build
-
-### Added
-- `tb_top.v`: 100 MHz clock testbench with 1000-cycle active-low reset
-- `scripts/gen_boot.sh`: generates interleaved `boot.LSB` / `boot.MSB`
-- `scripts/pack_mem.py`: converts 32-bit hex/ELF to 64-bit packed `code.mem`
-- `scripts/run_sim.sh`: one-command elaboration + simulation + trace print
-- `common_verilog/BRAM1Load.v` and `build/hw/verilog/BRAM1Load.v`: recovered from git blob `ee7d806` (`src/common_verilog/BRAM1Load.v`)
-- `.github/workflows/verify.yml`: SHA-256 compatible CI verifying boot trace
-- `shakti_verilog.zip` release bundle
-
-### Fixed
-- BSV compilation for Bluespec `bsc-2026.01` (`src/decoder.bsv`, `src/stage5.bsv`, `Makefile`, `sample_config/c64/rv64i_isa.yaml`, `build_scripts/c64_sim.sh`)
-- Bootloader sequence for RV64 sign-extension: `lui; slli 32; srli 32; jr`
-- Interleaved `boot.LSB` / `boot.MSB` parity mapping for 64-bit fetch
-- 64-bit packing of `code.mem` for `BRAM2BELoad` (`DATA_WIDTH=64`)
-- CI checkout failure on SHA-256 repositories (`GIT_DEFAULT_HASH=sha256`, `fetch-depth: 0`)
+## [1.0.0] — Verified BSC 2026.01 Build (54/55 rv64ui-p PASS)
 
 ### Verified
-- BSV rebuild: exit 0, 91 Verilog `.v` files generated
+- BSV clean rebuild: exit 0, 92 Verilog `.v` files generated
 - Icarus Verilog elaboration: exit 0
-- Boot chain: `0x1000 -> 0x80000000` with 15,000+ trace lines in `rtl.dump`
+- Boot chain: `0x1000` -> `0x80000000`
+- `rv64ui-p` suite: **54 / 55 PASS**
+  - `rv64ui-p-add` PASS (`tohost @ 0x80001000 = 1`)
+  - `rv64ui-p-fence` PASS (`tohost @ 0x80001000 = 1`)
+  - `rv64ui-p-fence_i` PASS (`tohost @ 0x80001000 = 1`)
+  - `rv64ui-p-ld_st` PASS (`tohost @ 0x80002000 = 1`)
+- GitHub Actions CI (`verify.yml`, SHA-256 compatible): green
+
+### Fixed
+- `src/decoder.bsv`: removed `Fence` from `microtrap`; forced `rd=0`/`rs1=0`/`imm=0` for FENCE/FENCE.I
+- `src/stage3.bsv`: bypassed misaligned trap for Fence/FenceI
+- `caches_mmu/src/dcache/dcache1rw.bsv`: fence writeback wait (`rg_fence_pending`) + tag/data re-prefetch
+- Recovered `BRAM1Load.v` from blob `ee7d806`
+- 64-bit packed `code.mem`, interleaved `boot.LSB`/`boot.MSB`, 1000-cycle reset in `tb_top.v`
+
+### Known Limitation
+- `rv64ui-p-ma_data` (`tohost = 0x539`): traps misaligned loads/stores per RISC-V Unprivileged Spec §2.6.
