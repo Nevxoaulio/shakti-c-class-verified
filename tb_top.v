@@ -7,7 +7,7 @@ module tb_top;
     initial begin
         #10000;   // 1000 cycles reset (>= reset_cycles=512)
         RST_N = 1'b1;
-        #50000;   // 5000 cycles run
+        #500000;  // 50,000 cycles run
         $finish;
     end
 endmodule

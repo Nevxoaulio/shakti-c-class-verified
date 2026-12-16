@@ -29,21 +29,19 @@ jobs:
           iverilog -g2012 -s tb_top -o /tmp/sim tb_top.v build/hw/verilog/*.v \
             common_verilog/bram_1rw_rf.v common_verilog/bram_1rw_rf_load.v
 
-      - name: Simulate and verify boot trace
+      - name: Simulate and verify rv64ui-p-add PASS
         run: |
           set -e
           timeout 300 vvp /tmp/sim +rtldump > /tmp/sim.log 2>&1 || true
           echo "rtl.dump lines: $(wc -l < rtl.dump)"
-          head -20 rtl.dump || true
+          head -12 rtl.dump
+          tail -20 rtl.dump
 
-          if ! grep -q '0x0000000000001000' rtl.dump || ! grep -q '0x0000000080000000' rtl.dump; then
-            echo "=== /tmp/sim.log (last 60 lines) ==="
-            tail -60 /tmp/sim.log || true
-            echo "=== rtl.dump (last 20 lines) ==="
-            tail -20 rtl.dump || true
-            exit 1
-          fi
-          echo "PASS: Boot chain verified (0x1000 -> 0x80000000)"
+          grep -q '0x0000000000001000' rtl.dump
+          grep -q '0x0000000080000000' rtl.dump
+          grep -q 'mem 0x0000000080001000 0x00000001' rtl.dump
+
+          echo "PASS: rv64ui-p-add verified (tohost @ 0x80001000 = 1)"
 
       - uses: actions/upload-artifact@v4
         if: always()

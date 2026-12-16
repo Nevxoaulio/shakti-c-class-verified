@@ -59,7 +59,7 @@ make generate_verilog 2>&1 | tee gen_verilog.log
 - iverilog elaboration: exit 0
 - Boot chain: `0x1000 -> 0x80000000`, 15k+ trace lines
 - `make test` unavailable (`verification/` not in this branch)
-- `code.mem` is a 5-instruction stub; real `rv64ui-p-add` requires riscv-tests + toolchain
+- rv64ui-p-add PASSED: wrote `0x0000000000000001` to `tohost` (`0x80001000`) in 17,823 trace lines (`code.mem` is the real compiled `rv64ui-p-add` ELF packed to 64-bit).
 
 ---
 

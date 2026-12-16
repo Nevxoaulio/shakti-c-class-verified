@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Convert 32-bit hex or ELF to 64-bit packed code.mem."""
-import argparse, subprocess
+import argparse, subprocess, tempfile, os
 
 def pack(lines):
     out = []
     for i in range(0, len(lines), 2):
         lo = lines[i]
-        hi = lines[i+1] if i+1 < len(lines) else "00000000"
+        hi = lines[i + 1] if i + 1 < len(lines) else "00000000"
         out.append(hi + lo)
     return out
 
@@ -15,21 +14,29 @@ def main():
     ap.add_argument("input")
     ap.add_argument("--from-elf", action="store_true")
     args = ap.parse_args()
+
     if args.from_elf:
-        raw = subprocess.check_output(
-            ["riscv64-unknown-elf-objcopy", "-O", "binary", args.input, "/dev/stdout"]
-        )
-        pad = b"\x00"
-        words = [
-            f"{int.from_bytes(raw[i:i+4].ljust(4, pad), 'little'):08x}"
-            for i in range(0, len(raw), 4)
-        ]
+        tmp = tempfile.NamedTemporaryFile(delete=False)
+        tmp.close()
+        subprocess.check_call([
+            "riscv64-unknown-elf-objcopy", "-O", "binary",
+            args.input, tmp.name
+        ])
+        raw = open(tmp.name, "rb").read()
+        os.unlink(tmp.name)
+        words = []
+        for i in range(0, len(raw), 4):
+            chunk = raw[i:i+4]
+            if len(chunk) < 4:
+                chunk = chunk + b"\x00" * (4 - len(chunk))
+            words.append(f"{int.from_bytes(chunk, 'little'):08x}")
     else:
         words = [
             l.strip()[-8:].zfill(8)
             for l in open(args.input)
             if l.strip() and not l.strip().startswith("@")
         ]
+
     print("@0")
     for w in pack(words):
         print(w)
