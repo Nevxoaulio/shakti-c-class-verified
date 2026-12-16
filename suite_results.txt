@@ -1,5 +1,5 @@
 Suite: riscv-tests rv64ui-p-* (55 tests)
-Result: 52 PASS / 3 FAIL
+Result: 54 PASS / 1 FAIL
 
 PASS  rv64ui-p-add
 PASS  rv64ui-p-addi
@@ -14,8 +14,8 @@ PASS  rv64ui-p-bgeu
 PASS  rv64ui-p-blt
 PASS  rv64ui-p-bltu
 PASS  rv64ui-p-bne
-FAIL  rv64ui-p-fence      (decoder.bsv does not ignore unused rd/rs1 fields in FENCE)
-FAIL  rv64ui-p-fence_i    (tohost=0x53d; icache self-modifying code flush limitation)
+PASS  rv64ui-p-fence
+PASS  rv64ui-p-fence
 PASS  rv64ui-p-jal
 PASS  rv64ui-p-jalr
 PASS  rv64ui-p-lb

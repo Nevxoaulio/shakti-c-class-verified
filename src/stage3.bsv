@@ -592,7 +592,7 @@ module mkstage3#(parameter Bit#(`xlen) hartid) (Ifc_stage3);
     `logLevel( stage3, 0, $format("[%2d]STAGE3: Base Memory Op received",hartid))
     Bit#(`vaddr) memory_address = wr_fwd_op1 + truncate(wr_op3.data);
     Bit#(3) funct3  = truncate(meta.funct);
-    Bool trap = ((funct3[1 : 0] == 1 && memory_address[0] != 0)
+    Bool trap = (meta.memaccess != Fence && meta.memaccess != FenceI) && ((funct3[1 : 0] == 1 && memory_address[0] != 0)
                      || (funct3[1 : 0] == 2 && memory_address[1 : 0] != 0)
          `ifdef RV64 || (funct3[1 : 0] == 3 && memory_address[2 : 0] != 0) `endif );
     Bit#(`causesize) memory_cause = meta.memaccess == Load? `Load_addr_misaligned:

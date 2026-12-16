@@ -383,6 +383,7 @@ package decoder;
       bit20_30=inst[30:20];
     Bit#(1) bit31= `ifdef atomic (atomictype)?0: `endif inst[31];
     Bit#(32) immediate_value={bit31, bit20_30, bit12_19, bit11, bit5_10, bit1_4, bit0};
+    if (opcode == 'b00011) immediate_value = 0;
     return immediate_value;
     /*case (inst) matches
       `S_TYPE: return {duplicate(inst[31]), inst[30:25] ,inst[11:8] ,inst[7]} ;
@@ -757,7 +758,9 @@ package decoder;
     Bool microtrap = mem_access==FenceI || inst_type==SYSTEM_INSTR
                 `ifdef supervisor || mem_access==SFence `endif 
 								`ifdef hypervisor || mem_access == HFence_VVMA || mem_access == HFence_GVMA `endif ;
-    let op_addr = OpAddr{rs1addr:rs1, rs2addr:rs2, rd:rd `ifdef spfpu ,rs3addr: rs3 `endif };
+    Bit#(5) rs1_eff = (mem_access == Fence || mem_access == FenceI) ? 0 : rs1;
+    Bit#(5) rd_eff  = (mem_access == Fence || mem_access == FenceI) ? 0 : rd;
+    let op_addr = OpAddr{rs1addr:rs1_eff, rs2addr:rs2, rd:rd_eff `ifdef spfpu ,rs3addr: rs3 `endif };
     let op_type = OpType{rs1type: rs1type, rs2type:rs2type `ifdef spfpu ,rs3type: rs3type, rdtype: rdtype `endif };
     let instr_meta = InstrMeta{inst_type: inst_type,
                               memaccess: mem_access,
