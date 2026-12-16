@@ -5,9 +5,9 @@ module tb_top;
     always #5 CLK = ~CLK;
     mkTbSoc dut(.CLK(CLK), .RST_N(RST_N));
     initial begin
-        #10000;  // 1000 cycles reset (> reset_cycles=512)
+        #10000;   // 1000 cycles reset (>= reset_cycles=512)
         RST_N = 1'b1;
-        #500_000;  // 5000 cycles run
+        #50000;   // 5000 cycles run
         $finish;
     end
 endmodule

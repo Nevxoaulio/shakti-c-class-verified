@@ -1,0 +1,34 @@
+name: Verify Build
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Check generated Verilog
+        run: |
+          test -f build/hw/verilog/mkTbSoc.v
+          echo "Verilog files: $(ls build/hw/verilog/*.v | wc -l)"
+      - name: Check boot files
+        run: |
+          [ "$(wc -l < boot.LSB)" = "8192" ]
+          [ "$(wc -l < boot.MSB)" = "8192" ]
+      - name: Elaborate
+        run: |
+          iverilog -g2012 -s tb_top -o /tmp/sim tb_top.v build/hw/verilog/*.v \
+            common_verilog/bram_1rw_rf.v common_verilog/bram_1rw_rf_load.v
+      - name: Simulate and verify boot trace
+        run: |
+          timeout 60 vvp /tmp/sim +rtldump > /tmp/sim.log 2>&1 || true
+          head -20 rtl.dump
+          grep -q '0x0000000000001000' rtl.dump
+          grep -q '0x0000000080000000' rtl.dump
+          echo "Boot chain verified (0x1000 -> 0x80000000)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rtl-dump
+          path: rtl.dump
