@@ -27,7 +27,7 @@ PASS  rv64ui-p-lhu
 PASS  rv64ui-p-lui
 PASS  rv64ui-p-lw
 PASS  rv64ui-p-lwu
-FAIL  rv64ui-p-ma_data    (tohost=0x539; misaligned accesses trap per spec)
+FAIL  rv64ui-p-ma_data    (tohost=0x539; misaligned accesses trap per RISC-V spec §2.6 - no split-access LSU in this config)
 PASS  rv64ui-p-or
 PASS  rv64ui-p-ori
 PASS  rv64ui-p-sb
