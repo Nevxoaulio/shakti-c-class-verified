@@ -1,7 +1,7 @@
 <div class="title-block" style="text-align: center;" align="center">
 
 [![License](https://img.shields.io/badge/License-BSD%203--Clause-blue.svg)](LICENSE.iitm)
-[![Verified Build](https://github.com/Nevxoaulio/shakti-c-class-verified/actions/workflows/verify-build.yml/badge.svg)](https://github.com/Nevxoaulio/shakti-c-class-verified/actions/workflows/verify-build.yml)
+[![Verified Build](https://github.com/Nevxoaulio/shakti-c-class-verified/actions/workflows/verify.yml/badge.svg)](https://github.com/Nevxoaulio/shakti-c-class-verified/actions/workflows/verify.yml)
 # C-Class Core Generator — Verified BSC 2026.01 Build
 </div>
 
