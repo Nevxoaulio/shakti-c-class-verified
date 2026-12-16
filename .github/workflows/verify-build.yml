@@ -5,7 +5,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository (SHA-256 compatible)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+        env:
+          GIT_DEFAULT_HASH: sha256
 
       - name: Install Icarus Verilog
         run: sudo apt-get update && sudo apt-get install -y iverilog
@@ -27,9 +32,8 @@ jobs:
       - name: Simulate and verify boot trace
         run: |
           set -e
-          # 给更长的仿真时间（慢速 runner 可能需要 3–5 分钟）
           timeout 300 vvp /tmp/sim +rtldump > /tmp/sim.log 2>&1 || true
-          echo "=== rtl.dump lines: $(wc -l < rtl.dump) ==="
+          echo "rtl.dump lines: $(wc -l < rtl.dump)"
           head -20 rtl.dump || true
 
           if ! grep -q '0x0000000000001000' rtl.dump || ! grep -q '0x0000000080000000' rtl.dump; then
@@ -37,7 +41,6 @@ jobs:
             tail -60 /tmp/sim.log || true
             echo "=== rtl.dump (last 20 lines) ==="
             tail -20 rtl.dump || true
-            echo "ERROR: boot trace did not reach 0x80000000 within timeout"
             exit 1
           fi
           echo "PASS: Boot chain verified (0x1000 -> 0x80000000)"
