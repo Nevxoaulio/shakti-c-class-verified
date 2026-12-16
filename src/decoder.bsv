@@ -754,7 +754,7 @@ package decoder;
     if(inst_type==TRAP)
       temp1=zeroExtend(trapcause);
 
-    Bool microtrap = mem_access==Fence || mem_access==FenceI || inst_type==SYSTEM_INSTR
+    Bool microtrap = mem_access==FenceI || inst_type==SYSTEM_INSTR
                 `ifdef supervisor || mem_access==SFence `endif 
 								`ifdef hypervisor || mem_access == HFence_VVMA || mem_access == HFence_GVMA `endif ;
     let op_addr = OpAddr{rs1addr:rs1, rs2addr:rs2, rd:rd `ifdef spfpu ,rs3addr: rs3 `endif };

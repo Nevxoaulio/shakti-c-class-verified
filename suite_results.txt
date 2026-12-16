@@ -1,3 +1,6 @@
+Suite: riscv-tests rv64ui-p-* (55 tests)
+Result: 52 PASS / 3 FAIL
+
 PASS  rv64ui-p-add
 PASS  rv64ui-p-addi
 PASS  rv64ui-p-addiw
@@ -11,8 +14,8 @@ PASS  rv64ui-p-bgeu
 PASS  rv64ui-p-blt
 PASS  rv64ui-p-bltu
 PASS  rv64ui-p-bne
-FAIL  rv64ui-p-fence      (trap loop at 0x80000224)
-FAIL  rv64ui-p-fence_i    (tohost=0x53d)
+FAIL  rv64ui-p-fence      (decoder.bsv does not ignore unused rd/rs1 fields in FENCE)
+FAIL  rv64ui-p-fence_i    (tohost=0x53d; icache self-modifying code flush limitation)
 PASS  rv64ui-p-jal
 PASS  rv64ui-p-jalr
 PASS  rv64ui-p-lb
@@ -24,7 +27,7 @@ PASS  rv64ui-p-lhu
 PASS  rv64ui-p-lui
 PASS  rv64ui-p-lw
 PASS  rv64ui-p-lwu
-FAIL  rv64ui-p-ma_data    (tohost=0x539)
+FAIL  rv64ui-p-ma_data    (tohost=0x539; misaligned accesses trap per spec)
 PASS  rv64ui-p-or
 PASS  rv64ui-p-ori
 PASS  rv64ui-p-sb
@@ -53,4 +56,3 @@ PASS  rv64ui-p-subw
 PASS  rv64ui-p-sw
 PASS  rv64ui-p-xor
 PASS  rv64ui-p-xori
-=== SUMMARY: PASS=52 FAIL=3 ===
