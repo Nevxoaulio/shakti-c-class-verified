@@ -1,17 +1,23 @@
 diff --git a/build/hw/verilog/mkTbSoc.v b/build/hw/verilog/mkTbSoc.v
-index 1d3cac5..1589277 100644
+index 1d3cac5..8c2f6b6 100644
 --- a/build/hw/verilog/mkTbSoc.v
 +++ b/build/hw/verilog/mkTbSoc.v
-@@ -6454,5 +6454,28 @@ module mkTbSoc(CLK,
+@@ -6454,5 +6454,34 @@ module mkTbSoc(CLK,
  	$display("Error: \"devices/uart_v2/RS232_modified.bsv\", line 509, column 9: (R0002)\n  Conflict-free rules RL_uart_uart_receive_buffer_shift and\n  RL_uart_uart_receive_wait_for_start_bit called conflicting methods read and\n  write of module instance uart_uart_vrRecvBuffer_31.\n");
    end
    // synopsys translate_on
-+
 +    // === TOHOST_HALT patch (added for differential verification) ===
-+    // Halts simulation one clock after the first tohost store (addr 0x80001000).
++    // Halts simulation one clock after the first store to the tohost address.
++    // Address is configurable via +tohost_addr=<hex>; default 0x80001000.
 +    // Must be re-applied if mkTbSoc.v is regenerated from BSV.
 +    reg tohost_halt_flag;
-+    initial tohost_halt_flag = 1'b0;
++    reg [63:0] tohost_halt_addr;
++    initial begin
++        tohost_halt_flag = 1'b0;
++        tohost_halt_addr = 64'h0000_0000_8000_1000;
++        if ($value$plusargs("tohost_addr=%h", tohost_halt_addr))
++            $display("TOHOST_HALT: tohost address = 0x%016x", tohost_halt_addr);
++    end
 +    always @(posedge CLK) begin
 +        if (tohost_halt_flag) begin
 +            $display("TOHOST_HALT");
@@ -23,7 +29,7 @@ index 1d3cac5..1589277 100644
 +            soc_soc_sb_commitlog[242:211] != 32'h0000A001 &&
 +            TASK_testplusargs___d399 &&
 +            soc_soc_sb_commitlog[210:209] == 2'd1 &&
-+            soc_soc_sb_commitlog[208:145] == 64'h0000_0000_8000_1000) begin
++            soc_soc_sb_commitlog[208:145] == tohost_halt_addr) begin
 +            tohost_halt_flag <= 1'b1;
 +        end
 +    end

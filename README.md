@@ -38,11 +38,11 @@ Full results in `suite_results.txt`.
 RTL `rtl.dump` trace commit-by-commit (PC, register write, memory write).
 On `rv64ui-p-add`, all **509 committed instructions match exactly** (exit 0).
 
-**Full `rv64ui-p` differential suite:** `PASS=53 FAIL=0 SKIP=2` (~4 min).
-Skipped: `rv64ui-p-ma_data` (spec-legal misaligned trap) and
-`rv64ui-p-ld_st` (writes `tohost` at `0x80002000` instead of the standard
-`0x80001000`; functional PASS still holds, differential halt-patch
-refinement pending). See `docs/VERIFICATION_METHODOLOGY.md`.
+**Full `rv64ui-p` differential suite:** `PASS=54 FAIL=0 SKIP=1` (~4 min).
+Skipped: `rv64ui-p-ma_data` (test expects hardware misaligned-access
+support; both Spike default and the DUT trap it — see methodology §5).
+`rv64ui-p-ld_st` is now PASS: its tohost at `0x80002000` is resolved
+per-test from the ELF symbol table. See `docs/VERIFICATION_METHODOLOGY.md`.
 
 **Tooling cross-check:** `scripts/pack_mem.py` output is byte-identical
 to SiFive's `elf2hex` v1.0.1 on `rv64ui-p-add` (521 lines, 64-bit words).

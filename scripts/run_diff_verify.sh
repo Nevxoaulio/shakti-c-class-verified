@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Differential trace verification: Spike vs C-Class RTL for rv64ui-p-* suite.
-# Usage: bash scripts/run_diff_verify.sh [--all | --one <test-name>]
+# Usage: bash scripts/run_diff_verify.sh [--one <test-name>]
 
 set -uo pipefail
 
@@ -12,14 +12,12 @@ RESULTS_DIR=${RESULTS_DIR:-/tmp/diff_verify}
 cd "$RTL_DIR" || { echo "RTL_DIR not found: $RTL_DIR"; exit 1; }
 mkdir -p "$RESULTS_DIR"
 
-# Build once up front. code.mem will be overwritten per test.
 echo "=== Compile ==="
 [ -f boot.LSB ] || bash scripts/gen_boot.sh
 iverilog -g2012 -s tb_top -o /tmp/sim tb_top.v build/hw/verilog/*.v \
   common_verilog/bram_1rw_rf.v common_verilog/bram_1rw_rf_load.v || {
     echo "iverilog failed"; exit 1; }
 
-# Select tests
 if [ "${1:-}" = "--one" ] && [ -n "${2:-}" ]; then
   TESTS=("$2")
 else
@@ -34,15 +32,22 @@ for name in "${TESTS[@]}"; do
     echo "[SKIP] $name (documented misaligned-trap exception)"
     SKIP=$((SKIP+1)); continue
   fi
-  if [ "$name" = "rv64ui-p-ld_st" ]; then
-    echo "[SKIP] $name (tohost at 0x80002000; halt-patch refinement pending)"
-    SKIP=$((SKIP+1)); continue
-  fi
 
   elf="$TESTS_DIR/$name"
   [ -f "$elf" ] || { echo "[SKIP] $name (ELF missing)"; SKIP=$((SKIP+1)); continue; }
 
   printf "%-28s " "$name"
+
+  # Resolve per-test tohost address (default 0x80001000)
+  TOHOST_HEX=$(riscv64-unknown-elf-nm "$elf" 2>/dev/null \
+      | awk '$3=="tohost" {print $1; exit}')
+  if [ -z "${TOHOST_HEX:-}" ]; then
+    TOHOST_HEX="80001000"
+  fi
+  TOHOST_HEX=$(echo "$TOHOST_HEX" | sed 's/^0*//')
+  [ -z "$TOHOST_HEX" ] && TOHOST_HEX="0"
+  TOHOST_HEX=$(printf "%016s" "$TOHOST_HEX" | tr ' ' '0')
+  TOHOST_ADDR="0x${TOHOST_HEX}"
 
   # Spike golden log
   if ! "$SPIKE" --isa=rv64gc --log-commits "$elf" \
@@ -52,8 +57,9 @@ for name in "${TESTS[@]}"; do
     continue
   fi
 
-  # Pack ELF into code.mem  ← THE FIX: redirect stdout to code.mem, not /dev/null
-  if ! python3 scripts/pack_mem.py --from-elf "$elf" > code.mem 2>"$RESULTS_DIR/${name}.pack.err"; then
+  # Pack ELF into code.mem
+  if ! python3 scripts/pack_mem.py --from-elf "$elf" > code.mem \
+       2>"$RESULTS_DIR/${name}.pack.err"; then
     echo "PACK_FAIL"
     FAIL=$((FAIL+1)); FAILED_TESTS+=("$name:pack")
     continue
@@ -65,14 +71,16 @@ for name in "${TESTS[@]}"; do
   fi
 
   rm -f rtl.dump
-  vvp /tmp/sim +rtldump > "$RESULTS_DIR/${name}.vvp.out" 2>&1
+  vvp /tmp/sim +rtldump +tohost_addr=$TOHOST_HEX \
+      > "$RESULTS_DIR/${name}.vvp.out" 2>&1
   if [ ! -f rtl.dump ]; then
     echo "VVP_FAIL"
     FAIL=$((FAIL+1)); FAILED_TESTS+=("$name:vvp"); continue
   fi
 
   if python3 scripts/compare_spike.py \
-       "$RESULTS_DIR/${name}.spike.log" rtl.dump --stop-at-tohost \
+       "$RESULTS_DIR/${name}.spike.log" rtl.dump \
+       --stop-at-tohost --tohost-addr "$TOHOST_ADDR" \
        > "$RESULTS_DIR/${name}.cmp.out" 2>&1; then
     echo "PASS"
     PASS=$((PASS+1))

@@ -63,9 +63,14 @@ Full suite:
 ## 4. `TOHOST_HALT` patch — must be re-applied after BSV regeneration
 
 `build/hw/verilog/mkTbSoc.v` carries an uncommitted-by-BSV local edit:
-one clock after the first `tohost` store (addr 0x80001000, write flag,
-data ≠ `0x6F` / `0xA001`), the patched `always @(posedge CLK)` calls
-`$finish`. Without it, RTL and Spike halt at different points and the
+one clock after the first `tohost` store, the patched `always @(posedge CLK)`
+calls `$finish`. The address is configurable via `+tohost_addr=<hex>`
+plusarg (default `0x80001000`), so tests that put tohost elsewhere
+(`rv64ui-p-ld_st`, `rv64ui-p-ma_data` at `0x80002000`) halt correctly.
+`scripts/run_diff_verify.sh` reads the `tohost` symbol from each test's ELF
+via `riscv64-unknown-elf-nm` and passes the resolved address.
+
+Without the patch, RTL and Spike halt at different points and the
 trace-length delta is meaningless.
 
 If you regenerate `mkTbSoc.v` from BSV (`make generate_verilog`), the patch
@@ -77,19 +82,23 @@ differential verification:
 (or `git apply --check scripts/tohost_halt.patch` first to confirm the
 generated file still matches the hunk context).
 
-## 5. Known exclusions from the differential run
+## 5. Known exclusion from the differential run
 
-- `rv64ui-p-ma_data` — excluded: misaligned-access trap is legal per
-  RISC-V Unprivileged Spec §2.6 and consistent with the 54/55 functional
-  result (see §1).
+Only `rv64ui-p-ma_data` is excluded (`run_diff_verify.sh` skips it).
 
-- `rv64ui-p-ld_st` — excluded (pending `TOHOST_HALT` halt-patch refinement):
-  writes `tohost` at `0x80002000` instead of the standard `0x80001000`.
-  The `TOHOST_HALT` patch (§4) watches only `0x80001000`, so RTL
-  simulation does not halt at the right cycle. Functional suite still
-  PASSES this test (see §1). The differential comparison for `ld_st` can
-  be enabled later by broadening the halt-patch address match in
-  `mkTbSoc.v` to also cover `0x80002000`.
+`ma_data` tests misaligned load/store support. Both the DUT and Spike
+(default config, no `--misaligned`) trap misaligned accesses — legal per
+RISC-V Unprivileged Spec §2.6 — and both fail at test 668, writing the
+same `tohost = 0x539` to `0x80002000`. This is not a DUT-vs-Spike
+divergence; it is a test that expects hardware misaligned-access support
+that neither model implements by default. See §1 for the functional
+result context.
+
+`rv64ui-p-ld_st` was previously excluded because its `tohost` lives at
+`0x80002000`. As of v1.3.0 this is handled: `run_diff_verify.sh` derives
+the tohost address per test from the ELF symbol table and passes it to
+both the RTL (`+tohost_addr=`) and the comparator (`--tohost-addr`).
+`ld_st` matches Spike 1454/1454 commits.
 
 ## 6. Reproduce
 

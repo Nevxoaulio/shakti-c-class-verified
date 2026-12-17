@@ -6454,5 +6454,34 @@ module mkTbSoc(CLK,
 	$display("Error: \"devices/uart_v2/RS232_modified.bsv\", line 509, column 9: (R0002)\n  Conflict-free rules RL_uart_uart_receive_buffer_shift and\n  RL_uart_uart_receive_wait_for_start_bit called conflicting methods read and\n  write of module instance uart_uart_vrRecvBuffer_31.\n");
   end
   // synopsys translate_on
+    // === TOHOST_HALT patch (added for differential verification) ===
+    // Halts simulation one clock after the first store to the tohost address.
+    // Address is configurable via +tohost_addr=<hex>; default 0x80001000.
+    // Must be re-applied if mkTbSoc.v is regenerated from BSV.
+    reg tohost_halt_flag;
+    reg [63:0] tohost_halt_addr;
+    initial begin
+        tohost_halt_flag = 1'b0;
+        tohost_halt_addr = 64'h0000_0000_8000_1000;
+        if ($value$plusargs("tohost_addr=%h", tohost_halt_addr))
+            $display("TOHOST_HALT: tohost address = 0x%016x", tohost_halt_addr);
+    end
+    always @(posedge CLK) begin
+        if (tohost_halt_flag) begin
+            $display("TOHOST_HALT");
+            $finish;
+        end
+        if (RST_N != `BSV_RESET_VALUE &&
+            WILL_FIRE_RL_write_dump_file && soc_soc_sb_commitlog[309] &&
+            soc_soc_sb_commitlog[242:211] != 32'h0000006F &&
+            soc_soc_sb_commitlog[242:211] != 32'h0000A001 &&
+            TASK_testplusargs___d399 &&
+            soc_soc_sb_commitlog[210:209] == 2'd1 &&
+            soc_soc_sb_commitlog[208:145] == tohost_halt_addr) begin
+            tohost_halt_flag <= 1'b1;
+        end
+    end
+    // === end TOHOST_HALT patch ===
+
 endmodule  // mkTbSoc
 

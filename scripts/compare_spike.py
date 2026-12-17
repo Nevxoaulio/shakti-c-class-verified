@@ -122,7 +122,12 @@ def main():
                     help="limit comparison to first N commits of each trace")
     ap.add_argument("--stop-at-tohost", action="store_true",
                     help="stop parsing each trace at first tohost=1 write")
+    ap.add_argument("--tohost-addr", type=lambda v: int(v, 0), default=None,
+                    help="tohost address for --stop-at-tohost (default 0x80001000)")
     args = ap.parse_args()
+    if args.tohost_addr is not None:
+        TOHOST_ADDRS.clear()
+        TOHOST_ADDRS.add(args.tohost_addr)
 
     min_pc = int(args.min_pc, 16)
     s = parse(args.spike_log, min_pc, args.stop_at_tohost)
