@@ -13,6 +13,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("input")
     ap.add_argument("--from-elf", action="store_true")
+    ap.add_argument("-o", "--output", default=None, help="output file (default: stdout)")
     args = ap.parse_args()
 
     if args.from_elf:
@@ -37,9 +38,11 @@ def main():
             if l.strip() and not l.strip().startswith("@")
         ]
 
-    print("@0")
+    f = open(args.output, "w") if args.output else None
+    print("@0", file=f if f else None)
     for w in pack(words):
-        print(w)
+        print(w, file=f if f else None)
+    if f: f.close()
 
 if __name__ == "__main__":
     main()

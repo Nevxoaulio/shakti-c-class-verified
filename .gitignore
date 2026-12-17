@@ -50,3 +50,5 @@ boot/c-class.dtb
 boot/config.c-class
 
 boot/shakti.dtb
+rtl.dump
+gen_verilog.log

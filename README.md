@@ -29,6 +29,34 @@ core   0: 3 0x0000000080000050 (0x00000093) x1 0x0000000000000000    # reg init
 
 Full results in `suite_results.txt`.
 
+
+---
+
+## Differential Verification vs Spike (`riscv-isa-sim`)
+
+`scripts/compare_spike.py` diffs Spike's commit log against the C-Class
+RTL `rtl.dump` trace commit-by-commit (PC, register write, memory write).
+On `rv64ui-p-add`, all **509 committed instructions match exactly** (exit 0).
+
+**Full `rv64ui-p` differential suite:** `PASS=53 FAIL=0 SKIP=2` (~4 min).
+Skipped: `rv64ui-p-ma_data` (spec-legal misaligned trap) and
+`rv64ui-p-ld_st` (writes `tohost` at `0x80002000` instead of the standard
+`0x80001000`; functional PASS still holds, differential halt-patch
+refinement pending). See `docs/VERIFICATION_METHODOLOGY.md`.
+
+**Tooling cross-check:** `scripts/pack_mem.py` output is byte-identical
+to SiFive's `elf2hex` v1.0.1 on `rv64ui-p-add` (521 lines, 64-bit words).
+`elf2hex` is an external, optional reference oracle — not vendored; the
+cross-check script exits 3 (SKIP) if not installed.
+
+Reproduce:
+
+    # single test
+    bash scripts/run_diff_verify.sh --one add
+
+    # full suite
+    bash scripts/run_diff_verify.sh
+
 ---
 
 ## Quick Start
