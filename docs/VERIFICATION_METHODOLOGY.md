@@ -69,8 +69,13 @@ data ≠ `0x6F` / `0xA001`), the patched `always @(posedge CLK)` calls
 trace-length delta is meaningless.
 
 If you regenerate `mkTbSoc.v` from BSV (`make generate_verilog`), the patch
-is **lost** — re-apply it from the `git diff build/hw/verilog/mkTbSoc.v`
-hunk before running differential verification.
+is **lost** — re-apply it from the tracked patch file before running
+differential verification:
+
+    git apply scripts/tohost_halt.patch
+
+(or `git apply --check scripts/tohost_halt.patch` first to confirm the
+generated file still matches the hunk context).
 
 ## 5. Known exclusions from the differential run
 
