@@ -88,7 +88,8 @@ hunk before running differential verification.
 
 ## 6. Reproduce
 
-    # functional (all 55)
-    bash scripts/run_diff_verify.sh          # differential suite
+    # functional suite: see suite_results.txt / run_sim.sh
+    # differential suite (53 PASS, 2 SKIP)
+    bash scripts/run_diff_verify.sh
     # tooling cross-check
-    scripts/verify_pack_mem_against_elf2hex.sh
+    ./scripts/verify_pack_mem_against_elf2hex.sh
