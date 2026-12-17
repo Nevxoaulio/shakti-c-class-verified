@@ -60,27 +60,26 @@ Full suite:
 
     bash scripts/run_diff_verify.sh
 
-## 4. `TOHOST_HALT` patch — must be re-applied after BSV regeneration
+## 4. Halt-on-tohost logic (implemented in BSV source)
 
-`build/hw/verilog/mkTbSoc.v` carries an uncommitted-by-BSV local edit:
-one clock after the first `tohost` store, the patched `always @(posedge CLK)`
-calls `$finish`. The address is configurable via `+tohost_addr=<hex>`
-plusarg (default `0x80001000`), so tests that put tohost elsewhere
-(`rv64ui-p-ld_st`, `rv64ui-p-ma_data` at `0x80002000`) halt correctly.
-`scripts/run_diff_verify.sh` reads the `tohost` symbol from each test's ELF
-via `riscv64-unknown-elf-nm` and passes the resolved address.
+The halt condition lives in `test_soc/c64_c32/TbSoc.bsv` inside the
+`write_dump_file` rule (under `` `ifdef rtldump ``). It sets a one-cycle
+`rg_tohost_halt` flag when a committed `Store` of size 2 or 3 writes value
+`1` to either `0x80001000` or `0x80002000`; the rule then calls
+`$display("TOHOST_HALT")` and `$finish(0)` on the next cycle, after the
+store's trace line is written.
 
-Without the patch, RTL and Spike halt at different points and the
-trace-length delta is meaningless.
+Because the check is in BSV source, it survives `make generate_verilog`.
+The earlier manual `mkTbSoc.v` Verilog patch (v1.2.x / v1.3.0) and
+`scripts/tohost_halt.patch` are no longer needed; the patch file was
+removed in v1.4.0 (still reachable at
+`git show v1.3.0:scripts/tohost_halt.patch` if anyone needs the historical
+workaround).
 
-If you regenerate `mkTbSoc.v` from BSV (`make generate_verilog`), the patch
-is **lost** — re-apply it from the tracked patch file before running
-differential verification:
-
-    git apply scripts/tohost_halt.patch
-
-(or `git apply --check scripts/tohost_halt.patch` first to confirm the
-generated file still matches the hunk context).
+`scripts/run_diff_verify.sh` still resolves each test's `tohost` symbol
+from the ELF (for the comparator's `--tohost-addr` trace truncation),
+while the BSV halt covers both standard (`0x80001000`) and `ld_st` /
+`ma_data` (`0x80002000`) addresses directly.
 
 ## 5. Known exclusion from the differential run
 

@@ -111,6 +111,7 @@ package TbSoc;
   `ifdef rtldump
   Reg#(Bit#(`xlen)) rg_prev_mstatus <- mkReg(0);
   Reg#(Bool) rg_prev_mstatus_valid <- mkReg(False);
+  Reg#(Bool) rg_tohost_halt <- mkReg(False); // BSV port: halt on tohost write
 
   Bit#(XLEN) lv_misa_init = 0;
   `ifdef RV64
@@ -192,6 +193,10 @@ package TbSoc;
   `ifdef rtldump
 
     rule write_dump_file(rg_cnt >= 1);
+      if (rg_tohost_halt) begin
+        $display("TOHOST_HALT");
+        $finish(0);
+      end
 
       let generate_dump <- $test$plusargs("rtldump");
       let stime <- $stime;
@@ -394,6 +399,12 @@ package TbSoc;
               $fwrite(dump, " 0x%8h", store_data[31:0]);
             if (d.size == 3)
               $fwrite(dump, " 0x%16h", store_data);
+              // TOHOST_HALT BSV port: halt one cycle after tohost=1 store
+              if ((d.size == 2 || d.size == 3) &&
+                  d.data[31:0] == 32'h00000001 &&
+                  (d.address == 64'h0000000080001000 ||
+                   d.address == 64'h0000000080002000))
+                rg_tohost_halt <= True;
           end
         end
           $fwrite(dump, "\n");
