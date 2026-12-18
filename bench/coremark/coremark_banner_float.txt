@@ -1,0 +1,3 @@
+2K performance run parameters for coremark.
+CoreMark Size    : 666
+Total ticks      : 10834657

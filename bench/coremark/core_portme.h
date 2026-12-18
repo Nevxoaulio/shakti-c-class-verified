@@ -3,7 +3,7 @@
 
 /* No floating point, no host libc, no time.h. Bare metal. */
 #ifndef HAS_FLOAT
-#define HAS_FLOAT 0
+#define HAS_FLOAT 1
 #endif
 #ifndef HAS_TIME_H
 #define HAS_TIME_H 0
