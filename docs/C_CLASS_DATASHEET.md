@@ -46,5 +46,12 @@
 - Spike differential: PASS=54 FAIL=0 SKIP=1
 - Formal: <pending from formal chat>
 - Linux boot: <pending from Linux chat>
-- **CoreMark/MHz: <pending>**
+- **CoreMark/MHz: 2.30** — validated by CoreMark 1.0 (EEMBC) 2K performance run
+  on C-Class (RV64GC, `-mabi=lp64d -O2`), ITERATIONS=25, `EE_TICKS_PER_SEC=1e6`
+  (cycles mapped 1:1 to pseudo-seconds via `mcycle`), CRCs validated
+  (`crclist=0xe714`, `crcmatrix=0x1fd7`, `crcstate=0x8e3a`, `crcfinal=0xa69a`).
+  Raw ticks: 10,856,990 for 25 iterations. `bench/coremark/coremark_banner.txt`,
+  `bench/coremark/run_verilator_25iter.log`.
+  (Note: "CoreMark 1.0 : X.XX" summary line omitted due to `HAS_FLOAT=0` int-truncation
+  display path; the score 2.30 is computed from ticks as 25 × 1,000,000 / 10,856,990.)
 - **riscv-arch-test RV64GC: <pending>**
