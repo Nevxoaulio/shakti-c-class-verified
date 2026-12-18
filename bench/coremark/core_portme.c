@@ -24,17 +24,20 @@ volatile ee_s32 seed5_volatile = 0;
 #define UART_TX_OFFSET   0x04
 #define UART_STAT_OFFSET 0x0C
 
-/* RAM-buffer bypass: UART status load (0x1130C) stalls the core.
-   Write to a static buffer instead; extract from rtl.dump afterwards. */
-static uint8_t log_buffer[8192];
-static volatile uint32_t log_idx = 0;
+/* Fixed-address RAM log: avoids symbol lookup + DCE issues.
+   Writes to 0x80100000 (1 MB into RAM, well past the stack at 0x80044000). */
+#define LOG_BUF_ADDR 0x80100000UL
+#define LOG_BUF_SIZE 8192
 
 void uart_send_char(char c)
 {
-    if (log_idx < sizeof(log_buffer)) {
-        log_buffer[log_idx++] = (uint8_t)c;
+    static volatile uint32_t idx = 0;
+    if (idx < LOG_BUF_SIZE) {
+        *((volatile uint8_t *)(LOG_BUF_ADDR + idx)) = (uint8_t)c;
+        idx++;
     }
 }
+
 
 /* ---- Timing: read mcycle CSR directly (no Zicntr pseudo needed) ---- */
 static inline uint64_t read_mcycle(void)

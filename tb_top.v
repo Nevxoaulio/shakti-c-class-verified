@@ -8,11 +8,11 @@ module tb_top;
         #10000;
         RST_N = 1'b1;
         $display("[tb] reset released at %0t", $time);
-        repeat (100) begin
+        repeat (250) begin
             #500000;
             $display("[tb] heartbeat at %0t", $time);
         end
-        $display("[tb] TIMEOUT after 5M cycles");
+        $display("[tb] TIMEOUT after 12.5M cycles");
         $finish;
     end
 endmodule

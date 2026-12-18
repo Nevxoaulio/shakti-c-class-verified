@@ -56,6 +56,11 @@ if [ -z "${TOHOST_HEX:-}" ]; then
 fi
 echo "[build] tohost = 0x${TOHOST_HEX}"
 
+if [ "${BUILD_ONLY:-0}" = "1" ]; then
+    echo "[build] BUILD_ONLY=1 — skipping sim"
+    exit 0
+fi
+
 cd "$C_CLASS_DIR"
 python3 scripts/pack_mem.py --from-elf "$THIS_DIR/coremark.elf" > code.mem
 echo "[build] code.mem written ($(wc -l < code.mem) lines)"

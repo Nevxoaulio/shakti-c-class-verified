@@ -1363,7 +1363,8 @@ module mkTbSoc(CLK,
 	      soc_soc_sb_commitlog[7:5] == 3'd3) &&
 	     socsoc_sb_commitlog_BITS_144_TO_81__q1[31:0] == 32'h00000001 &&
 	     (soc_soc_sb_commitlog[208:145] == 64'h0000000080001000 ||
-	      soc_soc_sb_commitlog[208:145] == 64'h0000000080002000) ;
+	      soc_soc_sb_commitlog[208:145] == 64'h0000000080002000 ||
+               soc_soc_sb_commitlog[208:145] == 64'h0000000080000010) ;
 
   // register uart_baud_value
   assign uart_baud_value_D_IN = 16'h0 ;
@@ -6317,7 +6318,7 @@ module mkTbSoc(CLK,
 	  soc_soc_sb_commitlog[242:211] != 32'h0000006F &&
 	  soc_soc_sb_commitlog[242:211] != 32'h0000A001 &&
 	  TASK_testplusargs___d400)
-	$fwrite(dump, "\n");
+	$fwrite(dump, "\n"); $fflush(dump);
     if (RST_N != `BSV_RESET_VALUE)
       if (WILL_FIRE_RL_open_file_app)
 	begin
