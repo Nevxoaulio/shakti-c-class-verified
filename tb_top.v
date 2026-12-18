@@ -5,9 +5,14 @@ module tb_top;
     always #5 CLK = ~CLK;
     mkTbSoc dut(.CLK(CLK), .RST_N(RST_N));
     initial begin
-        #10000;   // 1000 cycles reset (>= reset_cycles=512)
+        #10000;
         RST_N = 1'b1;
-        #500000;  // 50,000 cycles run
+        $display("[tb] reset released at %0t", $time);
+        repeat (100) begin
+            #500000;
+            $display("[tb] heartbeat at %0t", $time);
+        end
+        $display("[tb] TIMEOUT after 5M cycles");
         $finish;
     end
 endmodule

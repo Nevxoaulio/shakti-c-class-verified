@@ -1,0 +1,7 @@
+[tb] reset released at 10000000
+[tb] heartbeat at 260000000
+[tb] heartbeat at 510000000
+[tb] heartbeat at 760000000
+[tb] heartbeat at 1010000000
+[tb] TIMEOUT after 100K cycles
+tb_top.v:16: $finish called at 1010000000 (1ps)
