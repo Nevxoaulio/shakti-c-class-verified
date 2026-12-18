@@ -1,0 +1,7 @@
+name: nexrv1-rv64gc
+compiler_exe: riscv64-unknown-elf-gcc
+objdump_exe: riscv64-unknown-elf-objdump
+ref_model_exe: sail_riscv_sim
+udb_config: nexrv1-rv64gc.yaml
+linker_script: link.ld
+dut_include_dir: .

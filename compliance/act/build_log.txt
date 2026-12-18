@@ -1,0 +1,3 @@
+✓ DUT configs prepared: 1 config in 20.2s
+Selected test list: /home/hariom/act/work/nexrv1-rv64gc/test_list.md
+✓ Build complete: 2496 succeeded

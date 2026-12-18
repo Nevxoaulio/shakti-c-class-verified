@@ -54,7 +54,7 @@
   `bench/coremark/run_verilator_25iter.log`.
   (Note: "CoreMark 1.0 : X.XX" summary line omitted due to `HAS_FLOAT=0` int-truncation
   display path; the score 2.30 is computed from ticks as 25 × 1,000,000 / 10,856,990.)
-- **riscv-arch-test RV64GC: <pending>**
+- **riscv-arch-test RV64GC: 443/624 PASS (70%)** — ACT4 commit `507ed84`; see `compliance/arch_test_report.md` for fail categories
 - **PMP hardware isolation: VERIFIED** — 4-region PMP; U-mode store to protected
   region traps with `mcause=0x7` (store access fault); M-mode bypass confirmed.
   See `security/pmp_demo/pmp_demo.log`, `security/pmp_demo/pmp_demo.S`.
