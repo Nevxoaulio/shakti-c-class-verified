@@ -1,13 +1,10 @@
 #!/usr/bin/env bash
-# Build CoreMark for Shakti C-Class, pack into code.mem, run on the tb_top sim.
-# Usage: bash bench/coremark/build_and_run.sh [ITERATIONS]
 set -euo pipefail
 
 ITERS="${1:-100}"
 COREMARK_DIR="${COREMARK_DIR:-$HOME/coremark}"
 C_CLASS_DIR="${C_CLASS_DIR:-$HOME/c-class-gh}"
 THIS_DIR="$(cd "$(dirname "$0")" && pwd)"
-PORT_STAGE="$COREMARK_DIR/port_ccalss"
 
 CC=riscv64-unknown-elf-gcc
 OBJDUMP=riscv64-unknown-elf-objdump
@@ -21,6 +18,7 @@ CFLAGS_ARR=(
   -fdata-sections
   -nostdlib
   -nostartfiles
+  -I"$THIS_DIR"
 )
 
 DEFS_ARR=(
@@ -29,25 +27,20 @@ DEFS_ARR=(
   '-DFLAGS_STR="rv64gc -mabi=lp64d -O2 (bare-metal)"'
 )
 
-mkdir -p "$PORT_STAGE"
-cp "$THIS_DIR/core_portme.c" "$THIS_DIR/core_portme.h" "$PORT_STAGE/"
-cp "$COREMARK_DIR/barebones/ee_printf.c" "$COREMARK_DIR/barebones/cvt.c" "$PORT_STAGE/"
-
 SRCS=(
   "$COREMARK_DIR/core_main.c"
   "$COREMARK_DIR/core_list_join.c"
   "$COREMARK_DIR/core_matrix.c"
   "$COREMARK_DIR/core_state.c"
   "$COREMARK_DIR/core_util.c"
-  "$PORT_STAGE/core_portme.c"
-  "$PORT_STAGE/ee_printf.c"
-  "$PORT_STAGE/cvt.c"
+  "$THIS_DIR/core_portme.c"
+  "$THIS_DIR/ee_printf.c"
+  "$THIS_DIR/cvt.c"
   "$THIS_DIR/start.S"
 )
 
 echo "[build] compiling CoreMark (ITERATIONS=$ITERS) ..."
-$CC "${CFLAGS_ARR[@]}" "${DEFS_ARR[@]}" \
-    -I"$PORT_STAGE" -I"$COREMARK_DIR" \
+$CC "${CFLAGS_ARR[@]}" "${DEFS_ARR[@]}" -I"$COREMARK_DIR" \
     -T "$THIS_DIR/link.ld" -o "$THIS_DIR/coremark.elf" "${SRCS[@]}"
 echo "[build] ELF: $THIS_DIR/coremark.elf"
 $OBJDUMP -h "$THIS_DIR/coremark.elf" | grep -E '\.text|\.data|\.bss|\.tohost' | head -20
