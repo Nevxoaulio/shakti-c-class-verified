@@ -13,6 +13,7 @@ NM=riscv64-unknown-elf-nm
 CFLAGS_ARR=(
   -march=rv64gc
   -mabi=lp64d
+  -mcmodel=medany
   -O2
   -ffunction-sections
   -fdata-sections
