@@ -55,3 +55,9 @@
   (Note: "CoreMark 1.0 : X.XX" summary line omitted due to `HAS_FLOAT=0` int-truncation
   display path; the score 2.30 is computed from ticks as 25 × 1,000,000 / 10,856,990.)
 - **riscv-arch-test RV64GC: <pending>**
+- **PMP hardware isolation: VERIFIED** — 4-region PMP; U-mode store to protected
+  region traps with `mcause=0x7` (store access fault); M-mode bypass confirmed.
+  See `security/pmp_demo/pmp_demo.log`, `security/pmp_demo/pmp_demo.S`.
+  Configuration: entry0 = NAPOT 4KB deny at 0x80010000 (pmpcfg=0x18),
+  entry1 = NAPOT 4GB allow (pmpcfg=0x1F). Suitable for AIS-156 BMS / hardware
+  root-of-trust isolation.
