@@ -1,0 +1,27 @@
+./caches_mmu/devices/software/libfemto/include/stdlib.h
+./devices/software/libfemto/include/stdlib.h
+./soc/phase0_evidence/05_dli_chipin.txt
+--- docs/ listing ---
+total 80
+drwxr-xr-x  3 hariom hariom  4096 Dec 19 18:43 .
+drwxr-xr-x 29 hariom hariom  4096 Dec 19 19:04 ..
+-rw-r--r--  1 hariom hariom    28 Oct 29 12:09 .gitignore
+-rw-r--r--  1 hariom hariom  3172 Dec 19 09:55 C_CLASS_DATASHEET.md
+-rw-r--r--  1 hariom hariom 10263 Dec 17 09:47 HANDOFF.md
+-rw-r--r--  1 hariom hariom   618 Oct 29 12:09 Makefile
+-rw-r--r--  1 hariom hariom  4060 Dec 19 18:43 V230_RTL_CHANGES.md
+-rw-r--r--  1 hariom hariom  4734 Dec 17 08:43 VERIFICATION_METHODOLOGY.md
+-rw-r--r--  1 hariom hariom  1752 Oct 29 12:09 autoclassdiag.py
+-rw-r--r--  1 hariom hariom 12971 Oct 29 12:09 mermaid.py
+-rw-r--r--  1 hariom hariom   707 Oct 29 12:09 requirements.txt
+drwxr-xr-x  3 hariom hariom  4096 Oct 29 12:09 source
+-rw-r--r--  1 hariom hariom   174 Oct 29 12:09 version_extract.py
+-rw-r--r--  1 hariom hariom   349 Oct 29 12:09 yaml_doc.py
+--- PDFs ---
+./caches_mmu/devices/gptimer/GPTimer User Manual.pdf
+./caches_mmu/devices/ecc/ldpc/SJohnsonLDPCintro.pdf
+./caches_mmu/devices/ecc/ldpc/REGULAPATI-MASTERSREPORT-2015.pdf
+./devices/gptimer/GPTimer User Manual.pdf
+./devices/ecc/ldpc/SJohnsonLDPCintro.pdf
+./devices/ecc/ldpc/REGULAPATI-MASTERSREPORT-2015.pdf
+./src/obsolete/m_ext/multiplier_designs/Report.pdf

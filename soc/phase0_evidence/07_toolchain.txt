@@ -1,0 +1,14 @@
+riscv64-unknown-elf-gcc     /usr/bin/riscv64-unknown-elf-gcc
+verilator                   /usr/bin/verilator
+iverilog                    /usr/bin/iverilog
+yosys                       /usr/bin/yosys
+sby                         /usr/local/bin/sby
+bsc                         /opt/bsc-2026.01-ubuntu-24.04/bin/bsc
+spike                       /usr/local/bin/spike
+-rwxr-xr-x 1 hariom hariom 6633312 Jan  1  1970 /home/hariom/sail/bin/sail_riscv_sim
+-rwxr-xr-x 1 hariom hariom 306 Dec 18 12:33 /home/hariom/act/.venv/bin/act
+Vtb_top MISSING
+total 204
+drwxr-xr-x 15 hariom hariom  4096 Dec 18 09:51 .
+drwxr-x--- 24 hariom hariom  4096 Dec 19 19:01 ..
+-rwxr-xr-x 1 hariom hariom 310773712 Oct 29 21:56 /home/hariom/riscv-isa-sim/build/spike

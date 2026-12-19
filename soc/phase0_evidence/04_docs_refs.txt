@@ -1,0 +1,14 @@
+./security/foc_ref/README.md:1:# FOC Motor Control Integration Reference (NEX-RV1)
+./security/foc_ref/README.md:5:- NEX-RV1 as host MCU; FOC accelerator on APB/AXI4
+./security/rot_puf_demo/README.md:1:# RO-PUF + PMP Hardware Root of Trust Demo (NEX-RV1)
+./security/vega_ecosystem/README.md:1:# VEGA / THEJAS32 Ecosystem Alignment (NEX-RV1)
+./security/vega_ecosystem/README.md:4:- VEGA ET1031: RV32IMAC, 100 MHz, 256KB SRAM
+./security/vega_ecosystem/README.md:8:## NEX-RV1 alignment
+./security/vega_ecosystem/README.md:10:- FOC integration reference uses ET1031 PWM/timer resources
+./security/bms_safety_ref/README.md:1:# BMS Safety Reference Architecture (NEX-RV1 / AIS-156)
+./security/bms_safety_ref/README.md:6:- Memory budget: SOC estimator firmware fits in 256KB SRAM (VEGA ET1031 class)
+./soc/scripts/phase0_inventory.sh:13:hr "1. VEGA / ET1031 / Shakti RTL"
+./soc/scripts/phase0_inventory.sh:26:hr "3. Zone B IP (RO-PUF, AES-GCM, ECC-P256, BCH)"
+./soc/scripts/phase0_inventory.sh:30:hr "4. NEX-RV1 / Zone B / ET1031 references"
+./soc/scripts/phase0_inventory.sh:31:{ grep -rIn --exclude-dir=.git -E 'NEX.?RV1|Zone.?B|ET1031|VEGA|ChipIN|C-DAC' . 2>/dev/null | head -200; } | tee "$OUT/04_docs_refs.txt"
+./soc/scripts/phase0_inventory.sh:33:hr "5. DLI / ChipIN / EDA grid artefacts"

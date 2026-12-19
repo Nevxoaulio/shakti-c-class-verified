@@ -1,0 +1,134 @@
+./caches_mmu/devices/software/env/shakti
+./caches_mmu/devices/software/env/shakti/shakti_e
+./caches_mmu/devices/software/examples/hello/env/shakti_e
+./caches_mmu/devices/software/libfemto/drivers/shakti_uart.c
+./caches_mmu/devices/software/libfemto/drivers/shakti_e_platform.c
+./caches_mmu/devices/jtagdtm/RBB_Shakti.c
+./caches_mmu/devices/jtagdtm/shakti-ArtyXilinxTap.cfg
+./devices/software/env/shakti
+./devices/software/env/shakti/shakti_e
+./devices/software/examples/hello/env/shakti_e
+./devices/software/libfemto/drivers/shakti_uart.c
+./devices/software/libfemto/drivers/shakti_e_platform.c
+./devices/jtagdtm/RBB_Shakti.c
+./devices/jtagdtm/shakti-ArtyXilinxTap.cfg
+./test_soc/c64_c32/gdb_setup/shakti_ocd.cfg
+./security/vega_ecosystem
+./soc/phase0_evidence/01_vega.txt
+--- vendor/ ---
+no vendor/
+--- devices/ ---
+total 216
+drwxr-xr-x 45 hariom hariom 4096 Oct 29 19:43 .
+drwxr-xr-x 29 hariom hariom 4096 Dec 19 19:04 ..
+-rw-r--r--  1 hariom hariom  205 Oct 29 19:43 .gitignore
+-rw-r--r--  1 hariom hariom 1175 Oct 29 19:43 .gitlab-ci.yml
+-rw-r--r--  1 hariom hariom  196 Oct 29 19:43 .gitmodules
+-rw-r--r--  1 hariom hariom  269 Oct 29 19:43 CHANGELOG.md
+-rw-r--r--  1 hariom hariom 1834 Oct 29 19:43 CONTRIBUTING.md
+-rw-r--r--  1 hariom hariom 1510 Oct 29 19:43 LICENSE.iitm
+-rw-r--r--  1 hariom hariom 2601 Oct 29 19:43 Makefile
+-rw-r--r--  1 hariom hariom  388 Oct 29 19:43 Makefile.inc
+-rw-r--r--  1 hariom hariom  235 Oct 29 19:43 README.md
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 bootrom
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 bram
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 capmatrix
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 clic
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 clint
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 common_bsv
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 common_tb
+drwxr-xr-x  4 hariom hariom 4096 Oct 29 19:43 dma
+drwxr-xr-x  4 hariom hariom 4096 Oct 29 19:43 ecc
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 err_slave
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 fabrics
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 gpio
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 gpio_v2
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 gpio_v3
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 gpt_lite
+drwxr-xr-x  3 hariom hariom 4096 Oct 29 19:43 gptimer
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 i2c
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 i2c_v2
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 iqc
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 jtagdtm
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 mailbox
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 mcpu
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 onfi
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 plic
+drwxr-xr-x  3 hariom hariom 4096 Oct 29 19:43 pwm
+drwxr-xr-x  3 hariom hariom 4096 Oct 29 19:43 pwm_v2
+drwxr-xr-x  3 hariom hariom 4096 Oct 29 19:43 qspi
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 random
+drwxr-xr-x  4 hariom hariom 4096 Oct 29 19:43 riscv-etrace
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 riscv-plic
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 riscvDebug013
+drwxr-xr-x  3 hariom hariom 4096 Oct 29 19:43 riscvdebug100
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 rtc
+drwxr-xr-x  4 hariom hariom 4096 Oct 29 19:43 sdcard
+drwxr-xr-x  4 hariom hariom 4096 Oct 29 19:43 sdram
+drwxr-xr-x  5 hariom hariom 4096 Oct 29 19:43 software
+drwxr-xr-x  3 hariom hariom 4096 Oct 29 19:43 spi
+drwxr-xr-x  3 hariom hariom 4096 Oct 29 19:43 spi_v2
+drwxr-xr-x  3 hariom hariom 4096 Oct 29 19:43 tcm
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 19:43 uart
+drwxr-xr-x  3 hariom hariom 4096 Oct 29 19:43 uart_v2
+drwxr-xr-x  3 hariom hariom 4096 Oct 29 19:43 uart_v3
+drwxr-xr-x  3 hariom hariom 4096 Oct 29 19:43 watchdog
+--- hardware/ ---
+no hardware/
+--- top-level ---
+total 111404
+drwxr-xr-x 29 hariom hariom      4096 Dec 19 19:04 .
+drwxr-x--- 24 hariom hariom      4096 Dec 19 19:01 ..
+drwxr-xr-x  8 hariom hariom      4096 Dec 19 19:05 .git
+drwxr-xr-x  2 hariom hariom      4096 Oct 29 12:09 .git_hooks
+drwxr-xr-x  3 hariom hariom      4096 Dec 16 09:06 .github
+-rw-r--r--  1 hariom hariom      1330 Dec 17 06:27 .gitignore
+-rw-r--r--  1 hariom hariom      7733 Oct 29 12:09 .gitlab-ci.yml
+-rw-r--r--  1 hariom hariom       326 Oct 29 12:09 .readthedocs.yaml
+-rw-r--r--  1 hariom hariom      1094 Dec 16 13:02 CHANGELOG.md
+-rw-r--r--  1 hariom hariom     17927 Oct 29 12:09 CHANGELOG.rst
+-rw-r--r--  1 hariom hariom       543 Dec 16 09:50 CONTRIBUTING.md
+-rw-r--r--  1 hariom hariom      1505 Oct 29 12:09 LICENSE.iitm
+-rw-r--r--  1 hariom hariom     12605 Oct 29 22:06 Makefile
+-rw-r--r--  1 hariom hariom      4837 Dec 17 07:49 README.md
+-rw-r--r--  1 hariom hariom        90 Dec 19 09:55 app_log
+drwxr-xr-x  3 hariom hariom      4096 Dec 19 09:55 bench
+drwxr-xr-x  2 hariom hariom      4096 Oct 29 19:47 benchmarks
+drwxr-xr-x  2 hariom hariom      4096 Dec 17 21:03 bin
+drwxr-xr-x  2 hariom hariom      4096 Oct 29 21:38 boot
+-rw-r--r--  1 hariom hariom     73729 Dec 19 09:55 boot.LSB
+-rw-r--r--  1 hariom hariom     73729 Dec 19 09:55 boot.MSB
+drwxr-xr-x  3 hariom hariom      4096 Oct 29 18:53 build
+drwxr-xr-x  2 hariom hariom      4096 Oct 29 12:21 build_scripts
+drwxr-xr-x  7 hariom hariom      4096 Oct 29 19:51 caches_mmu
+-rw-r--r--  1 hariom hariom    566817 Dec 19 09:55 code.mem
+-rw-r--r--  1 hariom hariom      8860 Dec 19 09:55 code.mem.v1400.bak
+drwxr-xr-x  4 hariom hariom      4096 Oct 29 19:28 common_bsv
+drwxr-xr-x  3 hariom hariom      4096 Dec 16 08:49 common_verilog
+drwxr-xr-x  3 hariom hariom      4096 Dec 19 09:55 compliance
+drwxr-xr-x  6 hariom hariom      4096 Oct 29 19:28 csrbox
+drwxr-xr-x  2 hariom hariom      4096 Oct 29 20:29 csrbox_bsv
+-rw-r--r--  1 hariom hariom     23720 Oct 29 19:12 depends.mk
+drwxr-xr-x 45 hariom hariom      4096 Oct 29 19:43 devices
+drwxr-xr-x  3 hariom hariom      4096 Dec 19 18:43 docs
+drwxr-xr-x  7 hariom hariom      4096 Oct 29 19:44 fabrics
+-rwxr-xr-x  1 hariom hariom      4469 Oct 29 12:09 genDependencies.tcl
+-rw-r--r--  1 hariom hariom    343609 Dec 16 12:43 gen_verilog.log
+drwxr-xr-x  2 hariom hariom      4096 Dec 19 09:55 linux
+-rw-r--r--  1 hariom hariom      2951 Oct 29 19:59 makefile.inc
+drwxr-xr-x  2 hariom hariom      4096 Dec 18 20:32 obj_dir
+-rw-r--r--  1 hariom hariom      4290 Oct 29 12:09 perf-counters.rst
+-rw-r--r--  1 hariom hariom       121 Oct 29 12:09 requirements.txt
+drwxr-xr-x  9 hariom hariom      4096 Oct 29 18:57 riscv-config
+-rw-r--r--  1 hariom hariom 112730107 Dec 18 20:33 rtl.dump
+drwxr-xr-x 11 hariom hariom      4096 Oct 29 12:09 sample_config
+drwxr-xr-x  3 hariom hariom      4096 Dec 19 09:55 scripts
+drwxr-xr-x  7 hariom hariom      4096 Dec 19 09:55 security
+-rw-r--r--  1 hariom hariom         0 Dec 18 20:32 signature
+-rw-r--r--  1 hariom hariom        49 Dec 18 20:31 sim_main.h
+drwxr-xr-x  4 hariom hariom      4096 Dec 19 19:04 soc
+-rw-r--r--  1 hariom hariom        23 Oct 29 21:40 soc_config.inc
+drwxr-xr-x  6 hariom hariom      4096 Oct 29 19:57 src
+-rw-r--r--  1 hariom hariom      1279 Dec 16 13:02 suite_results.txt
+-rw-r--r--  1 hariom hariom       460 Dec 19 09:55 tb_top.v
+drwxr-xr-x  7 hariom hariom      4096 Oct 29 12:09 test_soc

@@ -1,0 +1,25 @@
+edge-ai-soc
+59618fe docs: v2.3.0 RTL roadmap — 181 ACT fails require BSV changes (PMP-16, Priv 1.12, misaligned LDST, Svade/Sstvala, rv64i/I investigation); v2.2.0 baseline 443/624
+7b5f204 Revert "formal: first riscv-formal proof PASS (insn_add, rv64i, depth 17)"
+dc84478 formal: first riscv-formal proof PASS (insn_add, rv64i, depth 17)
+f716914 bench: Verilog patches for Verilator sim (halt addr 0x80000010, $fflush, icache $finish disable, tb_top timeout) + CoreMark port tweaks
+b05f32b compliance: ACT RV64GC 443/624 PASS (70%) — 181 FAIL documented (PMP entries, priv 1.10, misaligned LDST, Sv); datasheet v0.5
+ M app_log
+ M bench/coremark/coremark.elf
+ M boot.LSB
+ M boot.MSB
+ M code.mem
+ M scripts/gen_boot.sh
+?? code.mem.v1400.bak
+?? linux/
+?? soc/
+v2.3.0-plan
+v1.5.2-formal-bringup
+v1.5.1-formal-bringup
+v1.5.0-formal-bringup
+v2.2.0
+v1.4.0
+v1.3.0
+v1.2.0
+v1.1.0
+v1.0.0

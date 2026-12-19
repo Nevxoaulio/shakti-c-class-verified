@@ -1,0 +1,163 @@
+--- compliance/act ---
+compliance/act:
+total 136
+drwxr-xr-x 2 hariom hariom  4096 Dec 19 09:55 .
+drwxr-xr-x 3 hariom hariom  4096 Dec 19 09:55 ..
+-rw-r--r-- 1 hariom hariom   148 Dec 19 09:55 build_log.txt
+-rw-r--r-- 1 hariom hariom  1618 Dec 19 09:55 link.ld
+-rw-r--r-- 1 hariom hariom  7570 Dec 19 09:55 nexrv1-rv64gc.yaml
+-rw-r--r-- 1 hariom hariom 51166 Dec 19 09:55 results.txt
+-rw-r--r-- 1 hariom hariom  1052 Dec 19 09:55 rvmodel_macros.h
+-rw-r--r-- 1 hariom hariom 51485 Dec 19 09:55 sail.json
+-rw-r--r-- 1 hariom hariom   202 Dec 19 09:55 test_config.yaml
+--- bench/coremark ---
+total 16704
+drwxr-xr-x 2 hariom hariom     4096 Dec 19 09:55 .
+drwxr-xr-x 3 hariom hariom     4096 Dec 19 09:55 ..
+-rw-r--r-- 1 hariom hariom     2030 Dec 19 09:55 README.md
+-rwxr-xr-x 1 hariom hariom     2509 Dec 19 09:55 build_and_run.sh
+-rw-r--r-- 1 hariom hariom     2681 Dec 19 09:55 core_portme.c
+-rw-r--r-- 1 hariom hariom     1990 Dec 19 09:55 core_portme.h
+-rwxr-xr-x 1 hariom hariom    25800 Dec 19 09:55 coremark.elf
+-rw-r--r-- 1 hariom hariom      224 Dec 19 09:55 coremark.log
+-rw-r--r-- 1 hariom hariom      472 Dec 19 09:55 coremark_banner.txt
+-rw-r--r-- 1 hariom hariom       95 Dec 19 09:55 coremark_banner_float.txt
+-rw-r--r-- 1 hariom hariom     2770 Dec 19 09:55 cvt.c
+-rw-r--r-- 1 hariom hariom    15549 Dec 19 09:55 ee_printf.c
+-rw-r--r-- 1 hariom hariom     1186 Dec 19 09:55 libc_stub.c
+-rw-r--r-- 1 hariom hariom      876 Dec 19 09:55 link.ld
+-rw-r--r-- 1 hariom hariom      655 Dec 19 09:55 math.h
+-rw-r--r-- 1 hariom hariom     6805 Dec 19 09:55 run_verilator_25iter.log
+-rw-r--r-- 1 hariom hariom 16992072 Dec 19 09:55 run_verilator_25iter_float.log
+-rw-r--r-- 1 hariom hariom      536 Dec 19 09:55 start.S
+--- security/pmp_demo ---
+total 32
+drwxr-xr-x 2 hariom hariom 4096 Dec 19 09:55 .
+drwxr-xr-x 7 hariom hariom 4096 Dec 19 09:55 ..
+-rwxr-xr-x 1 hariom hariom  659 Dec 19 09:55 build.sh
+-rw-r--r-- 1 hariom hariom  632 Dec 19 09:55 link.ld
+-rw-r--r-- 1 hariom hariom 2176 Dec 19 09:55 pmp_demo.S
+-rwxr-xr-x 1 hariom hariom 6608 Dec 19 09:55 pmp_demo.elf
+-rw-r--r-- 1 hariom hariom  982 Dec 19 09:55 pmp_demo.log
+--- VERIFICATION_METHODOLOGY.md head ---
+# Verification Methodology
+
+## 1. Functional suite (baseline)
+
+`rv64ui-p` tests from `riscv-tests`, compiled to ELF at `~/riscv-tests/isa/rv64ui-p-*`.
+Load with `scripts/pack_mem.py --from-elf <elf>` → `code.mem` (64-bit words),
+simulate with Icarus Verilog against `build/hw/verilog/*.v` (`+rtldump`).
+
+**Result:** 54 / 55 PASS. `rv64ui-p-ma_data` is a documented, spec-legal
+divergence — the DUT traps on misaligned accesses (RISC-V Unprivileged
+Spec §2.6; no hardware split-access LSU), writing `tohost = 0x539`.
+
+## 2. Tooling cross-validation: `pack_mem.py` vs SiFive `elf2hex`
+
+`scripts/pack_mem.py` is this repo's canonical ELF → 64-bit-word hex
+converter (used to populate `code.mem`).
+
+It was cross-validated against SiFive's reference tool
+`elf2hex` (github.com/sifive/elf2hex, v1.0.1): output is **byte-identical**
+for `rv64ui-p-add`, e.g.:
+
+    scripts/verify_pack_mem_against_elf2hex.sh
+    # IDENTICAL: pack_mem.py == elf2hex (521 lines, 64-bit words)
+
+`elf2hex` is an **external, optional** tool. It is **not vendored** into
+this repository; the cross-check script is provided so downstream users can
+reproduce the validation if they have `elf2hex` installed:
+
+    git clone https://github.com/sifive/elf2hex ~/elf2hex
+    cd ~/elf2hex && autoreconf -i && ./configure --target=riscv64-unknown-elf \
+      && make
+    # (no `make install` needed — point the script at ~/elf2hex/elf2hex)
+
+If `elf2hex` is not installed, the cross-check script exits with status 3
+(SKIP) — this is not a failure; `pack_mem.py` remains the supported path.
+
+## 3. Differential trace verification: Spike (`riscv-isa-sim`) vs C-Class RTL
+
+Reference model: Spike built locally at `~/riscv-isa-sim/build/spike`.
+
+    spike --isa=rv64gc --log-commits <elf> > /tmp/<name>.spike.log
+
+DUT trace: `rtl.dump` produced by `vvp +rtldump`. The C-Class harness's
+`mkTbSoc.v` includes a `TOHOST_HALT` patch (see §4) so simulation stops
+one cycle after the first store to `tohost` (0x80001000).
+
+Comparison: `scripts/compare_spike.py` parses both logs into per-commit
+events (PC, register write, memory write), aligns on the first common PC
+in `[min_pc, ∞)` (default `0x80000000`, skipping the RTL's 0x1000 boot
+ROM), and requires exact match of every commit up to the `tohost` write.
+
+Single test:
+
+    ~/riscv-isa-sim/build/spike --isa=rv64gc --log-commits \
+        ~/riscv-tests/isa/rv64ui-p-add > /tmp/spike_add.log
+    vvp /tmp/sim +rtldump >/dev/null
+    python3 scripts/compare_spike.py /tmp/spike_add.log rtl.dump --stop-at-tohost
+
+Full suite:
+
+--- V230_RTL_CHANGES.md head ---
+# v2.3.0 — RTL changes required to push ACT RV64GC from 70% → 100%
+
+**Baseline (v2.2.0): 443/624 PASS (70%).**
+**Config-only ceiling: ~447/624 (72%)** — all software paths exhausted.
+**Remaining 181 fails need BSV RTL modifications.**
+
+## Fail breakdown + what each needs
+
+| Category | Count | Required change | Est. effort |
+|---|---|---|---|
+| priv/PMP | 78 | Add 12 PMP entries (4 → 16) | 2-3h BSV + reverify |
+| priv/Sv | 50 | Implement Priv 1.12 CSRs (menvcfg.ADUE, Svadu) | 4-6h |
+| priv/Sm | 21 | Add mconfigptr, mstatush, menvcfg | 2h (overlaps Sv) |
+| priv/Exceptions | 10 | Change `hw_data_misaligned_support: true` + RTL handling | 6-8h |
+| rv64i/I | 4 | Investigate (should pass; possible real bug) | 1-2h debug |
+| Svade + Sstvala | 4 | Add extensions (mtval-always-write, A/D-update traps) | 2h |
+| Zalrsc + Zihpm + Interrupts | 6 | LR/SC reservation tune / HPM counters / re-enable interrupts | 2-3h |
+| S + U + ZicsrF | 8 | Mixed priv 1.12 CSR + delegation | 2-4h |
+| **Total RTL effort** | **~181** | | **~20-25h focused** |
+
+## Recommended path (priority order)
+
+### Phase A: PMP 4 → 16 (+78 tests, biggest single win)
+- `csrbox_bsv/csrbox.bsv`: `Vector#(4, Bit#(8)) mv_pmpcfg` → `Vector#(16, ...)`; same for `mv_pmpaddr`
+- `csrbox_bsv/csrbox_grp1.bsv`: add pmpcfg2/3 (8 more cfg bits) + pmpaddr4-15
+- `riscv-config` yaml: `pmp.count: 16` (granularity 4 unchanged)
+- Find/update `` `pmpentries `` macro — grep `src/*.bsv` for the define
+- Regenerate: `make generate_verilog` + `make generate_boot_files`
+- Verify: rv64ui-p differential must stay 54/55 (regression check)
+- Rerun ACT: expect ~+78 passes → **521/624 (83%)**
+- Commit as **v2.3.0-rc1**
+
+### Phase B: Priv 1.12 CSRs (+70 tests)
+- Add to `riscv-config`:
+  - `mconfigptr` (0xF15, RO 0)
+  - `mstatush` (0x310, RO 0)
+  - `menvcfg` (0x30A) with ADUE bit for Svadu
+  - `senvcfg` (0x10A)
+  - `Privilege_Spec_Version: '1.12'`
+- Regenerate CSRs + Verilog; verify differential stays 54/55
+- Rerun ACT → ~**590/624 (95%)**
+- Commit as **v2.3.0-rc2**
+
+### Phase C: Misaligned LDST hardware (+10 tests)
+- `hw_data_misaligned_support: true` + implement split-load/store in `src/stage3.bsv` / LSU
+- **Major change** — risks regressing other areas; verify the whole rv64ui-p suite
+- Rerun ACT → ~**600+/624**
+- Commit as **v2.3.0-rc3**
+
+### Phase D: Remaining (~20 tests)
+- Svade, Sstvala, Svbare — extension flags + A/D trap semantics
+- Zalrsc — `LRSC_RESERVATION_STRATEGY` tune in yaml
+- Zihpm — HPM counter count (declare 3-6 only, skip 7-31)
+- **rv64i/I 4 fails** — highest priority (base I-extension must pass — could be a real bug)
+- Interrupts 2 fails — re-enable `*_INTR_IMPL=true` + define `RVMODEL_SET_MEXT_INT` (CLINT-based)
+
+### Final: tag v2.3.0 at 100% (or best achievable)
+
+## Infrastructure that already works (reusable, in tree)
+- ACT4 + Sail 0.17.1 + Verilator flow: `compliance/act/`
