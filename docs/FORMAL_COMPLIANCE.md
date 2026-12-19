@@ -7,7 +7,6 @@
 - Z3 4.13.3
 - Boolector 1.5.118
 - riscv-formal HEAD `c992aa61fdfe0846c5ed90324c596202a1c69b76`
-- Icarus Verilog / gcc toolchain as in `docs/HANDOFF.md`
 
 ## Method (`formal/`)
 - `formal/core/wrapper.sv`: instantiates `mkccore_axi4`, taps `commitlog[309:0]`,
@@ -25,11 +24,19 @@
 - `formal/config/checks.cfg`: `isa rv64i`, `nret 1`, `solver yices`, `mode bmc`,
   `insn 17`, `cover 1 40`, `RISCV_FORMAL_ALIGNED_MEM`.
 
-## Proof status (BMC)
-| Check | Depth | Result | Time |
-|---|---|---|---|
-| cover (first `rvfi_valid`) | 26 (earlier config) | PASS | 46 s |
-| `insn_add_ch0` | 17 | **PASS** | 3m41s |
+## Proof status (BMC, depth 17, Yices)
+All 30 RV64I ALU checks PASS (batch completed; `/tmp` logs were temporary):
+
+- `insn_add_ch0`, `insn_addi_ch0`, `insn_addiw_ch0`, `insn_addw_ch0`
+- `insn_and_ch0`, `insn_andi_ch0`, `insn_auipc_ch0`, `insn_lui_ch0`
+- `insn_or_ch0`, `insn_ori_ch0`, `insn_sll_ch0`, `insn_slli_ch0`
+- `insn_slliw_ch0`, `insn_sllw_ch0`, `insn_slt_ch0`, `insn_slti_ch0`
+- `insn_sltiu_ch0`, `insn_sltu_ch0`, `insn_sra_ch0`, `insn_srai_ch0`
+- `insn_sraiw_ch0`, `insn_sraw_ch0`, `insn_srl_ch0`, `insn_srli_ch0`
+- `insn_srliw_ch0`, `insn_srlw_ch0`, `insn_sub_ch0`, `insn_subw_ch0`
+- `insn_xor_ch0`, `insn_xori_ch0`
+
+Reproduce with: `./formal/run_rv64i_alu.sh` (after `./formal/run.sh gen`).
 
 Scope note: formal claim via riscv-formal covers **RV64IMC + Zicsr** in principle;
 A/F/D are verified by differential testing against Spike (see `docs/VERIFICATION_METHODOLOGY.md`).
@@ -38,11 +45,8 @@ so trap/exception semantics are covered by functional + differential layers, not
 
 ## Known wrapper limitations before scaling
 - `rvfi_pc_wdata = clog_pc + 4` is valid for ALU/upper-immediate instructions only.
-  Branches (`beq/bne/blt/bge/bltu/bgeu`) and jumps (`jal/jalr`) need next-commit PC
-  lookahead (or exposing commit PC sequence) to drive `rvfi_pc_wdata` correctly.
+  Branches and jumps need next-commit PC lookahead.
 - `rvfi_mem_*` tied to 0 and dmem AXI channel is a dead slave (`d_arready=0`).
-  Loads/stores need `CommitLogMem` decode into `rvfi_mem_addr/rmask/wmask/rdata/wdata`
-  and a formal data-memory slave responding on d channel.
-- `M` extension (`mul/div/rem/...`) needs real `mkcombo_mul` / `mkrestoring_div`
-  (or ALTOPS) instead of stubs; `C` needs raw compressed instruction word in `rvfi_insn`
-  and 2-byte PC increment handling.
+  Loads/stores need `CommitLogMem` decode + formal AXI dmem slave.
+- `M` extension needs real `mkcombo_mul` / `mkrestoring_div` (or ALTOPS) instead of stubs.
+- `C` extension needs raw compressed instruction word in `rvfi_insn` and PC+2 handling.
