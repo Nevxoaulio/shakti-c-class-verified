@@ -6,11 +6,11 @@ Tick an item only when its evidence exists in the repo or a captured log (rule �
 - Untick: `python3 soc/scripts/tick.py --untick P1.1`
 
 ## Phase 0 — Feasibility gate (W1)
-- [ ] P0.1  inventory script executed; soc/phase0_evidence/ has 00–07 files
-- [ ] P0.2  soc/PHASE0_INVENTORY.md table filled, every row cites a path/output
-- [ ] P0.3  soc/PHASE0_DECISION.md written: proceed / pivot / stop + rationale
-- [ ] P0.4  VEGA ET1031 RTL status confirmed (in hand or not) with evidence line
-- [ ] P0.5  Zone B IP status confirmed (RO-PUF / AES / ECC / BCH reality)
+- [x] P0.1  inventory script executed; soc/phase0_evidence/ has 00–07 files
+- [x] P0.2  soc/PHASE0_INVENTORY.md table filled, every row cites a path/output
+- [x] P0.3  soc/PHASE0_DECISION.md written: proceed / pivot / stop + rationale
+- [x] P0.4  VEGA ET1031 RTL status confirmed (in hand or not) with evidence line
+- [x] P0.5  Zone B IP status confirmed (RO-PUF / AES / ECC / BCH reality)
 
 ## Phase 1 — Architecture (W2–3)
 - [ ] P1.1  soc/ARCHITECTURE.md — system block diagram
