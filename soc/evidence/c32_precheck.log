@@ -1,0 +1,121 @@
+=== c32 config dir ===
+total 48
+drwxr-xr-x  2 hariom hariom  4096 Oct 29 12:09 .
+drwxr-xr-x 11 hariom hariom  4096 Oct 29 12:09 ..
+-rw-r--r--  1 hariom hariom  1975 Oct 29 12:09 core32.yaml
+-rw-r--r--  1 hariom hariom  1098 Oct 29 12:09 csr_grouping32.yaml
+-rw-r--r--  1 hariom hariom  2183 Oct 29 12:09 rv32i_custom.yaml
+-rw-r--r--  1 hariom hariom  1948 Oct 29 12:09 rv32i_debug.yaml
+-rw-r--r--  1 hariom hariom 21291 Oct 29 12:09 rv32i_isa.yaml
+=== tools ===
+soc_config    /home/hariom/.local/bin/soc_config
+yq            MISSING
+repomanager   MISSING
+python3       /usr/bin/python3
+bsc           /opt/bsc-2026.01-ubuntu-24.04/bin/bsc
+verilator     /usr/bin/verilator
+spike         /usr/local/bin/spike
+=== act venv ===
+total 47692
+drwxr-xr-x 2 hariom hariom     4096 Dec 18 12:33 .
+drwxr-xr-x 4 hariom hariom     4096 Dec 18 12:32 ..
+-rwxr-xr-x 1 hariom hariom      306 Dec 18 12:33 act
+-rw-r--r-- 1 hariom hariom     4232 Dec 18 12:32 activate
+-rw-r--r-- 1 hariom hariom     2658 Dec 18 12:32 activate.bat
+-rw-r--r-- 1 hariom hariom     2611 Dec 18 12:32 activate.csh
+-rw-r--r-- 1 hariom hariom     4322 Dec 18 12:32 activate.fish
+-rw-r--r-- 1 hariom hariom     3939 Dec 18 12:32 activate.nu
+-rw-r--r-- 1 hariom hariom     2771 Dec 18 12:32 activate.ps1
+=== rv32 tests ===
+=== sim_main.cpp ===
+// Top-level driver for "verilated" objects (Verilog compiled with verilator)
+
+#include <verilated.h>
+
+//#include "Vmkicache_tb.h"
+
+#include <verilated_vcd_c.h>
+
+#include "sim_main.h"
+
+vluint64_t main_time = 0;    // Current simulation time
+
+double sc_time_stamp () {    // Called by $time in Verilog
+    return main_time;
+}
+
+int main (int argc, char **argv, char **env) {
+    
+    // Prevent unused variable warnings
+    if (0 && argc && argv && env) {}
+
+    Verilated::commandArgs (argc, argv);    // remember args
+    
+    // Set debug level, 0 is off, 9 is highest presently used
+    Verilated::debug(0);
+
+    // Randomization reset policy
+    Verilated::randReset(2);
+
+
+    TOPMODULE* mkTbSoC = new TOPMODULE;    // create instance of model
+
+#if VM_TRACE
+    // If verilator was invoked with --trace argument,
+    // and if at run time passed the +trace argument, turn on tracing
+    VerilatedVcdC* tfp = NULL;
+    const char* flag = Verilated::commandArgsPlusMatch("trace");
+    if (flag && 0==strcmp(flag, "+trace")) {
+        Verilated::traceEverOn(true);  // Verilator must compute traced signals
+        VL_PRINTF("Enabling waves into logs/vlt_dump.vcd...\n");
+        tfp = new VerilatedVcdC;
+        mkTbSoC->trace(tfp, 99);  // Trace 99 levels of hierarchy
+        Verilated::mkdir("logs");
+        tfp->open("logs/vlt_dump.vcd");  // Open the dump file
+    }
+#endif
+
+    mkTbSoC->RST_N = !0;    // assert reset
+    mkTbSoC->CLK = 0;
+
+  while (! Verilated::gotFinish ()) {
+	  main_time++;
+
+        if ((main_time % 10) == 5) {
+            mkTbSoC->CLK = 1;
+        }
+        if ((main_time % 10) == 0) {
+            mkTbSoC->CLK = 0;
+        }
+        if (main_time > 1 && main_time < 107) {
+            mkTbSoC->RST_N = !1;  // Assert reset
+        } else {
+            mkTbSoC->RST_N = !0;  // Deassert reset
+        }
+
+
+	  mkTbSoC->eval ();
+#if VM_TRACE
+    if (tfp) tfp->dump (main_time);
+#endif
+    }
+
+    mkTbSoC->final ();    // Done simulating
+#if VM_TRACE
+    if (tfp) { tfp->close(); tfp = NULL; }
+#endif
+
+#if VM_COVERAGE
+    VerilatedCov::write("coverage.dat");
+#endif
+    delete mkTbSoC;
+    mkTbSoC = NULL;
+
+    exit (0);
+}
+=== backup current RV64 binary ===
+total 4256
+drwxr-xr-x 2 hariom hariom    4096 Dec 20 17:58 .
+drwxr-xr-x 3 hariom hariom    4096 Dec 20 17:58 ..
+-rwxr-xr-x 1 hariom hariom 4093896 Dec 20 17:58 VmkTbSoc_rv64
+-rw-r--r-- 1 hariom hariom  249881 Dec 20 17:58 mkTbSoc_rv64.v

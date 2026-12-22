@@ -1,0 +1,70 @@
+== modules (head) ==
+module BRAM1Load(CLK,
+module bram_1rw_nc(
+module BRAM2BELoad(CLKA,
+module bram_2rw_nc(
+module ClockInverter(CLK_IN, PREEDGE,  CLK_OUT);
+module Counter(CLK,
+module FIFO10(CLK,
+module FIFO1(CLK,
+module FIFO20(CLK,
+module FIFO2(CLK,
+module FIFOL1(CLK,
+module MakeClock ( CLK, RST,
+module MakeReset0 (
+module MakeResetA (
+module mkbpu(CLK,
+module mkccore_axi4(resetpc,
+module mkcombo_mul(CLK,
+module mk_csrbox(CLK,
+module mkdcache_data(CLK,
+module mkdcache_fb_v2(CLK,
+module mkdcache_tag(CLK,
+module mkdcache(pmp_cfg_0,
+module mkDebugSoc(CLK_tck_clk,
+module mk_debug(CLK,
+module mkdmem(pmp_cfg_0,
+module mkfa_dtlb(CLK,
+module mkfa_itlb(CLK,
+module mkfpu_bsvfloat(CLK,
+module mkfpu(CLK,
+module mkicache_data(CLK,
+module mkicache_fb_v2(CLK,
+module mkicache_tag(CLK,
+module mkicache(pmp_cfg_0,
+module mkimem(pmp_cfg_0,
+module mkiobuffer(CLK,
+module mkjtagdtm(CLK,
+module mkmbox(CLK,
+module mkregisterfile(CLK,
+module mkrestoring_div(CLK,
+module mkriscv(resetpc,
+module mkscoreboard(CLK,
+module mksign_dump(CLK,
+module mkSoc(RST_N_hartresets_0,
+module mkstage0(resetpc,
+module mkstage1(CLK,
+module mkstage2(CLK,
+module mkstage3(CLK,
+module mkstage4(CLK,
+module mkstage5(CLK,
+module mkstorebuffer(CLK,
+module mkTbSoc(CLK,
+module module_chk_interrupt(chk_interrupt_prv,
+module module_decode_word32(decode_word32_inst,
+module module_fn_add(fn_add_op1,
+module module_fn_base_alu(fn_base_alu_op1,
+module module_fn_bru2(fn_bru2_op1,
+module module_fn_bru(fn_bru_op1,
+module module_fn_bypass(fn_bypass_req,
+module module_fn_compare(fn_compare_op1,
+module module_fn_decode_fn(fn_decode_fn_inst,
+== tb files ==
+-rw-r--r-- 1 hariom hariom 460 Dec 20 17:13 soc/tb/tb_top.v
+-rw-r--r-- 1 hariom hariom 460 Dec 19 09:55 tb_top.v
+== run VmkTbSoc (15s cap) ==
+rc=124
+== app_log ==
+-rw-r--r-- 1 hariom hariom 8 Dec 20 17:13 app_log
+I
+01D12

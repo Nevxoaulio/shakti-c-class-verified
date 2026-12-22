@@ -1,0 +1,3 @@
+TOHOST_HALT
+- build/hw/verilog/mkTbSoc.v:3150: Verilog $finish
+- build/hw/verilog/mkTbSoc.v:3211: Verilog $finish

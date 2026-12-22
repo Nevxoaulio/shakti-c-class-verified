@@ -1,0 +1,9 @@
+== C_CLASS_DATASHEET key numbers ==
+12:- PMP: **4 entries** (pmp0cfg–pmp3cfg writable; granule 16 bytes)
+49:- **CoreMark/MHz: 2.30** — validated by CoreMark 1.0 (EEMBC) 2K performance run
+56:  display path; the score 2.30 is computed from ticks as 25 × 1,000,000 / 10,856,990.)
+57:- **riscv-arch-test RV64GC: 443/624 PASS (70%)** — ACT4 commit `507ed84`; see `compliance/arch_test_report.md` for fail categories
+58:- **PMP hardware isolation: VERIFIED** — 4-region PMP; U-mode store to protected
+== datasheet diff ==
+== AI accel PASS ==
+3:AI_ACCEL_TEST=PASS

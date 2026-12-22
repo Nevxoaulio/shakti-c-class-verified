@@ -117,7 +117,9 @@ package TbSoc;
   `ifdef RV64
     lv_misa_init[63:62] = 2'b10;
   `else
+`ifdef RV32
     lv_misa_init[31:30] = 2'b01;
+`endif
   `endif
   `ifdef atomic
     lv_misa_init[0] = 1;
@@ -402,8 +404,8 @@ package TbSoc;
               // TOHOST_HALT BSV port: halt one cycle after tohost=1 store
               if ((d.size == 2 || d.size == 3) &&
                   d.data[31:0] == 32'h00000001 &&
-                  (d.address == 64'h0000000080001000 ||
-                   d.address == 64'h0000000080002000))
+                  (d.address[31:0] == 32'h80001000 ||
+                   d.address[31:0] == 32'h80002000))
                 rg_tohost_halt <= True;
           end
         end

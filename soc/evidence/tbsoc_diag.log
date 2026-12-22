@@ -1,0 +1,167 @@
+=== exact BSC error ===
+4345-  "test_soc/c64_c32/TbSoc.bsv", line 279, column 23
+4346-Error: "csrbox_bsv//csr_probe.bsv", line 5, column 44: (T0016)
+4347-  Field `sbread' is not in the type `DebugSoc::Ifc_DebugSoc' which was derived
+4348-  for this expression.
+4349-Error: "test_soc/c64_c32/TbSoc.bsv", line 405, column 33: (T0060)
+4350-  Expression could not be compiled because of a bit-size mismatch.
+4351-  The type:
+4352-    Bit#(32)
+4353:  has a bit size of 32 but is either being used as or created by a bit vector
+4354-  of size 64.
+4355-BSC COMPILE ERROR
+4356-make: *** [Makefile:57: build/hw/intermediate/TbSoc.bo] Error 1
+4357-=== make link_verilator Sun Dec 20 06:28:56 PM UTC 2026 ===
+4358-Linking mkTbSoc using verilator
+4359-verilator --no-timing -O3 -LDFLAGS "-static" --x-assign fast  --x-initial fast --noassert sim_main.cpp --bbox-sys -Wno-STMTDLY  -Wno-UNOPTFLAT -Wno-WIDTH -Wno-lint -Wno-COMBDLY -Wno-INITIALDLY  --autoflush   --threads 1 -DBSV_RESET_FIFO_HEAD  -DBSV_RESET_FIFO_ARRAY -DBSV_ASYNC_RESET --output-split 20000  --output-split-ctrace 10000 --cc mkTbSoc.v -y build/hw/verilog \
+4360-	-y /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog/ -y common_verilog -y src/fpu/hardfloat/verilog_src  --exe
+4361-%Error: Cannot find file containing module: 'mkTbSoc.v'
+=== TbSoc 100-170 ===
+   100	      string_field[i] = integerToString(i);
+   101	    end
+   102	
+   103	    /*doc:reg: */
+   104	    Reg#(Bit#(32)) rg_inst_count <- mkReg(0);
+   105	
+   106	    rule display_eol;
+   107		    let timeval <- $time;
+   108	      `logLevel( tb, 0, $format("\n[%10d]", timeval))
+   109	    endrule
+   110	
+   111	  `ifdef rtldump
+   112	  Reg#(Bit#(`xlen)) rg_prev_mstatus <- mkReg(0);
+   113	  Reg#(Bool) rg_prev_mstatus_valid <- mkReg(False);
+   114	  Reg#(Bool) rg_tohost_halt <- mkReg(False); // BSV port: halt on tohost write
+   115	
+   116	  Bit#(XLEN) lv_misa_init = 0;
+   117	  `ifdef RV64
+   118	    lv_misa_init[63:62] = 2'b10;
+   119	  `else
+   120	    lv_misa_init[31:30] = 2'b01;
+   121	  `endif
+   122	  `ifdef atomic
+   123	    lv_misa_init[0] = 1;
+   124	  `endif
+   125	  `ifdef compressed
+   126	    lv_misa_init[2] = 1;
+   127	  `endif
+   128	  `ifdef dpfpu
+   129	    lv_misa_init[3] = 1;
+   130	  `endif
+   131	  `ifdef spfpu
+   132	    lv_misa_init[5] = 1;
+   133	  `endif
+   134	  lv_misa_init[8] = 1;  //Base I isa.
+   135	  `ifdef muldiv
+   136	    lv_misa_init[12] = 1;
+   137	  `endif
+   138	  `ifdef usertraps
+   139	    lv_misa_init[13] = 1;
+   140	  `endif
+   141	  `ifdef supervisor
+   142	    lv_misa_init[18] = 1;
+   143	  `endif
+   144	  `ifdef user
+   145	    lv_misa_init[20] = 1;
+   146	  `endif
+   147	  Reg#(Bit#(XLEN)) rg_prev_misa <- mkReg(lv_misa_init);
+   148	 	  let dump <- mkReg(InvalidFile) ;
+   149	    rule open_file_rtldump(rg_cnt<1);
+   150	      let generate_dump <- $test$plusargs("rtldump");
+   151	      if(generate_dump) begin
+   152	        String dumpFile = "rtl.dump" ;
+   153	    	  File lfh <- $fopen( dumpFile, "w" ) ;
+   154	    	  if ( lfh == InvalidFile )begin
+   155	    	    `logLevel( tb, 0, $format("TB: cannot open %s", dumpFile))
+   156	    	    $finish(0);
+   157	    	  end
+   158	    	  dump <= lfh ;
+   159	      end
+   160	    endrule
+   161	  `endif
+   162	
+   163	 	  let dump1 <- mkRegA(InvalidFile) ;
+   164	    rule open_file_app(rg_cnt<5);
+   165	      String dumpFile1 = "app_log" ;
+   166	    	File lfh1 <- $fopen( dumpFile1, "w" ) ;
+   167	    	if (lfh1==InvalidFile )begin
+   168	    	  `logLevel( tb, 0, $format("TB: cannot open %s", dumpFile1))
+   169	    	  $finish(0);
+   170	    	end
+=== TbSoc 280-330 ===
+   280	          if (!(d.op==2'b10 && idump.instruction[19:15] == 0)) begin
+   281	            //$display("Tb: Dumping instruction: %h", idump.instruction);
+   282	           `logLevel( tb, 0, $format("\n %h", idump.instruction))
+   283	           `ifdef hypervisor
+   284	            if(idump.instruction=='h10200073 && csr_address== 'h300) begin //sret
+   285	              Bit#(`xlen) hstatus = fn_probe_csr('h600);
+   286	              //$display("Tb: %h", hstatus);
+   287	              `logLevel( tb, 0, $format("\n hstatus: %h", hstatus))
+   288	              $fwrite(dump, " c1536_hstatus 0x%16h", hstatus);
+   289	            end
+   290	            `endif
+   291	            if ( `ifdef spfpu csr_address != `FCSR && `endif csr_address != `MISA ) begin
+   292	            if (valueOf(`xlen) == 64) 
+   293	              $fwrite(dump, " ", fn_csr_to_str(csr_address), " 0x%16h", wdata);
+   294	            if (valueOf(`xlen) == 32) begin
+   295		     `ifdef RV32
+   296	                if (csr_address == `MSTATUS && idump.instruction == 'h30200073 ) begin //mret
+   297			Bit#(`xlen) wdata1 = fn_probe_csr(`MSTATUSH);
+   298			$fwrite(dump, " " , fn_csr_to_str(`MSTATUSH), " 0x%8h", wdata1);
+   299		        end
+   300	      	     `endif
+   301	              $fwrite(dump, " " , fn_csr_to_str(csr_address), " 0x%8h", wdata);
+   302			end
+   303	
+   304	            if (csr_address == `MSTATUS) begin
+   305	              rg_prev_mstatus <= wdata;
+   306	              rg_prev_mstatus_valid <= True;
+   307	            end
+   308	
+   309	           
+   310	
+   311	            end
+   312	            if( csr_address == `MISA) begin
+   313	            if (wdata != rg_prev_misa) begin
+   314	              if (valueOf(`xlen) == 64) 
+   315	                $fwrite(dump, " ", fn_csr_to_str(csr_address), " 0x%16h", wdata);
+   316	              if (valueOf(`xlen) == 32)
+   317	                $fwrite(dump, " " , fn_csr_to_str(csr_address), " 0x%8h", wdata);
+   318	              rg_prev_misa <= wdata;
+   319	            end
+   320	          end
+   321	          end
+   322	        `ifdef spfpu
+   323	        if (csr_address == `FCSR) begin
+   324	          Bit#(`xlen) wdata_fflags = fn_probe_csr(`FFLAGS);
+   325	          Bit#(`xlen) wdata_frm = fn_probe_csr(`FRM);
+   326	          if (!(d.op==2'b10 && idump.instruction[19:15] == 0)) begin
+   327	          if (valueOf(`xlen) == 64) begin
+   328	                  $fwrite(dump, " ", fn_csr_to_str(`FFLAGS), " 0x%16h", wdata_fflags);
+   329	                  // if(lv_fssr_print)                     
+   330	                  //   $fwrite(dump, " x%0d", d.rd, " 0x%16h", d.rdata);
+=== grep 64 in TbSoc ===
+38:    `ifdef RV64
+117:  `ifdef RV64
+230:          if (valueOf(`flen) == 64) begin
+243:            if (d.irf && valueOf(`xlen) == 64 && d.rd != 0)
+247:            if (!d.irf && valueOf(`flen) == 64) begin
+275:          if (valueOf(`xlen) == 64 && d.rd != 0)
+292:            if (valueOf(`xlen) == 64) 
+314:              if (valueOf(`xlen) == 64) 
+327:          if (valueOf(`xlen) == 64) begin
+346:              if (valueOf(`xlen) == 64) 
+368:            if (d.irf && valueOf(`xlen) == 64 && d.rd != 0)
+372:            if (!d.irf && valueOf(`flen) == 64 )
+378:          if(valueOf(`xlen) ==64 && d.access != Fence && d.access != FenceI)
+385:            if(valueOf(`xlen) ==64)
+405:                  (d.address == 64'h0000000080001000 ||
+406:                   d.address == 64'h0000000080002000))
+=== makefile.inc XLEN/BSC_DEFINES ===
+10:BSC_DEFINES:=Addr_space=26 xlen=32 flen=32 elen=32 bypass_sources=2 debug debug_bus_sz=32 ASSERT rtldump static_check VERBOSITY=0 isb_s0s1=2 isb_s1s2=2 isb_s2s3=1 isb_s3s4=8 isb_s4s5=8 RV32 ibuswidth=32 dbuswidth=32 resetpc=4096 buswidth=32 axi4_transactor_fifo_depth=2 axi4_internal_fifo_depth=2 axi4_lite_transactor_fifo_depth=2 axi4_lite_internal_fifo_depth=2 axi4_id_width=4 USERSPACE=1 paddr=32 vaddr=32 CORE_AXI4 iesize=2 desize=1 num_harts=1 microtrap_support no_wawstalls wawid=4 simulate mhpm_eventcount=32 atomic reservation_sz=8 spfpu compressed muldiv MULSTAGES_IN=1 MULSTAGES_OUT=1 MULSTAGES_TOTAL=2 DIVSTAGES=32 zicsr user supervisor itlbsize=4 dtlbsize=4 asidwidth=9 sv32 non_m_traps bpu gshare btbdepth=32 bhtdepth=512 histlen=8 histbits=5 rasdepth=8 bpu_ras iwords=4 iblocks=16 iways=4 isets=64 ifbsize=4 icache_onehot=0 icache ifence irepl=0 dwords=4 dblocks=16 dways=4 dsets=64 dfbsize=9 dsbsize=2 dlbsize=4 dibsize=2 dcache_1rw dcache_onehot=0 dcache drepl=1 csr_low_latency perfmonitors pmp pmpentries=4 pmp_grain=1 reset_cycles=512 max_int_cause=16 max_ex_cause=32 causesize=7 stage0_noinline stage1_noinline stage2_noinline stage3_noinline stage4_noinline stage5_noinline mbox_noinline mbox_mul_noinline mbox_div_noinline registerfile_noinline bpu_noinline riscv_noinline csrbox_noinline scoreboard_noinline bypass_noinline base_alu_noinline decoder_noinline decompress_noinline
+28:XLEN:=32
+=== soc_config.inc ===
+XLEN=64
+ISA=RV64IMAFDC
+=== boot/Makefile.inc ===
+XLEN=32

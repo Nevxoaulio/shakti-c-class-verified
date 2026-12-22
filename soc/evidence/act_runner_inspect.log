@@ -1,0 +1,506 @@
+=== scripts/run_diff_verify.sh ===
+#!/usr/bin/env bash
+# Differential trace verification: Spike vs C-Class RTL for rv64ui-p-* suite.
+# Usage: bash scripts/run_diff_verify.sh [--one <test-name>]
+
+set -uo pipefail
+
+RTL_DIR=${RTL_DIR:-$HOME/c-class-gh}
+SPIKE=${SPIKE:-$HOME/riscv-isa-sim/build/spike}
+TESTS_DIR=${TESTS_DIR:-$HOME/riscv-tests/isa}
+RESULTS_DIR=${RESULTS_DIR:-/tmp/diff_verify}
+
+cd "$RTL_DIR" || { echo "RTL_DIR not found: $RTL_DIR"; exit 1; }
+mkdir -p "$RESULTS_DIR"
+
+echo "=== Compile ==="
+[ -f boot.LSB ] || bash scripts/gen_boot.sh
+iverilog -g2012 -s tb_top -o /tmp/sim tb_top.v build/hw/verilog/*.v \
+  common_verilog/bram_1rw_rf.v common_verilog/bram_1rw_rf_load.v || {
+    echo "iverilog failed"; exit 1; }
+
+if [ "${1:-}" = "--one" ] && [ -n "${2:-}" ]; then
+  TESTS=("$2")
+else
+  mapfile -t TESTS < <(ls "$TESTS_DIR"/rv64ui-p-* | xargs -n1 basename)
+fi
+
+PASS=0; FAIL=0; SKIP=0
+FAILED_TESTS=()
+
+for name in "${TESTS[@]}"; do
+  if [ "$name" = "rv64ui-p-ma_data" ]; then
+    echo "[SKIP] $name (documented misaligned-trap exception)"
+    SKIP=$((SKIP+1)); continue
+  fi
+
+  elf="$TESTS_DIR/$name"
+  [ -f "$elf" ] || { echo "[SKIP] $name (ELF missing)"; SKIP=$((SKIP+1)); continue; }
+
+  printf "%-28s " "$name"
+
+  # Resolve per-test tohost address (default 0x80001000)
+  TOHOST_HEX=$(riscv64-unknown-elf-nm "$elf" 2>/dev/null \
+      | awk '$3=="tohost" {print $1; exit}')
+  if [ -z "${TOHOST_HEX:-}" ]; then
+    TOHOST_HEX="80001000"
+  fi
+  TOHOST_HEX=$(echo "$TOHOST_HEX" | sed 's/^0*//')
+  [ -z "$TOHOST_HEX" ] && TOHOST_HEX="0"
+  TOHOST_HEX=$(printf "%016s" "$TOHOST_HEX" | tr ' ' '0')
+  TOHOST_ADDR="0x${TOHOST_HEX}"
+
+  # Spike golden log
+  if ! "$SPIKE" --isa=rv64gc --log-commits "$elf" \
+       > "$RESULTS_DIR/${name}.spike.log" 2>&1; then
+    echo "SPIKE_FAIL"
+    FAIL=$((FAIL+1)); FAILED_TESTS+=("$name:spike")
+    continue
+  fi
+
+  # Pack ELF into code.mem
+  if ! python3 scripts/pack_mem.py --from-elf "$elf" > code.mem \
+       2>"$RESULTS_DIR/${name}.pack.err"; then
+    echo "PACK_FAIL"
+    FAIL=$((FAIL+1)); FAILED_TESTS+=("$name:pack")
+    continue
+  fi
+  if [ ! -s code.mem ]; then
+    echo "PACK_EMPTY"
+    FAIL=$((FAIL+1)); FAILED_TESTS+=("$name:pack_empty")
+    continue
+  fi
+
+  rm -f rtl.dump
+  vvp /tmp/sim +rtldump +tohost_addr=$TOHOST_HEX \
+      > "$RESULTS_DIR/${name}.vvp.out" 2>&1
+  if [ ! -f rtl.dump ]; then
+    echo "VVP_FAIL"
+    FAIL=$((FAIL+1)); FAILED_TESTS+=("$name:vvp"); continue
+  fi
+
+  if python3 scripts/compare_spike.py \
+       "$RESULTS_DIR/${name}.spike.log" rtl.dump \
+       --stop-at-tohost --tohost-addr "$TOHOST_ADDR" \
+       > "$RESULTS_DIR/${name}.cmp.out" 2>&1; then
+    echo "PASS"
+    PASS=$((PASS+1))
+  else
+    echo "FAIL"
+    FAIL=$((FAIL+1)); FAILED_TESTS+=("$name:compare")
+  fi
+done
+
+echo
+echo "=== Summary ==="
+echo "PASS=$PASS  FAIL=$FAIL  SKIP=$SKIP  (total $((PASS+FAIL+SKIP)))"
+if [ ${#FAILED_TESTS[@]} -gt 0 ]; then
+  echo "Failed:"
+  printf "  %s\n" "${FAILED_TESTS[@]}"
+  exit 1
+fi
+exit 0
+=== scripts/run_sim.sh ===
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+command -v iverilog >/dev/null || { echo "Install iverilog"; exit 1; }
+[ -f build/hw/verilog/mkTbSoc.v ] || { echo "Run make generate_verilog first"; exit 1; }
+[ -f boot.LSB ] || ./scripts/gen_boot.sh
+iverilog -g2012 -s tb_top -o /tmp/sim tb_top.v build/hw/verilog/*.v \
+  common_verilog/bram_1rw_rf.v common_verilog/bram_1rw_rf_load.v
+timeout 60 vvp /tmp/sim +rtldump > /tmp/sim.log 2>&1 || true
+echo "rtl.dump lines: $(wc -l < rtl.dump)"
+head -12 rtl.dump
+=== scripts/compare_spike.py head ===
+#!/usr/bin/env python3
+"""
+compare_spike.py
+Compare Spike --log-commits output against C-Class rtl.dump.
+
+Both files are in Spike single-line commit format:
+  core <hart>: <priv> 0x<pc> (0x<instr>) [rd val] [mem addr [data]]
+
+Usage:
+    python3 scripts/compare_spike.py <spike.log> <rtl.dump>
+        [--min-pc 0x80000000]
+        [--max-commits N]
+        [--stop-at-tohost]
+"""
+
+import argparse
+import re
+import sys
+from dataclasses import dataclass
+from typing import List, Optional
+
+LINE_RE = re.compile(
+    r"core\s+(?P<hart>\d+):\s+(?P<priv>\d)\s+"
+    r"0x(?P<pc>[0-9a-fA-F]+)\s+"
+    r"\(0x(?P<instr>[0-9a-fA-F]+)\)"
+    r"(?:\s+(?P<rd_field>(?!mem\b)[A-Za-z0-9_]+)\s+0x(?P<val>[0-9a-fA-F]+))?"
+    r"(?:\s+mem\s+0x(?P<mem_addr>[0-9a-fA-F]+)"
+    r"(?:\s+0x(?P<mem_data>[0-9a-fA-F]+))?)?"
+)
+
+TOHOST_ADDRS = {0x80001000}
+
+@dataclass
+class Commit:
+    pc: int
+    instr: int
+    rd_field: Optional[str] = None
+    rd_val: Optional[int] = None
+    mem_addr: Optional[int] = None
+    mem_data: Optional[int] = None
+
+def is_xreg(f: Optional[str]) -> bool:
+    return bool(f) and f.startswith("x") and f[1:].isdigit()
+
+def parse(path: str, min_pc: int, stop_at_tohost: bool) -> List[Commit]:
+    out = []
+    with open(path) as f:
+        for line in f:
+            m = LINE_RE.search(line)
+            if not m:
+                continue
+            pc = int(m.group("pc"), 16)
+            if pc < min_pc:
+                continue
+            mem_addr = int(m.group("mem_addr"), 16) if m.group("mem_addr") else None
+            mem_data = int(m.group("mem_data"), 16) if m.group("mem_data") else None
+            out.append(Commit(
+                pc=pc,
+                instr=int(m.group("instr"), 16),
+                rd_field=m.group("rd_field"),
+                rd_val=int(m.group("val"), 16) if m.group("val") else None,
+                mem_addr=mem_addr,
+                mem_data=mem_data,
+            ))
+            if stop_at_tohost and mem_addr in TOHOST_ADDRS and mem_data == 1:
+                break
+    return out
+
+def compare(spike: List[Commit], rtl: List[Commit]) -> int:
+    mismatches = 0
+    i = j = 0
+    while i < len(spike) and j < len(rtl):
+        s, r = spike[i], rtl[j]
+        if s.pc != r.pc:
+            if s.pc < r.pc:
+                print(f"SPIKE-ONLY @0x{s.pc:x}: instr=0x{s.instr:08x}")
+                i += 1
+            else:
+                print(f"RTL-ONLY   @0x{r.pc:x}: instr=0x{r.instr:08x}")
+                j += 1
+            mismatches += 1
+            continue
+
+        if s.instr != r.instr:
+            print(f"INSTR MISMATCH @0x{s.pc:x}: "
+                  f"spike=0x{s.instr:08x} rtl=0x{r.instr:08x}")
+            mismatches += 1
+
+        if is_xreg(s.rd_field) and s.rd_field != "x0":
+            if is_xreg(r.rd_field) and r.rd_field != "x0":
+                if s.rd_field != r.rd_field or s.rd_val != r.rd_val:
+                    print(f"REG MISMATCH @0x{s.pc:x}: "
+                          f"spike={s.rd_field}=0x{s.rd_val:x} "
+                          f"rtl={r.rd_field}=0x{r.rd_val:x}")
+                    mismatches += 1
+            else:
+                print(f"REG MISSING on RTL @0x{s.pc:x}: "
+                      f"spike={s.rd_field}=0x{s.rd_val:x} rtl_rd={r.rd_field}")
+
+        if s.mem_addr is not None and r.mem_addr is not None:
+            if s.mem_addr != r.mem_addr:
+                print(f"MEM MISMATCH @0x{s.pc:x}: "
+                      f"spike=0x{s.mem_addr:x} rtl=0x{r.mem_addr:x}")
+                mismatches += 1
+
+        i += 1
+        j += 1
+
+    if i < len(spike) or j < len(rtl):
+        print(f"TRACE LENGTH MISMATCH: "
+              f"spike_remaining={len(spike)-i} rtl_remaining={len(rtl)-j}")
+        mismatches += 1
+
+    return mismatches
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("spike_log")
+    ap.add_argument("rtl_dump")
+    ap.add_argument("--min-pc", default="0x80000000")
+=== compliance/act/results.txt line count ===
+624 compliance/act/results.txt
+=== compliance/act/results.txt tail ===
+FAIL /home/hariom/act/work/nexrv1-rv64gc/elfs/priv/Sv/Sv_Sm_sv48_mstatus_mprv_Smode-00.elf (tohost=3)
+FAIL /home/hariom/act/work/nexrv1-rv64gc/elfs/priv/Sv/Sv_sv48_mstatus_mxr_Umode-00.elf (tohost=3)
+FAIL /home/hariom/act/work/nexrv1-rv64gc/elfs/priv/Sv/Sv_sv48_canonical_Umode-00.elf (tohost=3)
+FAIL /home/hariom/act/work/nexrv1-rv64gc/elfs/priv/Sv/Sv_sv48_misaligned_page_Umode-00.elf (tohost=3)
+FAIL /home/hariom/act/work/nexrv1-rv64gc/elfs/priv/Sv/Sv_sv48_nleaf_pte_reserved_Smode-00.elf (tohost=3)
+FAIL /home/hariom/act/work/nexrv1-rv64gc/elfs/priv/Sv/Sv_sv39_pte_reserved_field_Smode-00.elf (tohost=3)
+FAIL /home/hariom/act/work/nexrv1-rv64gc/elfs/priv/Sv/Sv_sv39_svpbmt_disabled_Smode-00.elf (tohost=3)
+FAIL /home/hariom/act/work/nexrv1-rv64gc/elfs/priv/Sv/Sv_sv48_canonical_Smode-00.elf (tohost=3)
+PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/priv/Ziccif/Ziccif-00.elf
+FAIL /home/hariom/act/work/nexrv1-rv64gc/elfs/priv/Sv/Sv_ExceptionsSm_sv39_exceptions_mprv_U_Mmode-00.elf (tohost=3)
+FAIL /home/hariom/act/work/nexrv1-rv64gc/elfs/priv/Exceptions/Exceptions_Sm_medeleg_u-00.elf (tohost=3)
+FAIL /home/hariom/act/work/nexrv1-rv64gc/elfs/priv/Exceptions/Exceptions_Sm_medeleg_m-00.elf (tohost=3)
+FAIL /home/hariom/act/work/nexrv1-rv64gc/elfs/priv/Exceptions/Exceptions_S-00.elf (tohost=3)
+FAIL /home/hariom/act/work/nexrv1-rv64gc/elfs/priv/Exceptions/Exceptions_Sm_medeleg_s-00.elf (tohost=3)
+FAIL /home/hariom/act/work/nexrv1-rv64gc/elfs/priv/Exceptions/Exceptions_Zc-00.elf (tohost=3)
+FAIL /home/hariom/act/work/nexrv1-rv64gc/elfs/priv/Exceptions/Exceptions_Sm-00.elf (tohost=3)
+FAIL /home/hariom/act/work/nexrv1-rv64gc/elfs/priv/Exceptions/Exceptions_Zaamo-00.elf (tohost=3)
+FAIL /home/hariom/act/work/nexrv1-rv64gc/elfs/priv/Exceptions/Exceptions_Zalrsc-00.elf (tohost=3)
+FAIL /home/hariom/act/work/nexrv1-rv64gc/elfs/priv/Exceptions/Exceptions_U-00.elf (tohost=3)
+FAIL /home/hariom/act/work/nexrv1-rv64gc/elfs/priv/Exceptions/Exceptions_F-00.elf (tohost=3)
+=== grep results generator ===
+compliance/arch_test_report.md:16:| FAIL | **181** |
+compliance/arch_test_report.md:58:- Full results: `compliance/act/results.txt` (624 lines)
+compliance/act-rv32/rvmodel_macros.h:24:#define RVMODEL_HALT_FAIL \
+compliance/act/rvmodel_macros.h:24:#define RVMODEL_HALT_FAIL \
+compliance/act/results.txt:1:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.ld-00.elf
+compliance/act/results.txt:2:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.ldsp-00.elf
+compliance/act/results.txt:3:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.bnez-00.elf
+compliance/act/results.txt:4:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.lwsp-00.elf
+compliance/act/results.txt:5:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.mv-00.elf
+compliance/act/results.txt:6:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.addi4spn-00.elf
+compliance/act/results.txt:7:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.andi-00.elf
+compliance/act/results.txt:8:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.addi-00.elf
+compliance/act/results.txt:9:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.srli-00.elf
+compliance/act/results.txt:10:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.xor-00.elf
+compliance/act/results.txt:11:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.addw-00.elf
+compliance/act/results.txt:12:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.subw-00.elf
+compliance/act/results.txt:13:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.lw-00.elf
+compliance/act/results.txt:14:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.nop-00.elf
+compliance/act/results.txt:15:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.sd-00.elf
+compliance/act/results.txt:16:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.li-00.elf
+compliance/act/results.txt:17:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.lui-00.elf
+compliance/act/results.txt:18:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.jr-00.elf
+compliance/act/results.txt:19:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.jalr-00.elf
+compliance/act/results.txt:20:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.slli-00.elf
+compliance/act/results.txt:21:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.and-00.elf
+compliance/act/results.txt:22:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.addi16sp-00.elf
+compliance/act/results.txt:23:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.beqz-00.elf
+compliance/act/results.txt:24:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.sub-00.elf
+compliance/act/results.txt:25:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.srai-00.elf
+compliance/act/results.txt:26:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.sdsp-00.elf
+compliance/act/results.txt:27:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.sw-00.elf
+compliance/act/results.txt:28:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.or-00.elf
+compliance/act/results.txt:29:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.swsp-00.elf
+compliance/act/results.txt:30:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.j-00.elf
+compliance/act/results.txt:31:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.addiw-00.elf
+compliance/act/results.txt:32:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zca/Zca-c.add-00.elf
+compliance/act/results.txt:33:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zaamo/Zaamo-amominu.w-00.elf
+compliance/act/results.txt:34:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zaamo/Zaamo-amomax.d-00.elf
+compliance/act/results.txt:35:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zaamo/Zaamo-amomax.w-00.elf
+compliance/act/results.txt:36:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zaamo/Zaamo-amominu.d-00.elf
+compliance/act/results.txt:37:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zaamo/Zaamo-amoxor.d-00.elf
+compliance/act/results.txt:38:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zaamo/Zaamo-amoxor.w-00.elf
+compliance/act/results.txt:39:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zaamo/Zaamo-amomaxu.d-00.elf
+compliance/act/results.txt:40:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zaamo/Zaamo-amoand.d-00.elf
+compliance/act/results.txt:41:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zaamo/Zaamo-amoswap.w-00.elf
+compliance/act/results.txt:42:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zaamo/Zaamo-amomin.d-00.elf
+compliance/act/results.txt:43:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zaamo/Zaamo-amoand.w-00.elf
+compliance/act/results.txt:44:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zaamo/Zaamo-amoor.w-00.elf
+compliance/act/results.txt:45:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zaamo/Zaamo-amoadd.w-00.elf
+compliance/act/results.txt:46:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zaamo/Zaamo-amoswap.d-00.elf
+compliance/act/results.txt:47:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zcd/Zcd-c.fsd-00.elf
+compliance/act/results.txt:48:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zcd/Zcd-c.fld-00.elf
+compliance/act/results.txt:49:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zcd/Zcd-c.fsdsp-00.elf
+compliance/act/results.txt:50:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zcd/Zcd-c.fldsp-00.elf
+compliance/act/results.txt:51:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zaamo/Zaamo-amomin.w-00.elf
+compliance/act/results.txt:52:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zaamo/Zaamo-amomaxu.w-00.elf
+compliance/act/results.txt:53:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zaamo/Zaamo-amoor.d-00.elf
+compliance/act/results.txt:54:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zaamo/Zaamo-amoadd.d-00.elf
+compliance/act/results.txt:55:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zalrsc/Zalrsc-lr.d-00.elf
+compliance/act/results.txt:56:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zalrsc/Zalrsc-lr.w-00.elf
+compliance/act/results.txt:57:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zicsr/Zicsr-csrrsi-00.elf
+compliance/act/results.txt:58:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zicsr/Zicsr-csrrci-00.elf
+compliance/act/results.txt:59:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zicsr/Zicsr-csrrwi-00.elf
+compliance/act/results.txt:60:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/D/D-fsgnj.s-00.elf
+compliance/act/results.txt:61:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zicsr/Zicsr-csrrw-00.elf
+compliance/act/results.txt:62:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zicsr/Zicsr-csrrc-00.elf
+compliance/act/results.txt:63:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/Zicsr/Zicsr-csrrs-00.elf
+compliance/act/results.txt:64:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/D/D-fmv.x.d-00.elf
+compliance/act/results.txt:65:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/D/D-fmin.s-00.elf
+compliance/act/results.txt:66:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/D/D-fmul.s-00.elf
+compliance/act/results.txt:67:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/D/D-fcvt.d.wu-00.elf
+compliance/act/results.txt:68:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/D/D-fcvt.wu.d-00.elf
+compliance/act/results.txt:69:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/D/D-fadd.d-03.elf
+compliance/act/results.txt:70:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/D/D-fmul.d-02.elf
+compliance/act/results.txt:71:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/D/D-fdiv.d-04.elf
+compliance/act/results.txt:72:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/D/D-fdiv.d-00.elf
+compliance/act/results.txt:73:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/D/D-fnmsub.d-04.elf
+compliance/act/results.txt:74:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/D/D-fmin.d-00.elf
+compliance/act/results.txt:75:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/D/D-fmul.d-00.elf
+compliance/act/results.txt:76:PASS /home/hariom/act/work/nexrv1-rv64gc/elfs/rv64i/D/D-fcvt.w.d-00.elf
+=== ~/act run_tests.py head ===
+#!/usr/bin/env python3
+##################################
+# run_tests.py
+#
+# jcarlin@hmc.edu Jan 2026
+# SPDX-License-Identifier: Apache-2.0
+#
+# Run all ELFs from a directory using the input command in parallel
+##################################
+
+import argparse
+import os
+import re
+import shlex
+import signal
+import subprocess
+import sys
+from functools import partial
+from multiprocessing import Pool
+from pathlib import Path
+
+_SUMMARY_RE = re.compile(r'RVCP-SUMMARY: TEST (PASSED|FAILED|SIGRUN) - Test File ".*"')
+_DEBUG_PLACEHOLDER_RE = re.compile(r"\{debug:([^}]*)\}")
+_TRACEFILE_PLACEHOLDER = "__TRACEFILE__"
+_SUMMARYFILE_PLACEHOLDER = "__SUMMARYFILE__"
+# Simulator-reported failure reasons worth surfacing verbatim in FAIL messages, e.g.
+# whisper's "Error: Failed stop: Hart 0: Core entered critical-error state ..." or
+# qemu's "qemu: fatal: M-mode double trap"
+_ERROR_LINE_RE = re.compile(r"Error:|Failed stop:|critical[-_ ]error|fatal", re.IGNORECASE)
+
+# ANSI color codes — disabled when stdout is not a terminal
+USE_COLOR = sys.stdout.isatty()
+
+
+def _expand_debug_placeholders(command: str, *, debug: bool) -> str:
+    """Expand {debug:...} placeholders in a command string.
+
+    When debug is True, {debug:--flag1 --flag2} expands to '--flag1 --flag2'.
+    When debug is False, the placeholder is removed entirely.
+    """
+    result = _DEBUG_PLACEHOLDER_RE.sub(lambda m: m.group(1) if debug else "", command)
+    return " ".join(result.split())
+
+
+def _color(code: str, text: str) -> str:
+    if USE_COLOR:
+        return f"\033[{code}m{text}\033[0m"
+    return text
+
+
+def red(text: str) -> str:
+    return _color("1;31", text)
+
+
+def green(text: str) -> str:
+    return _color("1;32", text)
+
+
+def bold(text: str) -> str:
+    return _color("1", text)
+
+
+def yellow(text: str) -> str:
+    return _color("1;33", text)
+
+
+def bold_cyan(text: str) -> str:
+    return _color("1;36", text)
+
+
+def dim(text: str) -> str:
+    return _color("2", text)
+
+
+def _simulator_error_lines(log_file: Path, limit: int = 3) -> list[str]:
+    """Extract simulator-reported error lines from a run log (skipping the 2-line header)."""
+    try:
+        lines = log_file.read_text(errors="replace").splitlines()
+    except OSError:
+        return []
+    # "Monitoring net ...critical_error" is imperas's startup registration line, not an error
+    return [line.strip() for line in lines[2:] if _ERROR_LINE_RE.search(line) and "Monitoring net" not in line][:limit]
+
+
+def run_test(
+    command: str, log_dir: Path, elf_dir: Path, elf_path: Path, verbose: bool, timeout: int
+) -> tuple[bool, Path, str, str]:
+    """Run a single ELF and return (failed, elf_path, rvcp_summary_line, fail_message)."""
+
+    # Create log, trace, and summary file paths mirroring the ELF subdirectory hierarchy
+    rel = elf_path.relative_to(elf_dir)
+    log_file = log_dir / rel.with_suffix(".log")
+    trace_file = log_dir / rel.with_suffix(".trace.log")
+    summary_file = log_dir / rel.with_suffix(".summary.log")
+    log_file.parent.mkdir(parents=True, exist_ok=True)
+
+    # Substitute __TRACEFILE__ / __SUMMARYFILE__ placeholders with per-test paths.
+    # __TRACEFILE__: directs simulator trace output to a separate file so it doesn't
+    #   interleave with RVCP-SUMMARY lines in the main log.
+    # __SUMMARYFILE__: for simulators that can redirect console/UART output (containing
+    #   RVCP-SUMMARY) to a file but cannot redirect trace output. When present,
+    #   run_tests reads RVCP-SUMMARY from this file instead of the main log.
+    has_summary_file = _SUMMARYFILE_PLACEHOLDER in command
+
+    # Split command first, then substitute placeholders at token level so paths
+    # containing spaces remain a single argument.
+    tokens = shlex.split(command)
+    tokens = [
+        tok.replace(_TRACEFILE_PLACEHOLDER, str(trace_file)).replace(_SUMMARYFILE_PLACEHOLDER, str(summary_file))
+        for tok in tokens
+    ]
+
+    # Build display command from the substituted tokens
+    test_command = shlex.join(tokens)
+
+    # Extract leading KEY=VALUE env var assignments
+    env_overrides: dict[str, str] = {}
+    while tokens and "=" in tokens[0] and not tokens[0].startswith("-"):
+        key, _, value = tokens.pop(0).partition("=")
+        env_overrides[key] = value
+=== ~/act config dirs ===
+/home/hariom/act/config/whisper/whisper-rv32-mu/whisper.json
+/home/hariom/act/config/whisper/whisper-rv32-mu/sail.json
+/home/hariom/act/config/whisper/whisper-rv32-mu/run_cmd.txt
+/home/hariom/act/config/whisper/whisper-rv32-mu/test_config.yaml
+/home/hariom/act/config/whisper/whisper-rv32-mu/whisper-rv32-mu.yaml
+/home/hariom/act/config/whisper/whisper-rv32-m/whisper-rv32-m.yaml
+/home/hariom/act/config/whisper/whisper-rv32-m/whisper.json
+/home/hariom/act/config/whisper/whisper-rv32-m/sail.json
+/home/hariom/act/config/whisper/whisper-rv32-m/run_cmd.txt
+/home/hariom/act/config/whisper/whisper-rv32-m/test_config.yaml
+/home/hariom/act/config/whisper/ci.yaml
+/home/hariom/act/config/whisper/whisper-rv64-max/whisper.json
+/home/hariom/act/config/whisper/whisper-rv64-max/README.md
+/home/hariom/act/config/whisper/whisper-rv64-max/rvmodel_macros.h
+/home/hariom/act/config/whisper/whisper-rv64-max/sail.json
+/home/hariom/act/config/whisper/whisper-rv64-max/whisper-rv64-max.yaml
+/home/hariom/act/config/whisper/whisper-rv64-max/run_cmd.txt
+/home/hariom/act/config/whisper/whisper-rv64-max/test_config.yaml
+/home/hariom/act/config/whisper/whisper-rv64-max/link.ld
+/home/hariom/act/config/whisper/whisper-rv32-max/whisper.json
+/home/hariom/act/config/whisper/whisper-rv32-max/sail.json
+/home/hariom/act/config/whisper/whisper-rv32-max/run_cmd.txt
+/home/hariom/act/config/whisper/whisper-rv32-max/test_config.yaml
+/home/hariom/act/config/whisper/whisper-rv32-max/whisper-rv32-max.yaml
+/home/hariom/act/config/whisper/whisper-rv64-m/whisper.json
+/home/hariom/act/config/whisper/whisper-rv64-m/rvmodel_macros.h
+/home/hariom/act/config/whisper/whisper-rv64-m/sail.json
+/home/hariom/act/config/whisper/whisper-rv64-m/whisper-rv64-m.yaml
+/home/hariom/act/config/whisper/whisper-rv64-m/run_cmd.txt
+/home/hariom/act/config/whisper/whisper-rv64-m/test_config.yaml
+/home/hariom/act/config/whisper/whisper-rv64-mu/whisper.json
+/home/hariom/act/config/whisper/whisper-rv64-mu/whisper-rv64-mu.yaml
+/home/hariom/act/config/whisper/whisper-rv64-mu/sail.json
+/home/hariom/act/config/whisper/whisper-rv64-mu/run_cmd.txt
+/home/hariom/act/config/whisper/whisper-rv64-mu/test_config.yaml
+/home/hariom/act/config/sail/sail-RVB23S64-optional/sail.json
+/home/hariom/act/config/sail/sail-RVB23S64-optional/run_cmd.txt
+/home/hariom/act/config/sail/sail-RVB23S64-optional/test_config.yaml
+/home/hariom/act/config/sail/sail-RVB23S64-optional/sail-RVB23S64-optional.yaml
+/home/hariom/act/config/sail/sail-RVA23S64/sail.json
+=== Makefile generate_boot_files ===
+Makefile:51:default: generate_verilog link_verilator generate_boot_files
+Makefile:52:gdb: generate_verilog link_verilator_gdb generate_boot_files
+Makefile:205:release-verilog-artifacts: generate_verilog generate_boot_files link_verilator

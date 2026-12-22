@@ -1,0 +1,6 @@
+Spike commits (pc>=0x80000000): 4
+RTL   commits (pc>=0x80000000): 2
+INSTR MISMATCH @0x80000004: spike=0x00028293 rtl=0x00004305
+REG MISMATCH @0x80000004: spike=x5=0x80001000 rtl=x6=0x1
+TRACE LENGTH MISMATCH: spike_remaining=2 rtl_remaining=0
+❌ 3 MISMATCH(ES)

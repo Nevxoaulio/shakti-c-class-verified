@@ -1,0 +1,12 @@
+
+✗ FAILED: UDB outputs (nexrv1-rv32imac)
+  Output: /home/hariom/c-class-gh/compliance/act-rv32/work/nexrv1-rv32imac/env/rvtest_config.h
+  Error output:
+    Configuration `nexrv1-rv32imac` is not valid, so it cannot generate a header:
+    These settings conflict:
+      - Configuration sets parameter `MUTABLE_MISA_D` [/home/hariom/c-class-gh/compliance/act-rv32/nexrv1-rv32imac.yaml:199:19]
+          `MUTABLE_MISA_D` exists only when: (extension D AND extension Sm) [param/MUTABLE_MISA_D.yaml:18:3]
+      - Configuration does not implement extension `D` [/home/hariom/c-class-gh/compliance/act-rv32/nexrv1-rv32imac.yaml:7:1]
+
+  Action: write_udb_outputs(/home/hariom/c-class-gh/compliance/act-rv32/nexrv1-rv32imac.yaml, /home/hariom/c-class-gh/compliance/act-rv32/work/nexrv1-rv32imac/env, 0.1.0a0)
+✗ DUT prep failed: 1 task(s)

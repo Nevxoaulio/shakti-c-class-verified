@@ -1,0 +1,536 @@
+=== git status ===
+ M Makefile
+ M app_log
+ M bench/coremark/coremark.elf
+ M boot.LSB
+ M boot.MSB
+ M boot/Makefile.inc
+ D build/hw/verilog/BRAM1Load.v
+ D build/hw/verilog/BRAM2BELoad.v
+ D build/hw/verilog/ClockInverter.v
+ D build/hw/verilog/Counter.v
+ D build/hw/verilog/FIFO1.v
+ D build/hw/verilog/FIFO10.v
+ D build/hw/verilog/FIFO2.v
+ D build/hw/verilog/FIFO20.v
+ D build/hw/verilog/FIFOL1.v
+ D build/hw/verilog/MakeClock.v
+ D build/hw/verilog/MakeReset0.v
+ D build/hw/verilog/MakeResetA.v
+ D build/hw/verilog/RegFile.v
+ D build/hw/verilog/ResetEither.v
+ D build/hw/verilog/RevertReg.v
+ D build/hw/verilog/SizedFIFO.v
+ D build/hw/verilog/SyncBit.v
+ D build/hw/verilog/SyncFIFO.v
+ D build/hw/verilog/SyncFIFO1.v
+ D build/hw/verilog/SyncHandshake.v
+ D build/hw/verilog/SyncRegister.v
+ D build/hw/verilog/SyncReset0.v
+ D build/hw/verilog/SyncResetA.v
+ D build/hw/verilog/UngatedClockMux.v
+ D build/hw/verilog/bram_1rw.v
+ D build/hw/verilog/bram_2rw.v
+ D build/hw/verilog/mkDebugSoc.v
+ D build/hw/verilog/mkSoc.v
+ D build/hw/verilog/mkTbSoc.v
+ M build/hw/verilog/mk_csrbox.v
+ D build/hw/verilog/mk_debug.v
+ M build/hw/verilog/mkbpu.v
+ D build/hw/verilog/mkccore_axi4.v
+ M build/hw/verilog/mkcombo_mul.v
+ D build/hw/verilog/mkdcache.v
+ D build/hw/verilog/mkdcache_data.v
+ D build/hw/verilog/mkdcache_fb_v2.v
+ D build/hw/verilog/mkdcache_tag.v
+ D build/hw/verilog/mkdmem.v
+ D build/hw/verilog/mkfa_dtlb.v
+ D build/hw/verilog/mkfa_itlb.v
+ M build/hw/verilog/mkfpu.v
+ M build/hw/verilog/mkfpu_bsvfloat.v
+ D build/hw/verilog/mkicache.v
+ D build/hw/verilog/mkicache_data.v
+ D build/hw/verilog/mkicache_fb_v2.v
+ D build/hw/verilog/mkicache_tag.v
+ D build/hw/verilog/mkimem.v
+ D build/hw/verilog/mkiobuffer.v
+ D build/hw/verilog/mkjtagdtm.v
+ M build/hw/verilog/mkmbox.v
+ M build/hw/verilog/mkregisterfile.v
+ M build/hw/verilog/mkrestoring_div.v
+ M build/hw/verilog/mkriscv.v
+=== find mem_config ===
+./caches_mmu/src/nb_dcache/mem_config_nb.bsv
+./caches_mmu/doc/mkmem_config1rw.md
+./common_verilog/bsvwrappers/common_lib/mem_config.bsv
+./common_verilog/bsvwrappers/common_lib/mem_config_mcs.bsv
+=== grep mem_config ===
+caches_mmu/tb/nb_dcache_inorder_tb.bsv:42:  import mem_config::*;
+caches_mmu/tb/dm_writethrough_tb.bsv:43:  import mem_config::*;
+caches_mmu/tb/nb_dcache_tb.bsv:44:  //import mem_config::*;
+caches_mmu/tb/dcache_tb.bsv:44:  import mem_config::*;
+caches_mmu/src/llc/llc_bank.bsv:39:  import mem_config :: * ;
+caches_mmu/src/llc/llc_bank.bsv:147:    Ifc_mem_config2rw#(sets, TAdd#(1,tagbits),1) tag [v_ways];
+caches_mmu/src/llc/llc_bank.bsv:148:    Ifc_mem_config2rw#(sets, _c,1) data [v_ways];
+caches_mmu/src/llc/llc_bank.bsv:150:      tag[i] <- mkmem_config2rw(False, "double");
+caches_mmu/src/llc/llc_bank.bsv:151:      data[i] <- mkmem_config2rw(False, "double");
+caches_mmu/src/llc/Makefile:28:	exec rm -f info_dir/mem_config.bo info_dir/llc_types.bo info_dir/llc_cache.bo info_dir/replacement_cache.bo info_dir/coherence_types.bo info_dir/bram_1rw.bo info_dir/cache_controller.bo info_dir/Semi_FIFOF.bo info_dir/bram_1r1w.bo info_dir/ShaktiLink_Types.bo
+caches_mmu/src/llc/Makefile:33:	rm -f info_dir/mem_config.bo info_dir/llc_types.bo info_dir/llc_cache.bo info_dir/replacement_cache.bo info_dir/coherence_types.bo info_dir/bram_1rw.bo info_dir/cache_controller.bo info_dir/Semi_FIFOF.bo info_dir/bram_1r1w.bo info_dir/ShaktiLink_Types.bo
+caches_mmu/src/nb_dcache/nb_dcache.bsv:42:  import mem_config_nb::*;
+caches_mmu/src/nb_dcache/nb_dcache.bsv:244:    Ifc_mem_config1r1w#(setsize, linewidth, dsram) data_arr [ways_val];         // data array
+caches_mmu/src/nb_dcache/nb_dcache.bsv:245:    //TODO Make sure that for now (tagbits+2)/tsram is an integer. Will have to edit mem_config.
+caches_mmu/src/nb_dcache/nb_dcache.bsv:246:    Ifc_mem_config1r1w#(setsize, TAdd#(tagbits, 2), tsram) tag_arr [ways_val]; // extra valid and dirty bits
+caches_mmu/src/nb_dcache/nb_dcache.bsv:257:      data_arr[i] <- mkmem_config1r1w(False, "data");
+caches_mmu/src/nb_dcache/nb_dcache.bsv:258:      tag_arr[i] <- mkmem_config1r1w(False, "tag");
+caches_mmu/src/nb_dcache/mem_config_nb.bsv:21:  1. mkmem_config_h: This module banks the BRAM instances horizontally. That is the bit-width of
+caches_mmu/src/nb_dcache/mem_config_nb.bsv:25:  2. mkmem_config_hbe: This module banks the BRAM instances horizontally. That is the bit-width of
+caches_mmu/src/nb_dcache/mem_config_nb.bsv:30:  3. mkmem_config_v: this module banks the BRAM instances vertically,  i.e. the number of entries
+caches_mmu/src/nb_dcache/mem_config_nb.bsv:35:  4. mkmem_config_v: this module banks the BRAM instances vertically,  i.e. the number of entries
+caches_mmu/src/nb_dcache/mem_config_nb.bsv:41:package mem_config_nb;
+caches_mmu/src/nb_dcache/mem_config_nb.bsv:50:  interface Ifc_mem_config1r1w#( numeric type n_entries, numeric type datawidth, numeric type sram_width);
+caches_mmu/src/nb_dcache/mem_config_nb.bsv:56:  module mkmem_config1r1w#(parameter Bool ramreg, parameter String memname) (Ifc_mem_config1r1w#(n_entries, datawidth, sram_width));
+caches_mmu/src/nb_dcache/mem_config_nb.bsv:81://  module mkmem_config1r1w#(parameter Bool ramreg) (Ifc_mem_config1r1w#(n_entries, datawidth, sram_width))
+caches_mmu/src/nb_dcache/mem_config_nb.bsv:147://  module mkmem_config(Ifc_mem_config1r1w#(64,22,32));
+caches_mmu/src/nb_dcache/mem_config_nb.bsv:149://    mkmem_config1r1w#(False) _temp(ifc);
+caches_mmu/src/nb_dcache/Makefile:50:	exec rm -f inter/tlb.bo inter/mshr.bo inter/nb_dcache_types.bo inter/nb_dcache_tb.bo inter/fill_buffer.bo inter/nb_dcache.bo inter/bram_1rw.bo inter/bram_1r1w.bo inter/replacement_dcache.bo inter/mem_config.bo
+caches_mmu/src/nb_dcache/Makefile:51:	exec rm -f inter/mkmshr_instance.ba inter/mkmem_config.ba inter/mknb_dcache_instance.ba inter/$(TOP_MODULE).ba inter/mkfill_buffer_instance.ba
+caches_mmu/src/nb_dcache/Makefile:56:	rm -f inter/tlb.bo inter/mshr.bo inter/nb_dcache_types.bo inter/nb_dcache_tb.bo inter/fill_buffer.bo inter/nb_dcache.bo inter/bram_1rw.bo inter/bram_1r1w.bo inter/replacement_dcache.bo inter/mem_config.bo
+caches_mmu/src/nb_dcache/Makefile:57:	rm -f inter/mkmshr_instance.ba inter/mkmem_config.ba inter/mknb_dcache_instance.ba inter/$(TOP_MODULE).ba inter/mkfill_buffer_instance.ba
+caches_mmu/src/dcache/testbench/dmem_tb.bsv:13:  import mem_config::*;
+caches_mmu/src/dcache/dcache_lib.bsv:38:  import mem_config :: * ;
+caches_mmu/src/dcache/dcache_lib.bsv:146:    Vector#(ways, Ifc_mem_config1rw_ecc#(sets, tagbits, 1)) v_tags <-
+caches_mmu/src/dcache/dcache_lib.bsv:147:                                                        replicateM(mkmem_config1rw_ecc(False `ifdef testmode ,test_mode `endif ));
+caches_mmu/src/dcache/dcache_lib.bsv:149:    Vector#(ways, Ifc_mem_config1rw#(sets, tagbits, 1)) v_tags <-
+caches_mmu/src/dcache/dcache_lib.bsv:150:                                                        replicateM(mkmem_config1rw(False, "dcache"));
+caches_mmu/src/dcache/dcache_lib.bsv:270:    Vector#(ways, Ifc_mem_config1r1w#(sets, tagbits, 1)) v_tags <-
+caches_mmu/src/dcache/dcache_lib.bsv:271:                                                        replicateM(mkmem_config1r1w(False,False));
+caches_mmu/src/dcache/dcache_lib.bsv:272:    /*Ifc_mem_config1r1w#(sets, TMul#(ways,tagbits), 1) v_tags <- mkmem_config1r1w(False,False);*/
+caches_mmu/src/dcache/dcache_lib.bsv:347:          Mul#(TDiv#(linewidth, blocksize), blocksize, linewidth), // from mem_config
+caches_mmu/src/dcache/dcache_lib.bsv:348:          Add#(a__, TDiv#(linewidth, blocksize), linewidth), // from mem_config
+caches_mmu/src/dcache/dcache_lib.bsv:356:    Vector#(ways, Ifc_mem_config1r1w#(sets, linewidth, 1)) v_data 
+caches_mmu/src/dcache/dcache_lib.bsv:357:                                                 <- replicateM(mkmem_config1r1w(False, False));
+caches_mmu/src/dcache/dcache_lib.bsv:472:    Vector#(ways, Ifc_mem_config2rw_ecc#(sets, tagbits, 1)) v_tags <-
+caches_mmu/src/dcache/dcache_lib.bsv:473:                                                       replicateM(mkmem_config2rw_ecc(False,True));
+caches_mmu/src/dcache/dcache_lib.bsv:476:    Vector#(ways, Ifc_mem_config2rw#(sets, tagbits, 1)) v_tags <-
+caches_mmu/src/dcache/dcache_lib.bsv:477:                                                        replicateM(mkmem_config2rw(False, False, "dcache"));
+caches_mmu/src/dcache/dcache_lib.bsv:599:          Mul#(TDiv#(linewidth, blocksize), blocksize, linewidth), // from mem_config
+caches_mmu/src/dcache/dcache_lib.bsv:600:          Add#(d__, TDiv#(linewidth, blocksize), linewidth), // from mem_config
+caches_mmu/src/dcache/dcache_lib.bsv:619:    Vector#(ways, Ifc_mem_config1rw_ecc#(sets, linewidth, blocksize)) v_data
+caches_mmu/src/dcache/dcache_lib.bsv:620:                                                      <- replicateM(mkmem_config1rw_ecc(False `ifdef testmode ,test_mode `endif ));
+caches_mmu/src/dcache/dcache_lib.bsv:622:    Vector#(ways, Ifc_mem_config1rw#(sets, linewidth, blocksize)) v_data
+caches_mmu/src/dcache/dcache_lib.bsv:623:                                                      <- replicateM(mkmem_config1rw(False, "dcache"));
+caches_mmu/src/dcache/dcache_lib.bsv:837:          Mul#(TDiv#(linewidth, blocksize), blocksize, linewidth), // from mem_config
+caches_mmu/src/dcache/dcache_lib.bsv:838:          Add#(a__, TDiv#(linewidth, blocksize), linewidth), // from mem_config
+caches_mmu/src/dcache/dcache_lib.bsv:855:    Vector#(ways, Ifc_mem_config2rw_ecc#(sets, linewidth, blocksize)) v_data 
+caches_mmu/src/dcache/dcache_lib.bsv:856:                                                 <- replicateM(mkmem_config2rw_ecc(False, True));
+caches_mmu/src/dcache/dcache_lib.bsv:858:    Vector#(ways, Ifc_mem_config2rw#(sets, linewidth, blocksize)) v_data 
+caches_mmu/src/dcache/dcache_lib.bsv:859:                                                 <- replicateM(mkmem_config2rw(False, False, "dcache"));
+caches_mmu/src/obsolete_designs/itlb_rv32_array.bsv:50:  import mem_config::*;
+caches_mmu/src/obsolete_designs/l1dcache_mergedstorebuffer.bsv:47:  import mem_config::*;
+caches_mmu/src/obsolete_designs/l1dcache_mergedstorebuffer.bsv:194:    Ifc_mem_config1rw#(sets, linewidth, 1) data_arr [v_ways]; // data array
+caches_mmu/src/obsolete_designs/l1dcache_mergedstorebuffer.bsv:195:    Ifc_mem_config1rw#(sets, tagbits, 1) tag_arr [v_ways];// one extra valid bit
+caches_mmu/src/obsolete_designs/l1dcache_mergedstorebuffer.bsv:197:      data_arr[i]<-mkmem_config1rw(False, "single"); // TODO parameterize arguments
+caches_mmu/src/obsolete_designs/l1dcache_mergedstorebuffer.bsv:198:      tag_arr[i]<-mkmem_config1rw(False, "single");
+caches_mmu/src/obsolete_designs/dcache/l1dcache.bsv:48:  import mem_config::*;           // for instantiating brams
+caches_mmu/src/obsolete_designs/dcache/l1dcache.bsv:292:    Ifc_mem_config1rw#(sets, (TMul#(blocksize,ecc_encoded_parity_wordsize)), ebanks) ecc_arr [v_ways]; // ecc array
+caches_mmu/src/obsolete_designs/dcache/l1dcache.bsv:296:    Ifc_mem_config1rw#(sets, linewidth, dbanks) data_arr [v_ways]; // data array
+caches_mmu/src/obsolete_designs/dcache/l1dcache.bsv:297:    Ifc_mem_config1rw#(sets, tagbits, tbanks) tag_arr [v_ways];// one extra valid bit
+caches_mmu/src/obsolete_designs/dcache/l1dcache.bsv:299:      data_arr[i]<-mkmem_config1rw(False, "single"); 
+caches_mmu/src/obsolete_designs/dcache/l1dcache.bsv:300:      tag_arr[i]<-mkmem_config1rw(False, "single");
+caches_mmu/src/obsolete_designs/dcache/l1dcache.bsv:302:      ecc_arr[i]<-mkmem_config1rw(False, "single");
+caches_mmu/src/obsolete_designs/dcache/testbench/dmem_tb.bsv:48:  import mem_config::*;
+caches_mmu/src/obsolete_designs/dcache/l1dcache_vipt.bsv:48:  import mem_config::*;           // for instantiating brams
+caches_mmu/src/obsolete_designs/dcache/l1dcache_vipt.bsv:328:    Ifc_mem_config1rw#(sets, (TMul#(blocksize,ecc_encoded_parity_wordsize)), ebanks) ecc_arr [v_ways]; // ecc array
+caches_mmu/src/obsolete_designs/dcache/l1dcache_vipt.bsv:331:    Ifc_mem_config1rw#(sets, linewidth, dbanks) data_arr [v_ways]; // data array
+caches_mmu/src/obsolete_designs/dcache/l1dcache_vipt.bsv:332:    Ifc_mem_config1rw#(sets, tagbits, tbanks) tag_arr [v_ways];// one extra valid bit
+caches_mmu/src/obsolete_designs/dcache/l1dcache_vipt.bsv:334:      data_arr[i] <- mkmem_config1rw(False, "single");
+caches_mmu/src/obsolete_designs/dcache/l1dcache_vipt.bsv:335:      tag_arr[i] <- mkmem_config1rw(False, "single");
+caches_mmu/src/obsolete_designs/dcache/l1dcache_vipt.bsv:337:      ecc_arr[i]<-mkmem_config1rw(False, "single");
+caches_mmu/src/obsolete_designs/dcache/l1dcache_vipt.bsv:341:    Ifc_mem_config1rw#(sets, linewidth, dbanks) dtim_arr [v_dtim_banks]; // data array
+caches_mmu/src/obsolete_designs/dcache/l1dcache_vipt.bsv:344:    Ifc_mem_config1rw#(sets, (TMul#(blocksize,ecc_encoded_parity_wordsize)), ebanks) dtim_ecc_arr [v_dtim_banks]; // ecc array
+caches_mmu/src/obsolete_designs/dcache/l1dcache_vipt.bsv:347:      dtim_arr[i] <- mkmem_config1rw(False, "single");
+caches_mmu/src/obsolete_designs/dcache/l1dcache_vipt.bsv:349:      dtim_ecc_arr[i] <- mkmem_config1rw(False, "single");
+caches_mmu/src/obsolete_designs/icache/testbench/imem_tb.bsv:40:  import mem_config::*;
+caches_mmu/src/obsolete_designs/icache/l1icache.bsv:52:  import mem_config::*;
+caches_mmu/src/obsolete_designs/icache/l1icache.bsv:243:    Ifc_mem_config1rw#(sets, (TMul#(blocksize,ecc_encoded_parity_wordsize)), ebanks) ecc_arr [v_ways]; // ecc array
+caches_mmu/src/obsolete_designs/icache/l1icache.bsv:245:    Ifc_mem_config1rw#(sets, linewidth, dbanks) data_arr [v_ways]; // data array
+caches_mmu/src/obsolete_designs/icache/l1icache.bsv:246:    Ifc_mem_config1rw#(sets, tagbits, tbanks) tag_arr [v_ways];// one extra valid bit
+caches_mmu/src/obsolete_designs/icache/l1icache.bsv:248:      data_arr[i]<-mkmem_config1rw(False, "single"); 
+caches_mmu/src/obsolete_designs/icache/l1icache.bsv:249:      tag_arr[i]<-mkmem_config1rw(False, "single");
+caches_mmu/src/obsolete_designs/icache/l1icache.bsv:251:      ecc_arr[i]<-mkmem_config1rw(False, "single");
+caches_mmu/src/obsolete_designs/icache/l1icache_vipt.bsv:50:  import mem_config::*;
+caches_mmu/src/obsolete_designs/icache/l1icache_vipt.bsv:288:    Ifc_mem_config1rw#(sets, (TMul#(blocksize,ecc_encoded_parity_wordsize)), ebanks) ecc_arr [v_ways]; // ecc array
+caches_mmu/src/obsolete_designs/icache/l1icache_vipt.bsv:290:    Ifc_mem_config1rw#(sets, linewidth, dbanks) data_arr [v_ways]; // data array
+caches_mmu/src/obsolete_designs/icache/l1icache_vipt.bsv:291:    Ifc_mem_config1rw#(sets, tagbits, tbanks) tag_arr [v_ways];// one extra valid bit
+caches_mmu/src/obsolete_designs/icache/l1icache_vipt.bsv:294:    Ifc_mem_config1rw#(sets, linewidth, dbanks) itim_arr [v_itim_banks];
+caches_mmu/src/obsolete_designs/icache/l1icache_vipt.bsv:296:    Ifc_mem_config1rw#(sets, (TMul#(blocksize,ecc_encoded_parity_wordsize)), ebanks) itim_ecc_arr [v_itim_banks]; // ecc array
+caches_mmu/src/obsolete_designs/icache/l1icache_vipt.bsv:301:      data_arr[i]<-mkmem_config1rw(False, "single"); 
+=== c32_build.log first 200 lines ===
+=== tools ===
+/home/hariom/.local/bin/soc_config
+/home/hariom/act/.venv/bin/python3
+/opt/bsc-2026.01-ubuntu-24.04/bin/bsc
+/usr/bin/verilator
+=== patch core32.yaml bus_width=32 ===
+patched core32.yaml
+54:  bus_width: 32
+=== soc_config ===
+[92m[INFO]    : ************ C-Class Core Generator ************ [0m
+[92m[INFO]    : ----------- Copyright (c) IIT Madras ----------- [0m
+[92m[INFO]    : ---------- Available under BSD License---------- [0m
+[92m[INFO]    : 
+
+[0m
+[92m[INFO]    : Checking pre-requisites[0m
+[92m[INFO]    : Building riscv-config[0m
+[93m[WARNING] : Defaulting to user installation because normal site-packages is not writeable
+Processing /home/hariom/c-class-gh/riscv-config
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Requirement already satisfied: Cerberus>=1.3.1 in /home/hariom/.local/lib/python3.14/site-packages (from riscv_config==3.18.0) (1.3.8)
+Requirement already satisfied: ruamel.yaml>=0.17.16 in /home/hariom/.local/lib/python3.14/site-packages (from riscv_config==3.18.0) (0.19.1)
+Requirement already satisfied: pyyaml==5.2 in /home/hariom/.local/lib/python3.14/site-packages (from riscv_config==3.18.0) (5.2)
+Building wheels for collected packages: riscv_config
+  Building wheel for riscv_config (setup.py): started
+  Building wheel for riscv_config (setup.py): finished with status 'done'
+  Created wheel for riscv_config: filename=riscv_config-3.18.0-py2.py3-none-any.whl size=66375 sha256=f9dc71abb7820690f301d0888e7afcbe4f16ad87006897a4d09b0d804d2fb5ec
+  Stored in directory: /home/hariom/.cache/pip/wheels/f9/05/a5/fa433203568fa038440c2c854cc258aaac3b4f78b6b678b031
+Successfully built riscv_config
+Installing collected packages: riscv_config
+  Attempting uninstall: riscv_config
+    Found existing installation: riscv_config 3.18.0
+    Uninstalling riscv_config-3.18.0:
+      Successfully uninstalled riscv_config-3.18.0
+Successfully installed riscv_config-3.18.0[0m
+[93m[WARNING] :   DEPRECATION: Building 'riscv_config' using the legacy setup.py bdist_wheel mechanism, which will be removed in a future version. pip 25.3 will enforce this behaviour change. A possible replacement is to use the standardized build interface by setting the `--use-pep517` option, (possibly combined with `--no-build-isolation`), or adding a `pyproject.toml` file to the source tree of 'riscv_config'. Discussion can be found at https://github.com/pypa/pip/issues/6334[0m
+[92m[INFO]    : Building csrbox[0m
+[93m[WARNING] : Defaulting to user installation because normal site-packages is not writeable
+Processing /home/hariom/c-class-gh/csrbox
+  Preparing metadata (setup.py): started
+  Preparing metadata (setup.py): finished with status 'done'
+Requirement already satisfied: Cerberus>=1.3.1 in /home/hariom/.local/lib/python3.14/site-packages (from csrbox==1.7.0) (1.3.8)
+Requirement already satisfied: ruamel.yaml>=0.16.0 in /home/hariom/.local/lib/python3.14/site-packages (from csrbox==1.7.0) (0.19.1)
+Requirement already satisfied: riscv-config>=3.1.2 in /home/hariom/.local/lib/python3.14/site-packages (from csrbox==1.7.0) (3.18.0)
+Requirement already satisfied: click in /home/hariom/.local/lib/python3.14/site-packages (from csrbox==1.7.0) (7.0)
+Requirement already satisfied: pyyaml==5.2 in /home/hariom/.local/lib/python3.14/site-packages (from riscv-config>=3.1.2->csrbox==1.7.0) (5.2)
+Building wheels for collected packages: csrbox
+  Building wheel for csrbox (setup.py): started
+  Building wheel for csrbox (setup.py): finished with status 'done'
+  Created wheel for csrbox: filename=csrbox-1.7.0-py2.py3-none-any.whl size=39344 sha256=22060812678f0c5155dd261151b1c80c2b510117a33d730147f8565223c34f7e
+  Stored in directory: /tmp/pip-ephem-wheel-cache-_1trgzqm/wheels/5e/eb/af/f6e41b16b4415c7680d9e3be118479a916bd0834e72bdce311
+Successfully built csrbox
+Installing collected packages: csrbox
+  Attempting uninstall: csrbox
+    Found existing installation: csrbox 1.7.1
+    Uninstalling csrbox-1.7.1:
+      Successfully uninstalled csrbox-1.7.1
+Successfully installed csrbox-1.7.0[0m
+[93m[WARNING] :   DEPRECATION: Building 'csrbox' using the legacy setup.py bdist_wheel mechanism, which will be removed in a future version. pip 25.3 will enforce this behaviour change. A possible replacement is to use the standardized build interface by setting the `--use-pep517` option, (possibly combined with `--no-build-isolation`), or adding a `pyproject.toml` file to the source tree of 'csrbox'. Discussion can be found at https://github.com/pypa/pip/issues/6334[0m
+[92m[INFO]    : Using CSRBOX Version: 1.7.0[0m
+[92m[INFO]    : Using RISCV-CONFIG Version: 3.18.0[0m
+[92m[INFO]    : Validating ISA YAML: /home/hariom/c-class-gh/sample_config/c32_imafcsu/rv32i_isa.yaml[0m
+[92m[INFO]    : Input-ISA file[0m
+[92m[INFO]    : ISACheck: Loading input file: /home/hariom/c-class-gh/sample_config/c32_imafcsu/rv32i_isa.yaml[0m
+[92m[INFO]    : ISACheck: Load Schema /home/hariom/.local/lib/python3.14/site-packages/riscv_config/schemas/schema_isa.yaml[0m
+[92m[INFO]    : ISACheck: Processing Hart:0[0m
+[92m[INFO]    : ISACheck: Initiating Validation for Hart:0[0m
+[92m[INFO]    : ISACheck: No errors for Hart:0[0m
+[92m[INFO]    : ISACheck:  Updating fields node for each CSR in Hart:0[0m
+[92m[INFO]    : ISACheck: Dumping out Normalized Checked YAML: build/rv32i_isa_checked.yaml[0m
+[92m[INFO]    : Starting CSR generation using CSR-BOX[0m
+[92m[INFO]    : Custom CSR Spec[0m
+[92m[INFO]    : CustomCheck: Loading input file: /home/hariom/c-class-gh/sample_config/c32_imafcsu/rv32i_custom.yaml[0m
+[92m[INFO]    : CustomCheck: Processing Hart:0[0m
+[92m[INFO]    : CustomCheck: No errors for Hart:0[0m
+[92m[INFO]    : CustomCheck: Updating fields node for each CSR Hart:0[0m
+[92m[INFO]    : CustomCheck: Dumping out Normalized Checked YAML: build/rv32i_custom_checked.yaml[0m
+[92m[INFO]    : DebugCheck: Loading input Debug file: /home/hariom/c-class-gh/sample_config/c32_imafcsu/rv32i_debug.yaml[0m
+[92m[INFO]    : DebugCheck: Loading input isa file for debug: build/rv32i_isa_checked.yaml[0m
+[92m[INFO]    : DebugCheck: Load Debug Schema /home/hariom/.local/lib/python3.14/site-packages/riscv_config/schemas/schema_debug.yaml[0m
+[92m[INFO]    : DebugCheck: Processing Hart:0[0m
+[92m[INFO]    : DebugCheck: Initiating Validation for hart:0[0m
+[92m[INFO]    : DebugCheck: No errors for Hart:0[0m
+[92m[INFO]    : DebugCheck: Updating fields node for each CSR in Hart:0[0m
+[92m[INFO]    : DebugCheck: Dumping out Normalized Checked YAML: build/rv32i_debug_checked.yaml[0m
+[92m[INFO]    : Sanity check for Grouping File[0m
+[92m[INFO]    : Grouping Yaml is valid[0m
+[92m[INFO]    : Creating Defines file: csrbox.defines[0m
+[92m[INFO]    : Creating File: csr_types.bsv[0m
+[92m[INFO]    : Writing file: csrbox_grp1.bsv[0m
+[92m[INFO]    : Initiating interface generation for : csrbox_grp1[0m
+[92m[INFO]    : Interface created for : csrbox_grp1[0m
+[92m[INFO]    : Creating module for : csrbox_grp1[0m
+[92m[INFO]    : Module created for : csrbox_grp1[0m
+[92m[INFO]    : Generating storage elements for : csrbox_grp1[0m
+[92m[INFO]    : Storage elements created for : csrbox_grp1[0m
+[92m[INFO]    : Creating custom rules/module elements for : csrbox_grp1[0m
+[92m[INFO]    : Custom rules/module elements created for : csrbox_grp1[0m
+[92m[INFO]    : Generating Core request routine for : csrbox_grp1[0m
+[92m[INFO]    : Core request routine created for : csrbox_grp1[0m
+[92m[INFO]    : Creating method definitions for : csrbox_grp1[0m
+[92m[INFO]    : Writing file: csrbox_grp2.bsv[0m
+[92m[INFO]    : Initiating interface generation for : csrbox_grp2[0m
+[92m[INFO]    : Interface created for : csrbox_grp2[0m
+[92m[INFO]    : Creating module for : csrbox_grp2[0m
+[92m[INFO]    : Module created for : csrbox_grp2[0m
+[92m[INFO]    : Generating storage elements for : csrbox_grp2[0m
+[92m[INFO]    : Storage elements created for : csrbox_grp2[0m
+[92m[INFO]    : Creating custom rules/module elements for : csrbox_grp2[0m
+[92m[INFO]    : Custom rules/module elements created for : csrbox_grp2[0m
+[92m[INFO]    : Generating Core request routine for : csrbox_grp2[0m
+[92m[INFO]    : Core request routine created for : csrbox_grp2[0m
+[92m[INFO]    : Creating method definitions for : csrbox_grp2[0m
+[92m[INFO]    : Creating file Top file : csrbox[0m
+[92m[INFO]    : Number of programmable pmp_entries and non-zero PMPs 4[0m
+[92m[INFO]    : -- Creating Probe function [0m
+[92m[INFO]    : Loading core file: /home/hariom/c-class-gh/sample_config/c32_imafcsu/core32.yaml[0m
+[92m[INFO]    : Loading isa file: build/rv32i_isa_checked.yaml[0m
+[92m[INFO]    : Load Schema /home/hariom/.local/lib/python3.14/site-packages/soc_config/schema.yaml[0m
+[92m[INFO]    : Initiating Validation[0m
+[92m[INFO]    : No Syntax errors in Input Yaml.[0m
+[92m[INFO]    : Performing Specific Checks[0m
+[92m[INFO]    : Generating BSC compile options[0m
+[92m[INFO]    : makefile.inc generated[0m
+[92m[INFO]    : Creating Dependency graph[0m
+[93m[WARNING] : path: .:%/Libraries:test_soc/c64_c32:src/:csrbox_bsv/:src/predictors:src/mbox:src/fpu/:src/fpu/hardfloat:src/fpu/bsv_float:benchmarks/:fabrics/axi4:fabrics/axi4lite:caches_mmu/src/icache_1rw:caches_mmu/src/dcache:caches_mmu/src/tlbs:caches_mmu/src/pmp:devices/bootrom:devices/uart_v2:devices/clint:devices/bram:devices/riscvdebug100:devices/jtagdtm/:devices/err_slave:devices/riscv-etrace/instruction_trace:devices/riscv-etrace/data_trace:common_bsv/:common_verilog/bsvwrappers/
+defines: Addr_space=26 xlen=32 flen=32 elen=32 bypass_sources=2 debug debug_bus_sz=32 ASSERT rtldump static_check VERBOSITY=0 isb_s0s1=2 isb_s1s2=2 isb_s2s3=1 isb_s3s4=8 isb_s4s5=8 RV32 ibuswidth=32 dbuswidth=32 resetpc=4096 buswidth=32 axi4_transactor_fifo_depth=2 axi4_internal_fifo_depth=2 axi4_lite_transactor_fifo_depth=2 axi4_lite_internal_fifo_depth=2 axi4_id_width=4 USERSPACE=1 paddr=32 vaddr=32 CORE_AXI4 iesize=2 desize=1 num_harts=1 microtrap_support no_wawstalls wawid=4 simulate mhpm_eventcount=32 atomic reservation_sz=8 spfpu compressed muldiv MULSTAGES_IN=1 MULSTAGES_OUT=1 MULSTAGES_TOTAL=2 DIVSTAGES=32 zicsr user supervisor itlbsize=4 dtlbsize=4 asidwidth=9 sv32 non_m_traps bpu gshare btbdepth=32 bhtdepth=512 histlen=8 histbits=5 rasdepth=8 bpu_ras iwords=4 iblocks=16 iways=4 isets=64 ifbsize=4 icache_onehot=0 icache ifence irepl=0 dwords=4 dblocks=16 dways=4 dsets=64 dfbsize=9 dsbsize=2 dlbsize=4 dibsize=2 dcache_1rw dcache_onehot=0 dcache drepl=1 csr_low_latency perfmonitors pmp pmpentries=4 pmp_grain=1 reset_cycles=512 max_int_cause=16 max_ex_cause=32 causesize=7 stage0_noinline stage1_noinline stage2_noinline stage3_noinline stage4_noinline stage5_noinline mbox_noinline mbox_mul_noinline mbox_div_noinline registerfile_noinline bpu_noinline riscv_noinline csrbox_noinline scoreboard_noinline bypass_noinline base_alu_noinline decoder_noinline decompress_noinline
+builddir: build/hw/intermediate
+topfile: test_soc/c64_c32/TbSoc.bsv
+outputfile: depends.mk
+argv: 
+generated make dependency rules for "test_soc/c64_c32/TbSoc.bsv" in: depends.mk[0m
+[93m[WARNING] : Warning: "caches_mmu/src/dcache/dcache_lib.bsv", line 38, column 10: (S0000)
+  Cannot find package `mem_config'[0m
+[92m[INFO]    : Dependency Graph Created[0m
+[92m[INFO]    : Configuring Boot-Code[0m
+[92m[INFO]    : Configuring the Benchmarks[0m
+[92m[INFO]    : Cleaning previously built code[0m
+[93m[WARNING] : rm -rf build/hw/intermediate/* *.log bin/* obj_dir build/hw/verilog/*
+rm -f *.jou rm *.log *.mem log sim_main.h cds.lib hdl.var[0m
+[92m[INFO]    : Run make -j<jobs>[0m
+=== makefile.inc after soc_config ===
+makefile.inc:10:BSC_DEFINES:=Addr_space=26 xlen=32 flen=32 elen=32 bypass_sources=2 debug debug_bus_sz=32 ASSERT rtldump static_check VERBOSITY=0 isb_s0s1=2 isb_s1s2=2 isb_s2s3=1 isb_s3s4=8 isb_s4s5=8 RV32 ibuswidth=32 dbuswidth=32 resetpc=4096 buswidth=32 axi4_transactor_fifo_depth=2 axi4_internal_fifo_depth=2 axi4_lite_transactor_fifo_depth=2 axi4_lite_internal_fifo_depth=2 axi4_id_width=4 USERSPACE=1 paddr=32 vaddr=32 CORE_AXI4 iesize=2 desize=1 num_harts=1 microtrap_support no_wawstalls wawid=4 simulate mhpm_eventcount=32 atomic reservation_sz=8 spfpu compressed muldiv MULSTAGES_IN=1 MULSTAGES_OUT=1 MULSTAGES_TOTAL=2 DIVSTAGES=32 zicsr user supervisor itlbsize=4 dtlbsize=4 asidwidth=9 sv32 non_m_traps bpu gshare btbdepth=32 bhtdepth=512 histlen=8 histbits=5 rasdepth=8 bpu_ras iwords=4 iblocks=16 iways=4 isets=64 ifbsize=4 icache_onehot=0 icache ifence irepl=0 dwords=4 dblocks=16 dways=4 dsets=64 dfbsize=9 dsbsize=2 dlbsize=4 dibsize=2 dcache_1rw dcache_onehot=0 dcache drepl=1 csr_low_latency perfmonitors pmp pmpentries=4 pmp_grain=1 reset_cycles=512 max_int_cause=16 max_ex_cause=32 causesize=7 stage0_noinline stage1_noinline stage2_noinline stage3_noinline stage4_noinline stage5_noinline mbox_noinline mbox_mul_noinline mbox_div_noinline registerfile_noinline bpu_noinline riscv_noinline csrbox_noinline scoreboard_noinline bypass_noinline base_alu_noinline decoder_noinline decompress_noinline
+makefile.inc:28:XLEN:=32
+soc_config.inc:1:XLEN=64
+soc_config.inc:2:ISA=RV64IMAFDC
+=== generate_verilog ===
+building build/hw/intermediate/Semi_FIFOF.bo
+checking package dependencies
+compiling fabrics/axi4/Semi_FIFOF.bsv
+All packages are up to date.
+building build/hw/intermediate/AXI4_Types.bo
+checking package dependencies
+compiling fabrics/axi4/AXI4_Types.bsv
+All packages are up to date.
+building build/hw/intermediate/Cur_Cycle.bo
+checking package dependencies
+compiling fabrics/axi4/Cur_Cycle.bsv
+All packages are up to date.
+building build/hw/intermediate/AXI4_Fabric.bo
+checking package dependencies
+compiling fabrics/axi4/AXI4_Fabric.bsv
+All packages are up to date.
+building build/hw/intermediate/csr_types.bo
+checking package dependencies
+compiling csrbox_bsv//csr_types.bsv
+All packages are up to date.
+building build/hw/intermediate/ConcatReg.bo
+checking package dependencies
+compiling common_bsv//ConcatReg.bsv
+All packages are up to date.
+building build/hw/intermediate/csrbox_decoder.bo
+checking package dependencies
+compiling csrbox_bsv//csrbox_decoder.bsv
+All packages are up to date.
+building build/hw/intermediate/ccore_types.bo
+checking package dependencies
+compiling src//ccore_types.bsv
+All packages are up to date.
+building build/hw/intermediate/signedmul.bo
+checking package dependencies
+compiling common_bsv//signedmul.bsv
+All packages are up to date.
+building build/hw/intermediate/combo.bo
+checking package dependencies
+compiling src/mbox/combo.bsv
+code generation for mkcombo_mul starts
+Schedule dump file created: build/hw/intermediate/mkcombo_mul.sched
+Warning: "src/mbox/combo.bsv", line 65, column 52: (G0015)
+  Instance `signed_mul' requires the following methods to be always enabled,
+  but the conditions for executing the methods could not be proven to be
+  always True:
+    ia, ib
+  The behavior of the design will likely be incorrect if the methods are not
+  enabled on every clock cycle.
+Verilog file created: build/hw/verilog/mkcombo_mul.v
+Use file created: build/hw/verilog/mkcombo_mul.use
+Elaborated module file created: build/hw/intermediate/mkcombo_mul.ba
+All packages are up to date.
+=== c32_build.log grep soc_config/error/makefile.inc ===
+2:/home/hariom/.local/bin/soc_config
+9:=== soc_config ===
+120:[92m[INFO]    : Load Schema /home/hariom/.local/lib/python3.14/site-packages/soc_config/schema.yaml[0m
+125:[92m[INFO]    : makefile.inc generated[0m
+128:defines: Addr_space=26 xlen=32 flen=32 elen=32 bypass_sources=2 debug debug_bus_sz=32 ASSERT rtldump static_check VERBOSITY=0 isb_s0s1=2 isb_s1s2=2 isb_s2s3=1 isb_s3s4=8 isb_s4s5=8 RV32 ibuswidth=32 dbuswidth=32 resetpc=4096 buswidth=32 axi4_transactor_fifo_depth=2 axi4_internal_fifo_depth=2 axi4_lite_transactor_fifo_depth=2 axi4_lite_internal_fifo_depth=2 axi4_id_width=4 USERSPACE=1 paddr=32 vaddr=32 CORE_AXI4 iesize=2 desize=1 num_harts=1 microtrap_support no_wawstalls wawid=4 simulate mhpm_eventcount=32 atomic reservation_sz=8 spfpu compressed muldiv MULSTAGES_IN=1 MULSTAGES_OUT=1 MULSTAGES_TOTAL=2 DIVSTAGES=32 zicsr user supervisor itlbsize=4 dtlbsize=4 asidwidth=9 sv32 non_m_traps bpu gshare btbdepth=32 bhtdepth=512 histlen=8 histbits=5 rasdepth=8 bpu_ras iwords=4 iblocks=16 iways=4 isets=64 ifbsize=4 icache_onehot=0 icache ifence irepl=0 dwords=4 dblocks=16 dways=4 dsets=64 dfbsize=9 dsbsize=2 dlbsize=4 dibsize=2 dcache_1rw dcache_onehot=0 dcache drepl=1 csr_low_latency perfmonitors pmp pmpentries=4 pmp_grain=1 reset_cycles=512 max_int_cause=16 max_ex_cause=32 causesize=7 stage0_noinline stage1_noinline stage2_noinline stage3_noinline stage4_noinline stage5_noinline mbox_noinline mbox_mul_noinline mbox_div_noinline registerfile_noinline bpu_noinline riscv_noinline csrbox_noinline scoreboard_noinline bypass_noinline base_alu_noinline decoder_noinline decompress_noinline
+135:  Cannot find package `mem_config'[0m
+143:=== makefile.inc after soc_config ===
+144:makefile.inc:10:BSC_DEFINES:=Addr_space=26 xlen=32 flen=32 elen=32 bypass_sources=2 debug debug_bus_sz=32 ASSERT rtldump static_check VERBOSITY=0 isb_s0s1=2 isb_s1s2=2 isb_s2s3=1 isb_s3s4=8 isb_s4s5=8 RV32 ibuswidth=32 dbuswidth=32 resetpc=4096 buswidth=32 axi4_transactor_fifo_depth=2 axi4_internal_fifo_depth=2 axi4_lite_transactor_fifo_depth=2 axi4_lite_internal_fifo_depth=2 axi4_id_width=4 USERSPACE=1 paddr=32 vaddr=32 CORE_AXI4 iesize=2 desize=1 num_harts=1 microtrap_support no_wawstalls wawid=4 simulate mhpm_eventcount=32 atomic reservation_sz=8 spfpu compressed muldiv MULSTAGES_IN=1 MULSTAGES_OUT=1 MULSTAGES_TOTAL=2 DIVSTAGES=32 zicsr user supervisor itlbsize=4 dtlbsize=4 asidwidth=9 sv32 non_m_traps bpu gshare btbdepth=32 bhtdepth=512 histlen=8 histbits=5 rasdepth=8 bpu_ras iwords=4 iblocks=16 iways=4 isets=64 ifbsize=4 icache_onehot=0 icache ifence irepl=0 dwords=4 dblocks=16 dways=4 dsets=64 dfbsize=9 dsbsize=2 dlbsize=4 dibsize=2 dcache_1rw dcache_onehot=0 dcache drepl=1 csr_low_latency perfmonitors pmp pmpentries=4 pmp_grain=1 reset_cycles=512 max_int_cause=16 max_ex_cause=32 causesize=7 stage0_noinline stage1_noinline stage2_noinline stage3_noinline stage4_noinline stage5_noinline mbox_noinline mbox_mul_noinline mbox_div_noinline registerfile_noinline bpu_noinline riscv_noinline csrbox_noinline scoreboard_noinline bypass_noinline base_alu_noinline decoder_noinline decompress_noinline
+145:makefile.inc:28:XLEN:=32
+146:soc_config.inc:1:XLEN=64
+147:soc_config.inc:2:ISA=RV64IMAFDC
+830:Error: "caches_mmu/src/icache_1rw/icache_lib.bsv", line 30, column 10: (S0000)
+831:  Cannot find package `mem_config'
+832:BSC COMPILE ERROR
+833:make: *** [Makefile:57: build/hw/intermediate/icache_lib.bo] Error 1
+838:%Error: Cannot find file containing module: 'mkTbSoc.v'
+858:%Error: Exiting due to 1 error(s)
+859:make: *** [Makefile:96: link_verilator] Error 1
+=== makefile.inc head ===
+
+VERILOGDIR:=build/hw/verilog
+
+BSVBUILDDIR:=build/hw/intermediate
+
+BSVOUTDIR:=bin
+
+BSCCMD:=bsc -u -verilog -elab -vdir build/hw/verilog -bdir build/hw/intermediate -info-dir build/hw/intermediate +RTS -K4000M -RTS -check-assert  -keep-fires -opt-undetermined-vals -remove-false-rules -remove-empty-rules -remove-starved-rules -remove-dollar -unspecified-to X -show-schedule -show-module-use -cross-info 
+
+BSC_DEFINES:=Addr_space=26 xlen=32 flen=32 elen=32 bypass_sources=2 debug debug_bus_sz=32 ASSERT rtldump static_check VERBOSITY=0 isb_s0s1=2 isb_s1s2=2 isb_s2s3=1 isb_s3s4=8 isb_s4s5=8 RV32 ibuswidth=32 dbuswidth=32 resetpc=4096 buswidth=32 axi4_transactor_fifo_depth=2 axi4_internal_fifo_depth=2 axi4_lite_transactor_fifo_depth=2 axi4_lite_internal_fifo_depth=2 axi4_id_width=4 USERSPACE=1 paddr=32 vaddr=32 CORE_AXI4 iesize=2 desize=1 num_harts=1 microtrap_support no_wawstalls wawid=4 simulate mhpm_eventcount=32 atomic reservation_sz=8 spfpu compressed muldiv MULSTAGES_IN=1 MULSTAGES_OUT=1 MULSTAGES_TOTAL=2 DIVSTAGES=32 zicsr user supervisor itlbsize=4 dtlbsize=4 asidwidth=9 sv32 non_m_traps bpu gshare btbdepth=32 bhtdepth=512 histlen=8 histbits=5 rasdepth=8 bpu_ras iwords=4 iblocks=16 iways=4 isets=64 ifbsize=4 icache_onehot=0 icache ifence irepl=0 dwords=4 dblocks=16 dways=4 dsets=64 dfbsize=9 dsbsize=2 dlbsize=4 dibsize=2 dcache_1rw dcache_onehot=0 dcache drepl=1 csr_low_latency perfmonitors pmp pmpentries=4 pmp_grain=1 reset_cycles=512 max_int_cause=16 max_ex_cause=32 causesize=7 stage0_noinline stage1_noinline stage2_noinline stage3_noinline stage4_noinline stage5_noinline mbox_noinline mbox_mul_noinline mbox_div_noinline registerfile_noinline bpu_noinline riscv_noinline csrbox_noinline scoreboard_noinline bypass_noinline base_alu_noinline decoder_noinline decompress_noinline
+
+BSVINCDIR:=.:%/Libraries:test_soc/c64_c32:src/:csrbox_bsv/:src/predictors:src/mbox:src/fpu/:src/fpu/hardfloat:src/fpu/bsv_float:benchmarks/:fabrics/axi4:fabrics/axi4lite:caches_mmu/src/icache_1rw:caches_mmu/src/dcache:caches_mmu/src/tlbs:caches_mmu/src/pmp:devices/bootrom:devices/uart_v2:devices/clint:devices/bram:devices/riscvdebug100:devices/jtagdtm/:devices/err_slave:devices/riscv-etrace/instruction_trace:devices/riscv-etrace/data_trace:common_bsv/:common_verilog/bsvwrappers/
+
+BS_VERILOG_LIB:=/opt/bsc-2026.01-ubuntu-24.04/lib/Verilog/
+
+TOP_MODULE:=mkTbSoc
+
+TOP_DIR:=test_soc/c64_c32
+
+TOP_FILE:=TbSoc.bsv
+
+VERILATOR_FLAGS:= --no-timing -O3 -LDFLAGS "-static" --x-assign fast  --x-initial fast --noassert sim_main.cpp --bbox-sys -Wno-STMTDLY  -Wno-UNOPTFLAT -Wno-WIDTH -Wno-lint -Wno-COMBDLY -Wno-INITIALDLY  --autoflush   --threads 1 -DBSV_RESET_FIFO_HEAD  -DBSV_RESET_FIFO_ARRAY -DBSV_ASYNC_RESET --output-split 20000  --output-split-ctrace 10000
+
+VERILATOR_SPEED:= OPT_FAST="-O3" OPT_SLOW="-O3" OPT="-O3 "
+
+SHAKTI_HOME:=/home/hariom/c-class-gh
+
+XLEN:=32
+
+TOP_BIN=TbSoc.bo
+
+include depends.mk
+=== soc_config.inc ===
+XLEN=64
+ISA=RV64IMAFDC
+=== Makefile lines 45-75 ===
+  BUS_WIDTH:=BUS_WIDTH64
+else ifeq ($(buswidth), 32)
+  BUS_WIDTH:=BUS_WIDTH32
+endif
+
+# ------------------------------------- Makefile TARGETS ----------------------------------------- #
+default: generate_verilog link_verilator generate_boot_files
+gdb: generate_verilog link_verilator_gdb generate_boot_files
+MOREDEFINES=$(addprefix -D , $(BSC_DEFINES))
+
+%.bo:
+	$(info building $@)
+	@$(BSCCMD) $(MOREDEFINES) -p $(BSVINCDIR) $< || (echo "BSC COMPILE ERROR"; exit 1)
+
+.PHONY: generate_verilog
+generate_verilog: $(BSVBUILDDIR)/$(TOP_BIN)
+	@cp ${BS_VERILOG_LIB}/../Verilog.Vivado/RegFile.v ${VERILOGDIR}  
+	@cp ${BS_VERILOG_LIB}/../Verilog.Vivado/BRAM2BELoad.v ${VERILOGDIR}  
+	@cp ${BS_VERILOG_LIB}/FIFO2.v ${VERILOGDIR}
+	@cp ${BS_VERILOG_LIB}/FIFO1.v ${VERILOGDIR}
+	@cp ${BS_VERILOG_LIB}/FIFO10.v ${VERILOGDIR}
+	@cp ${BS_VERILOG_LIB}/FIFOL1.v ${VERILOGDIR}
+	@cp ${BS_VERILOG_LIB}/Counter.v ${VERILOGDIR}
+	@cp ${BS_VERILOG_LIB}/SizedFIFO.v ${VERILOGDIR}
+	@cp ${BS_VERILOG_LIB}/ResetEither.v ${VERILOGDIR}
+	@cp ${BS_VERILOG_LIB}/MakeReset0.v ${VERILOGDIR}
+	@cp ${BS_VERILOG_LIB}/SyncReset0.v ${VERILOGDIR}
+	@cp ${BS_VERILOG_LIB}/ClockInverter.v ${VERILOGDIR}
+	@cp ${BS_VERILOG_LIB}/SyncFIFO1.v ${VERILOGDIR}
+	@cp ${BS_VERILOG_LIB}/SyncFIFO.v ${VERILOGDIR}
+	@cp ${BS_VERILOG_LIB}/RevertReg.v ${VERILOGDIR}
+=== csrbox_bsv ===
+total 172
+drwxr-xr-x  2 hariom hariom  4096 Oct 29 20:29 .
+drwxr-xr-x 32 hariom hariom  4096 Dec 20 18:15 ..
+-rw-r--r--  1 hariom hariom  4155 Dec 20 18:13 csr_probe.bsv
+-rw-r--r--  1 hariom hariom  1193 Dec 20 18:13 csr_types.bsv
+-rw-r--r--  1 hariom hariom 15417 Dec 20 18:13 csrbox.bsv
+-rw-r--r--  1 hariom hariom  6214 Dec 20 18:13 csrbox.defines
+-rw-r--r--  1 hariom hariom 26582 Dec 20 18:13 csrbox_decoder.bsv
+-rw-r--r--  1 hariom hariom 72376 Dec 20 18:13 csrbox_grp1.bsv
+-rw-r--r--  1 hariom hariom 27167 Dec 20 18:13 csrbox_grp2.bsv
+=== caches_mmu icache_lib import area ===
+/*
+see LICENSE.iitm
+
+Author: Neel Gala
+Email id: neelgala@gmail.com
+Details:
+
+--------------------------------------------------------------------------------------------------
+*/
+package icache_lib;
+  `include "Logger.bsv"
+  import FIFO :: * ;
+  import FIFOF :: * ;
+`ifdef async_rst
+import SpecialFIFOs_Modified :: * ;
+`else
+import SpecialFIFOs :: * ;
+`endif  
+  import Vector :: * ;
+  import GetPut :: * ;
+  import Assert  :: * ;
+  import OInt :: * ;
+  import BUtils :: * ;
+  import Memory :: * ; // only for the updateDataWithMask function
+  import DReg :: * ;
+  import ConfigReg :: * ;
+  import io_func::*;
+  import ecc_hamming :: * ;
+
+  import mem_config :: * ;
+  import icache_types :: * ;
+
+  typedef struct{
+  `ifdef icache_ecc
+    Bit#(ways) sed;
+    Bit#(ways) ded;
+  `endif
+    Bit#(ways)    waymask;
+    Bit#(a)       address;
+  } TagResponse#(numeric type ways, numeric type a) deriving(Bits, Eq, FShow);
+
+  typedef struct{
+  `ifdef icache_ecc
+    Bit#(b) line_sed;
+    Bit#(b) line_ded;
+  `endif
+    Bit#(TMul#(TMul#(w,8),b)) line;
+    Bit#(TMul#(8,w)) word;
+  } DataResponse#(numeric type b, numeric type w) deriving(Bits, Eq, FShow);
+
+  typedef struct{
+    Bit#(l) dataline;
+    Bit#(a) address;
+    Bit#(1) err;
+  } ReleaseInfo#(numeric type l, numeric type a) deriving(Bits, FShow, Eq);
+
+  typedef struct{
+    Bit#(1) err;
+    Bit#(TMul#(w,8)) word;
+    Bit#(f) waymask;
+=== sample_config c32 ===
+total 48
+drwxr-xr-x  2 hariom hariom  4096 Oct 29 12:09 .
+drwxr-xr-x 11 hariom hariom  4096 Oct 29 12:09 ..
+-rw-r--r--  1 hariom hariom  1975 Dec 20 18:13 core32.yaml
+-rw-r--r--  1 hariom hariom  1098 Oct 29 12:09 csr_grouping32.yaml
+-rw-r--r--  1 hariom hariom  2183 Oct 29 12:09 rv32i_custom.yaml
+-rw-r--r--  1 hariom hariom  1948 Oct 29 12:09 rv32i_debug.yaml
+-rw-r--r--  1 hariom hariom 21291 Oct 29 12:09 rv32i_isa.yaml

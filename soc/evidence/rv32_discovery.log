@@ -1,0 +1,1029 @@
+=== Makefile key vars ===
+Makefile:51:default: generate_verilog link_verilator generate_boot_files
+Makefile:52:gdb: generate_verilog link_verilator_gdb generate_boot_files
+Makefile:59:.PHONY: generate_verilog
+Makefile:60:generate_verilog: $(BSVBUILDDIR)/$(TOP_BIN)
+Makefile:61:	@cp ${BS_VERILOG_LIB}/../Verilog.Vivado/RegFile.v ${VERILOGDIR}  
+Makefile:62:	@cp ${BS_VERILOG_LIB}/../Verilog.Vivado/BRAM2BELoad.v ${VERILOGDIR}  
+Makefile:63:	@cp ${BS_VERILOG_LIB}/FIFO2.v ${VERILOGDIR}
+Makefile:64:	@cp ${BS_VERILOG_LIB}/FIFO1.v ${VERILOGDIR}
+Makefile:65:	@cp ${BS_VERILOG_LIB}/FIFO10.v ${VERILOGDIR}
+Makefile:66:	@cp ${BS_VERILOG_LIB}/FIFOL1.v ${VERILOGDIR}
+Makefile:67:	@cp ${BS_VERILOG_LIB}/Counter.v ${VERILOGDIR}
+Makefile:68:	@cp ${BS_VERILOG_LIB}/SizedFIFO.v ${VERILOGDIR}
+Makefile:69:	@cp ${BS_VERILOG_LIB}/ResetEither.v ${VERILOGDIR}
+Makefile:70:	@cp ${BS_VERILOG_LIB}/MakeReset0.v ${VERILOGDIR}
+Makefile:71:	@cp ${BS_VERILOG_LIB}/SyncReset0.v ${VERILOGDIR}
+Makefile:72:	@cp ${BS_VERILOG_LIB}/ClockInverter.v ${VERILOGDIR}
+Makefile:73:	@cp ${BS_VERILOG_LIB}/SyncFIFO1.v ${VERILOGDIR}
+Makefile:74:	@cp ${BS_VERILOG_LIB}/SyncFIFO.v ${VERILOGDIR}
+Makefile:75:	@cp ${BS_VERILOG_LIB}/RevertReg.v ${VERILOGDIR}
+Makefile:76:	@cp ${BS_VERILOG_LIB}/SyncBit.v ${VERILOGDIR}
+Makefile:77:	@cp ./common_verilog/bram_1rw.v ${VERILOGDIR}
+Makefile:78:	@cp ${BS_VERILOG_LIB}/FIFO20.v ${VERILOGDIR}
+Makefile:79:	@cp ./common_verilog/bram_2rw.v ${VERILOGDIR}
+Makefile:80:	@cp common_verilog/signedmul.v ${VERILOGDIR}
+Makefile:81:	@cp ${BS_VERILOG_LIB}/SyncRegister.v ${VERILOGDIR}
+Makefile:82:	@cp ${BS_VERILOG_LIB}/MakeClock.v ${VERILOGDIR}
+Makefile:83:	@cp ${BS_VERILOG_LIB}/UngatedClockMux.v ${VERILOGDIR}
+Makefile:84:	@cp ${BS_VERILOG_LIB}/MakeResetA.v ${VERILOGDIR}
+Makefile:85:	@cp ${BS_VERILOG_LIB}/SyncResetA.v ${VERILOGDIR}
+Makefile:86:	@cp ${BS_VERILOG_LIB}/SyncHandshake.v ${VERILOGDIR}
+Makefile:90:.PHONY: link_verilator
+Makefile:91:link_verilator: ## Generate simulation executable using Verilator
+Makefile:92:	@echo "Linking $(TOP_MODULE) using verilator"
+Makefile:93:	@mkdir -p $(BSVOUTDIR) obj_dir
+Makefile:94:	@echo "#define TOPMODULE V$(TOP_MODULE)" > sim_main.h
+Makefile:95:	@echo '#include "V$(TOP_MODULE).h"' >> sim_main.h
+Makefile:96:	verilator $(VERILATOR_FLAGS) --cc $(TOP_MODULE).v -y $(VERILOGDIR) \
+Makefile:97:		-y $(BS_VERILOG_LIB) -y common_verilog -y src/fpu/hardfloat/verilog_src  --exe
+Makefile:100:	make $(VERILATOR_SPEED) VM_PARALLEL_BUILDS=1 -j1 OPT_FAST="-O1" -C obj_dir -f V$(TOP_MODULE).mk
+Makefile:101:	@cp obj_dir/V$(TOP_MODULE) $(BSVOUTDIR)/out
+Makefile:103:.PHONY: link_verilator_gdb
+Makefile:104:link_verilator_gdb: ## Generate simulation executable using Verilator and VPI for GDB
+Makefile:106:	@mkdir -p $(BSVOUTDIR) obj_dir
+Makefile:107:	@echo "#define TOPMODULE V$(TOP_MODULE)_edited" >sim_main.h
+Makefile:108:	@echo '#include "V$(TOP_MODULE)_edited.h"' >> sim_main.h
+Makefile:109:	@sed  -f devices/jtagdtm/sed_script.txt  $(VERILOGDIR)/$(TOP_MODULE).v > tmp1.v
+Makefile:112:	      tmp1.v                         > $(VERILOGDIR)/$(TOP_MODULE)_edited.v
+Makefile:114:	verilator $(VERILATOR_FLAGS) --threads-dpi all --cc $(TOP_MODULE)_edited.v --exe sim_main.cpp devices/jtagdtm/RBB_Shakti.c -y $(VERILOGDIR) -y $(BS_VERILOG_LIB) -y common_verilog -y src/fpu/hardfloat/verilog_src 
+Makefile:119:	make $(VERILATOR_SPEED) VM_PARALLEL_BUILDS=1 -j1 OPT_FAST="-O1" -C obj_dir -f V$(TOP_MODULE)_edited.mk
+Makefile:120:	@cp obj_dir/V$(TOP_MODULE)_edited $(BSVOUTDIR)/out
+Makefile:121:	@cp $(TOP_DIR)/gdb_setup/code.mem$(XLEN) $(BSVOUTDIR)/code.mem
+Makefile:127:	@echo "XLEN=$(XLEN)" > verification/dts/Makefile.inc
+Makefile:132:	@exec ./$(BSVOUTDIR)/out > log
+Makefile:137:	@rm -rf $(BSVOUTDIR)
+Makefile:138:	@mkdir -p $(BSVOUTDIR)
+Makefile:139:	vcs -LDFLAGS -Wl,--no-as-needed -l vcs_compile.log -sverilog +vpi +v2k -lca +define+TOP=$(TOP_MODULE) $(VCS_MACROS) \
+Makefile:141:	-y $(VERILOGDIR)/ \
+Makefile:142:	${BS_VERILOG_LIB}/main.v -o out
+Makefile:143:	@mv csrc out* $(BSVOUTDIR)
+Makefile:147:	@echo "Linking $(TOP_MODULE) using ncverilog..."
+Makefile:148:	@rm -rf work include $(BSVOUTDIR)/work
+Makefile:149:	@mkdir -p $(BSVOUTDIR) work
+Makefile:152:	@ncvlog -64BIT -sv -cdslib ./cds.lib -hdlvar ./hdl.var +define+TOP=$(TOP_MODULE) $(VCS_MACROS)\
+Makefile:153:	${BS_VERILOG_LIB}/main.v \
+Makefile:154:	-y $(VERILOGDIR)/ \
+Makefile:155:	-y ${BS_VERILOG_LIB}/
+Makefile:157:	@echo 'ncsim -cdslib ./cds.lib -hdlvar ./hdl.var work.main #> /dev/null' > $(BSVOUTDIR)/out
+Makefile:158:	@mv work cds.lib hdl.var $(BSVOUTDIR)/
+Makefile:159:	@chmod +x $(BSVOUTDIR)/out
+Makefile:164:	@echo "Linking $(TOP_MODULE) using ncverilog..."
+Makefile:171:	@ncvlog -64BIT -sv -cdslib ./cds.lib -hdlvar ./hdl.var +define+TOP=$(TOP_MODULE) \
+Makefile:172:	${BS_VERILOG_LIB}/main.v \
+Makefile:173:	-y $(VERILOGDIR)/ \
+Makefile:174:	-y ${BS_VERILOG_LIB}/
+Makefile:176:	@echo 'ncsim -64BIT -cdslib ./cds.lib -hdlvar ./hdl.var -loadvpi rbb_vpi.so: work.main #> /dev/null' > $(BSVOUTDIR)/out
+Makefile:177:	@mv ./*.so $(BSVOUTDIR)/
+Makefile:178:	@mv work cds.lib hdl.var $(BSVOUTDIR)/
+Makefile:179:	@chmod +x $(BSVOUTDIR)/out
+Makefile:184:	@irun -define TOP=mkTbSoC -timescale 1ns/1ps $(VERILOGDIR)/main.v \
+Makefile:185:	-y $(VERILOGDIR)/ \
+Makefile:186:	-y ${BS_VERILOG_LIB}/
+Makefile:190:	@echo "Linking $(TOP_MODULE) using modelsim..."
+Makefile:191:	@rm -rf work* $(BSVOUTDIR)/*
+Makefile:192:	@mkdir -p $(BSVOUTDIR)
+Makefile:194:	vlog -work work +libext+.v+.vqm -y $(VERILOGDIR) -y ${BS_VERILOG_LIB} \
+Makefile:195:		+define+TOP=$(TOP_MODULE) $(VCS_MACROS) ${BS_VERILOG_LIB}/main.v \
+Makefile:196:		./$(VERILOGDIR)/$(TOP_MODULE).v  > compile_log
+Makefile:197:	mv compile_log ./$(BSVOUTDIR)
+Makefile:198:	mv work ./$(BSVOUTDIR)
+Makefile:199:	echo 'vsim -quiet -novopt -lib work -do "run -all; quit" -c main' > $(BSVOUTDIR)/out
+Makefile:200:	@chmod +x $(BSVOUTDIR)/out
+Makefile:205:release-verilog-artifacts: generate_verilog generate_boot_files link_verilator
+Makefile:208:	@cp -r ${VERILOGDIR} verilog-artifacts/
+Makefile:209:	@cp ${CONFIG} verilog-artifacts/
+Makefile:211:	@cp ${BSVOUTDIR}/boot.* verilog-artifacts/sim
+Makefile:212:	@cp ${BSVOUTDIR}/out verilog-artifacts/sim/ccore
+Makefile:222:	@SHAKTI_HOME=$$PWD CONFIG_LOG=0 perl -I$(SHAKTI_HOME)/verification/verif-scripts $(SHAKTI_HOME)/verification/verif-scripts/makeTest.pl $(opts)
+Makefile:226:	@SHAKTI_HOME=$$PWD CONFIG_LOG=0 perl -I$(SHAKTI_HOME)/verification/verif-scripts $(SHAKTI_HOME)/verification/verif-scripts/simOnly.pl $(opts)
+Makefile:255:	@echo "XLEN=$(XLEN)" > boot/Makefile.inc
+Makefile:259:	@if [ "$(XLEN)" = "64" ]; then awk '{print substr($$0,9,8)}' boot/boot.hex > bin/boot.LSB; else cp bin/boot.MSB bin/boot.LSB; fi
+Makefile:265:	@echo "XLEN=128" > boot/Makefile.inc
+Makefile:273:		-tclargs $(FPGA) $(XLEN) $(ISA) $(JOBS) $(buswidth) $(BUS_WIDTH)\
+Makefile:278:	vivado -nojournal -nolog -mode tcl -notrace -source $(TOP_DIR)/tcl/create_project.tcl -tclargs fpga_top $(FPGA) $(ISA) $(JTAG_TYPE) $(VERILOGDIR) $(BUS_WIDTH)\
+Makefile:310:	rm -rf $(BSVBUILDDIR)/* *.log $(BSVOUTDIR)/* obj_dir $(VERILOGDIR)/*
+Makefile:315:	rm -rf build *.log $(BSVOUTDIR)/ obj_dir $(VERILOGDIR)/ makefile csrbox_bsv
+makefile.inc:2:VERILOGDIR:=build/hw/verilog
+makefile.inc:6:BSVOUTDIR:=bin
+makefile.inc:10:BSC_DEFINES:=Addr_space=26 xlen=64 flen=64 elen=64 bypass_sources=2 debug debug_bus_sz=64 ASSERT rtldump static_check VERBOSITY=0 isb_s0s1=2 isb_s1s2=2 isb_s2s3=1 isb_s3s4=8 isb_s4s5=8 RV64 ibuswidth=64 dbuswidth=64 resetpc=4096 buswidth=64 axi4_transactor_fifo_depth=2 axi4_internal_fifo_depth=2 axi4_lite_transactor_fifo_depth=2 axi4_lite_internal_fifo_depth=2 axi4_id_width=4 USERSPACE=1 paddr=32 vaddr=64 CORE_AXI4 iesize=2 desize=1 num_harts=1 microtrap_support no_wawstalls wawid=4 simulate mhpm_eventcount=32 atomic reservation_sz=8 spfpu dpfpu compressed muldiv MULSTAGES_IN=1 MULSTAGES_OUT=1 MULSTAGES_TOTAL=2 DIVSTAGES=32 zicsr user supervisor itlbsize=4 dtlbsize=4 asidwidth=16 sv39 non_m_traps bpu gshare btbdepth=32 bhtdepth=512 histlen=8 histbits=5 rasdepth=8 bpu_ras iwords=4 iblocks=16 iways=4 isets=64 ifbsize=4 icache_onehot=0 icache ifence irepl=0 dwords=8 dblocks=8 dways=4 dsets=64 dfbsize=9 dsbsize=2 dlbsize=4 dibsize=2 dcache_1rw dcache_onehot=0 dcache drepl=1 csr_low_latency perfmonitors pmp pmpentries=4 pmp_grain=4 reset_cycles=512 max_int_cause=16 max_ex_cause=32 causesize=7 stage0_noinline stage1_noinline stage2_noinline stage3_noinline stage4_noinline stage5_noinline mbox_noinline mbox_mul_noinline mbox_div_noinline registerfile_noinline bpu_noinline riscv_noinline csrbox_noinline scoreboard_noinline bypass_noinline base_alu_noinline decoder_noinline decompress_noinline
+makefile.inc:14:BS_VERILOG_LIB:=/opt/bsc-2026.01-ubuntu-24.04/lib/Verilog/
+makefile.inc:16:TOP_MODULE:=mkTbSoc
+makefile.inc:28:XLEN:=64
+=== soc_config.inc ===
+XLEN=64
+ISA=RV64IMAFDC
+=== makefile.inc ===
+
+VERILOGDIR:=build/hw/verilog
+
+BSVBUILDDIR:=build/hw/intermediate
+
+BSVOUTDIR:=bin
+
+BSCCMD:=bsc -u -verilog -elab -vdir build/hw/verilog -bdir build/hw/intermediate -info-dir build/hw/intermediate +RTS -K4000M -RTS -check-assert  -keep-fires -opt-undetermined-vals -remove-false-rules -remove-empty-rules -remove-starved-rules -remove-dollar -unspecified-to X -show-schedule -show-module-use -cross-info 
+
+BSC_DEFINES:=Addr_space=26 xlen=64 flen=64 elen=64 bypass_sources=2 debug debug_bus_sz=64 ASSERT rtldump static_check VERBOSITY=0 isb_s0s1=2 isb_s1s2=2 isb_s2s3=1 isb_s3s4=8 isb_s4s5=8 RV64 ibuswidth=64 dbuswidth=64 resetpc=4096 buswidth=64 axi4_transactor_fifo_depth=2 axi4_internal_fifo_depth=2 axi4_lite_transactor_fifo_depth=2 axi4_lite_internal_fifo_depth=2 axi4_id_width=4 USERSPACE=1 paddr=32 vaddr=64 CORE_AXI4 iesize=2 desize=1 num_harts=1 microtrap_support no_wawstalls wawid=4 simulate mhpm_eventcount=32 atomic reservation_sz=8 spfpu dpfpu compressed muldiv MULSTAGES_IN=1 MULSTAGES_OUT=1 MULSTAGES_TOTAL=2 DIVSTAGES=32 zicsr user supervisor itlbsize=4 dtlbsize=4 asidwidth=16 sv39 non_m_traps bpu gshare btbdepth=32 bhtdepth=512 histlen=8 histbits=5 rasdepth=8 bpu_ras iwords=4 iblocks=16 iways=4 isets=64 ifbsize=4 icache_onehot=0 icache ifence irepl=0 dwords=8 dblocks=8 dways=4 dsets=64 dfbsize=9 dsbsize=2 dlbsize=4 dibsize=2 dcache_1rw dcache_onehot=0 dcache drepl=1 csr_low_latency perfmonitors pmp pmpentries=4 pmp_grain=4 reset_cycles=512 max_int_cause=16 max_ex_cause=32 causesize=7 stage0_noinline stage1_noinline stage2_noinline stage3_noinline stage4_noinline stage5_noinline mbox_noinline mbox_mul_noinline mbox_div_noinline registerfile_noinline bpu_noinline riscv_noinline csrbox_noinline scoreboard_noinline bypass_noinline base_alu_noinline decoder_noinline decompress_noinline
+
+BSVINCDIR:=.:%/Libraries:test_soc/c64_c32:src/:csrbox_bsv/:src/predictors:src/mbox:src/fpu/:src/fpu/hardfloat:src/fpu/bsv_float:benchmarks/:fabrics/axi4:fabrics/axi4lite:caches_mmu/src/icache_1rw:caches_mmu/src/dcache:caches_mmu/src/tlbs:caches_mmu/src/pmp:devices/bootrom:devices/uart_v2:devices/clint:devices/bram:devices/riscvdebug100:devices/jtagdtm/:devices/err_slave:devices/riscv-etrace/instruction_trace:devices/riscv-etrace/data_trace:common_bsv/:common_verilog/bsvwrappers/:common_verilog/bsvwrappers/common_lib
+
+BS_VERILOG_LIB:=/opt/bsc-2026.01-ubuntu-24.04/lib/Verilog/
+
+TOP_MODULE:=mkTbSoc
+
+TOP_DIR:=test_soc/c64_c32
+
+TOP_FILE:=TbSoc.bsv
+
+VERILATOR_FLAGS:= --no-timing -O3 -LDFLAGS "-static" --x-assign fast  --x-initial fast --noassert sim_main.cpp --bbox-sys -Wno-STMTDLY  -Wno-UNOPTFLAT -Wno-WIDTH -Wno-lint -Wno-COMBDLY -Wno-INITIALDLY  --autoflush   --threads 1 -DBSV_RESET_FIFO_HEAD  -DBSV_RESET_FIFO_ARRAY -DBSV_ASYNC_RESET --output-split 20000  --output-split-ctrace 10000
+
+VERILATOR_SPEED:= OPT_FAST="-O3" OPT_SLOW="-O3" OPT="-O3 "
+
+SHAKTI_HOME:=/home/hariom/c-class
+
+XLEN:=64
+
+TOP_BIN=TbSoc.bo
+
+include depends.mk
+=== test_soc/c64_c32/Soc.defines ===
+`ifdef debug
+`ifdef etrace_support 
+`define Num_Slaves 9
+`else
+`define Num_Slaves 7
+`endif
+`else
+`ifdef etrace_support 
+`define Num_Slaves 8
+`else
+`define Num_Slaves 6
+`endif
+`endif
+`define Memory_slave_num 0
+`define BootRom_slave_num 1
+`define Uart_slave_num 2
+`define Clint_slave_num 3
+`define Sign_slave_num 4
+`define Err_slave_num 5
+`define Debug_slave_num 6
+`ifdef etrace_support 
+`define Trace_slave_num 7
+`define Memtrace_slave_num 8
+`endif
+// master numbers on fabric
+// slave numbers of fabric
+
+
+`define MemoryBase  'h8000_0000
+`define MemoryEnd   'h8FFF_FFFF
+`define BootRomBase 'h0000_1000
+`define BootRomEnd  'h0001_0FFF
+`define UartBase    'h11300
+`define UartEnd     'h11340
+`define ClintBase   'h0200_0000
+`define ClintEnd    'h020B_FFFF
+`define SignBase    'h0002_0000
+`define SignEnd     'h0002_000c
+`define DebugBase   'h0000_0000
+`define DebugEnd    'h0000_0FFF
+`ifdef etrace_support 
+`define TraceBase     'h0006_0000
+`define TraceEnd      'h0006_0FFF
+`define MemtraceBase  'h7000_0000
+`define MemtraceEnd   'h7FFF_FFFF
+`endif
+=== test_soc/c64_c32/bsvpath ===
+src/
+csrbox_bsv/
+src/predictors
+src/mbox
+src/fpu/
+src/fpu/hardfloat
+src/fpu/bsv_float
+benchmarks/
+fabrics/axi4
+fabrics/axi4lite
+caches_mmu/src/icache_1rw
+caches_mmu/src/dcache
+caches_mmu/src/tlbs
+caches_mmu/src/pmp
+devices/bootrom
+devices/uart_v2
+devices/clint
+devices/bram
+devices/riscvdebug100
+devices/jtagdtm/
+devices/err_slave
+devices/riscv-etrace/instruction_trace
+devices/riscv-etrace/data_trace
+common_bsv/
+common_verilog/bsvwrappers/
+=== Soc.bsv head ===
+// See LICENSE.iitm for license details
+
+package Soc;
+  // project related imports
+	import Semi_FIFOF:: *;
+	import AXI4_Types:: *;
+	import AXI4_Fabric:: *;
+  import ccore:: * ;
+  import ccore_types:: * ;
+  import Clocks :: *;
+  `include "ccore_params.defines"
+  `include "Soc.defines"
+
+  // peripheral imports
+  import uart::*;
+  import clint::*;
+  import sign_dump::*;
+  import err_slave::*;
+  // package imports
+  import Connectable:: *;
+  import GetPut:: *;
+  import Vector::*;
+  import bram :: *;
+  `ifndef axi4_128b
+  import bootrom :: *;
+   `else
+  import bootrom_axi4 :: *;
+   `endif
+  import csrbox :: * ;
+   `ifdef etrace_support
+       import instruction_encoder :: * ;
+   `endif
+  import pipe_ifcs::*;
+
+`ifdef debug
+  import debug_types::*;                                                                          
+`endif
+
+  typedef 0 Sign_master_num;
+  typedef (TAdd#(TMul#(`num_harts,2), `ifdef debug 1 `else 0 `endif )) Debug_master_num;
+`ifdef etrace_support
+  typedef 4 Trace_master_num ;
+  typedef (TAdd#(Debug_master_num, 2)) Num_Masters;
+`else
+  typedef (TAdd#(Debug_master_num, 1)) Num_Masters;
+`endif
+ 
+    function Bit#(TLog#(`Num_Slaves)) fn_slave_map (Bit#(`paddr) addr);
+      Bit#(TLog#(`Num_Slaves)) slave_num = 0;
+      if(addr >= `MemoryBase && addr<= `MemoryEnd)
+        slave_num = `Memory_slave_num;
+      else if(addr>= `BootRomBase && addr<= `BootRomEnd)
+        slave_num =  `BootRom_slave_num;
+      else if(addr>= `UartBase && addr<= `UartEnd)
+        slave_num = `Uart_slave_num;
+      else if(addr>= `ClintBase && addr<= `ClintEnd)
+        slave_num = `Clint_slave_num;
+      else if(addr>= `SignBase && addr<= `SignEnd)
+        slave_num = `Sign_slave_num;
+        `ifdef etrace_support 
+      else if(addr>= `TraceBase && addr<= `TraceEnd)
+        slave_num =  `Trace_slave_num;
+      else if(addr >= `MemtraceBase && addr<= `MemtraceEnd)
+        slave_num = `Memtrace_slave_num;
+        `endif
+    `ifdef debug
+      else if(addr>= `DebugBase && addr<= `DebugEnd)
+        slave_num = `Debug_slave_num;
+    `endif
+      else
+        slave_num = `Err_slave_num;
+        
+      return slave_num;
+    endfunction:fn_slave_map
+
+    `ifdef rtldump
+  interface Ifc_soc_sb;
+    interface Sbread sbread;
+    method Maybe#(CommitLogPacket) commitlog;
+  endinterface
+`endif
+
+  
+  interface Ifc_Soc;
+  `ifdef rtldump
+  interface Ifc_soc_sb soc_sb;
+  `endif
+    interface RS232 uart_io;
+  `ifdef debug
+    interface AXI4_Slave_IFC#(`paddr,`axi4_id_width ,`buswidth, `USERSPACE) to_debug_master;
+    interface AXI4_Master_IFC#(`paddr, `axi4_id_width, `buswidth, `USERSPACE) to_debug_slave;
+    method Action ma_hart_interrupts (Bit#(`num_harts) i);
+    method Bit#(`num_harts) mv_harts_have_reset;
+    method Bit#(`num_harts) mv_core_debugenable;
+  `endif
+  endinterface
+
+  (*synthesize*)
+  module mkSoc `ifdef debug #(Vector#(`num_harts, Reset) hartresets ) `endif (Ifc_Soc);
+    let curr_clk<-exposeCurrentClock;
+    let curr_reset<-exposeCurrentReset;
+    
+    Reset core_reset [`num_harts];
+    for (Integer i = 0; i<`num_harts; i = i + 1) begin
+    `ifdef debug
+      core_reset[i]<- mkResetEither(hartresets[i],curr_reset);     // OR default and new_rst
+    `else
+      core_reset[i] = curr_reset;
+    `endif
+    end
+
+    AXI4_Fabric_IFC #(Num_Masters, `Num_Slaves, `paddr, `axi4_id_width, `buswidth, `USERSPACE) 
+                                                    fabric <- mkAXI4_Fabric(fn_slave_map);
+
+    Ifc_ccore_axi4 ccore[`num_harts];
+    for (Integer i = 0; i<`num_harts; i = i + 1) begin
+      ccore[i] <- mkccore_axi4(`resetpc, fromInteger(i), reset_by core_reset[i]);
+    end
+
+    Ifc_sign_dump signature<- mksign_dump();
+=== TbSoc.bsv RV32/XLEN lines ===
+116:  Bit#(XLEN) lv_misa_init = 0;
+118:    lv_misa_init[63:62] = 2'b10;
+120:    lv_misa_init[31:30] = 2'b01;
+123:    lv_misa_init[0] = 1;
+126:    lv_misa_init[2] = 1;
+129:    lv_misa_init[3] = 1;
+132:    lv_misa_init[5] = 1;
+134:  lv_misa_init[8] = 1;  //Base I isa.
+136:    lv_misa_init[12] = 1;
+139:    lv_misa_init[13] = 1;
+142:    lv_misa_init[18] = 1;
+145:    lv_misa_init[20] = 1;
+147:  Reg#(Bit#(XLEN)) rg_prev_misa <- mkReg(lv_misa_init);
+217:        	$fwrite(dump, "core   0: ", idump.mode, `ifdef hypervisor " %1d", idump.v, `endif `ifdef RV32 " 0x%8h" `else " 0x%16h" `endif , idump.pc, " (0x%8h", idump.instruction, ")");
+219:          $fwrite(dump, "core   0: ", idump.mode, `ifdef hypervisor " %1d", idump.v, `endif `ifdef RV32 " 0x%8h" `else " 0x%16h" `endif , idump.pc, " (0x%4h", idump.instruction[15:0], ")");
+295:	     `ifdef RV32
+313:            if (wdata != rg_prev_misa) begin
+318:              rg_prev_misa <= wdata;
+=== build_scripts ===
+total 28
+drwxr-xr-x  2 hariom hariom 4096 Oct 29 12:21 .
+drwxr-xr-x 32 hariom hariom 4096 Dec 20 17:26 ..
+-rwxr-xr-x  1 hariom hariom 2833 Oct 29 12:09 c32_imafcsu_sim.sh
+-rwxr-xr-x  1 hariom hariom 2509 Oct 29 12:21 c64_sim.sh
+-rwxr-xr-x  1 hariom hariom 2673 Oct 29 12:09 c64_tsoc_sim.sh
+-rwxr-xr-x  1 hariom hariom 2825 Oct 29 12:09 nexys_video.sh
+-rwxr-xr-x  1 hariom hariom 3145 Oct 29 12:09 vcu_108.sh
+--- build_scripts/c32_imafcsu_sim.sh ---
+#!/bin/bash
+# =====================================================================
+# build_soc_buswidth.sh - Configure and build SoC with default bus width = 32
+# =====================================================================
+
+set -e
+set -o pipefail
+set -u
+
+# ------------------------------
+# Bus Width (default = 32)
+# ------------------------------
+BUS_WIDTH="${1:-32}"   # If no argument passed, use 32
+
+if [[ "$BUS_WIDTH" != "32" ]]; then
+    echo "Error: This script supports ONLY 32-bit bus width."
+    exit 1
+fi
+
+# ------------------------------
+# Setup paths
+# ------------------------------
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(dirname "$SCRIPT_DIR")"
+cd "$ROOT_DIR"
+
+echo "=== Building SoC with BUS_WIDTH = $BUS_WIDTH ==="
+echo "Project root: $ROOT_DIR"
+
+# ------------------------------
+# Python environment setup
+# ------------------------------
+echo "=== Upgrading pip ==="
+pip install --upgrade pip
+
+echo "=== Uninstalling existing Python packages ==="
+if [ -f requirements.txt ]; then
+    pip uninstall -r requirements.txt -y || true
+fi
+pip uninstall soc_config -y || true
+
+echo "=== Installing dependencies ==="
+pip install -r requirements.txt
+
+# ------------------------------
+# Repo management
+# ------------------------------
+echo "=== Cleaning and updating dependencies ==="
+repomanager --yaml "$ROOT_DIR/test_soc/c64_c32/c32imacsu_deps.yaml" --clean
+repomanager --yaml "$ROOT_DIR/test_soc/c64_c32/c32imacsu_deps.yaml" -cup
+
+# ------------------------------
+# YQ configuration update
+# ------------------------------
+echo "=== Updating bus width in core configuration ==="
+yq -i ".bus_protocol_configuration.bus_width = ${BUS_WIDTH}" "$ROOT_DIR/sample_config/c32_imafcsu/core32.yaml"
+
+# ------------------------------
+# SoC configuration
+# ------------------------------
+echo "=== Running soc_config ==="
+soc_config \
+  -ispec "$ROOT_DIR/sample_config/c32_imafcsu/rv32i_isa.yaml" \
+  -customspec "$ROOT_DIR/sample_config/c32_imafcsu/rv32i_custom.yaml" \
+  -cspec "$ROOT_DIR/sample_config/c32_imafcsu/core32.yaml" \
+  -gspec "$ROOT_DIR/sample_config/c32_imafcsu/csr_grouping32.yaml" \
+  -dspec "$ROOT_DIR/sample_config/c32_imafcsu/rv32i_debug.yaml" \
+  --verbose info
+
+# ------------------------------
+# Verilog generation and linking
+# ------------------------------
+echo "=== Generating Verilog and boot files ==="
+make -j$(nproc) generate_verilog
+make link_verilator generate_boot_files
+
+echo "=== Build completed successfully with BUS_WIDTH = $BUS_WIDTH ==="
+
+# ------------------------------
+# Run test in c-class directory
+--- build_scripts/c64_sim.sh ---
+#!/bin/bash
+# =====================================================================
+# build_soc_buswidth.sh - Configure and build SoC with fixed 64-bit bus width
+# =====================================================================
+
+set -e
+set -o pipefail
+set -u
+
+# ------------------------------
+# Fixed bus width
+# ------------------------------
+BUS_WIDTH=64
+
+# ------------------------------
+# Setup paths
+# ------------------------------
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(dirname "$SCRIPT_DIR")"
+cd "$ROOT_DIR"
+
+echo "=== Building SoC with BUS_WIDTH = $BUS_WIDTH ==="
+echo "Project root: $ROOT_DIR"
+
+# ------------------------------
+# Python environment setup
+# ------------------------------
+echo "=== Upgrading pip3 ==="
+pip3 install --upgrade pip
+
+echo "=== Uninstalling existing Python packages ==="
+if [ -f requirements.txt ]; then
+    pip3 uninstall -r requirements.txt -y || true
+fi
+pip3 uninstall soc_config -y || true
+
+echo "=== Installing dependencies ==="
+pip3 install -r requirements.txt
+
+# ------------------------------
+# Repo management
+# ------------------------------
+echo "=== Cleaning and updating dependencies ==="
+repomanager --yaml "$ROOT_DIR/test_soc/c64_c32/c64_deps.yaml" --clean
+repomanager --yaml "$ROOT_DIR/test_soc/c64_c32/c64_deps.yaml" -cup
+
+# ------------------------------
+# Configuration update
+# ------------------------------
+echo "=== Updating bus width in core configuration ==="
+yq -i ".bus_protocol_configuration.bus_width = ${BUS_WIDTH}" \
+    "$ROOT_DIR/sample_config/c64/core64.yaml"
+
+# ------------------------------
+# SoC configuration
+# ------------------------------
+echo "=== Running soc_config ==="
+soc_config \
+  -ispec "$ROOT_DIR/sample_config/c64/rv64i_isa.yaml" \
+  -customspec "$ROOT_DIR/sample_config/c64/rv64i_custom.yaml" \
+  -cspec "$ROOT_DIR/sample_config/c64/core64.yaml" \
+  -gspec "$ROOT_DIR/sample_config/c64/csr_grouping64.yaml" \
+  -dspec "$ROOT_DIR/sample_config/c64/rv64i_debug.yaml" \
+  --verbose info
+
+# ------------------------------
+# Verilog generation and linking
+# ------------------------------
+echo "=== Generating Verilog and boot files ==="
+make -j$(nproc) generate_verilog
+make link_verilator generate_boot_files
+
+echo "=== Build completed successfully with BUS_WIDTH = $BUS_WIDTH ==="
+
+# ------------------------------
+# Run tests
+# ------------------------------
+echo "=== Running tests ==="
+make test opts='--test=add --suite=rv64ui --debug' \
+    CONFIG_ISA=RV64IMAFDCZicsr_zifencei
+--- build_scripts/c64_tsoc_sim.sh ---
+#!/bin/bash
+# =====================================================================
+# build_soc_buswidth.sh - Configure and build SoC (fixed BUS_WIDTH = 128)
+# =====================================================================
+
+set -e
+set -o pipefail
+set -u
+
+# ------------------------------
+# Fixed BUS WIDTH
+# ------------------------------
+BUS_WIDTH=128
+
+# ------------------------------
+# Setup paths
+# ------------------------------
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(dirname "$SCRIPT_DIR")"   # c-class directory
+cd "$ROOT_DIR"
+
+echo "=== Building SoC with BUS_WIDTH = $BUS_WIDTH ==="
+echo "Project root: $ROOT_DIR"
+
+# ------------------------------
+# Python environment setup
+# ------------------------------
+echo "=== Upgrading pip ==="
+pip install --upgrade pip
+
+echo "=== Uninstalling existing Python packages ==="
+if [ -f requirements.txt ]; then
+    pip uninstall -r requirements.txt -y || true
+fi
+pip uninstall soc_config -y || true
+
+echo "=== Installing dependencies ==="
+pip install -r requirements.txt
+
+# ------------------------------
+# Repo management
+# ------------------------------
+echo "=== Cleaning and updating dependencies ==="
+repomanager --yaml "$ROOT_DIR/test_soc/c64_c32/c64_deps.yaml" --clean
+repomanager --yaml "$ROOT_DIR/test_soc/c64_c32/c64_deps.yaml" -cup
+
+# ------------------------------
+# YQ configuration update
+# ------------------------------
+echo "=== Updating bus width in core configuration to 128 ==="
+yq -i ".bus_protocol_configuration.bus_width = ${BUS_WIDTH}" "$ROOT_DIR/sample_config/c64/core64.yaml"
+
+# ------------------------------
+# SoC configuration
+# ------------------------------
+echo "=== Running soc_config ==="
+soc_config \
+  -ispec "$ROOT_DIR/sample_config/c64/rv64i_isa.yaml" \
+  -customspec "$ROOT_DIR/sample_config/c64/rv64i_custom.yaml" \
+  -cspec "$ROOT_DIR/sample_config/c64/core64.yaml" \
+  -gspec "$ROOT_DIR/sample_config/c64/csr_grouping64.yaml" \
+  -dspec "$ROOT_DIR/sample_config/c64/rv64i_debug.yaml" \
+  --verbose info
+
+# ------------------------------
+# Verilog and boot generation
+# ------------------------------
+echo "=== Generating Verilog ==="
+make -j$(nproc) generate_verilog
+
+echo "=== Generating TSOC boot files ==="
+make link_verilator generate_tsoc_boot_files
+
+echo "=== Build completed successfully with BUS_WIDTH = $BUS_WIDTH ==="
+
+# ------------------------------
+# Run test in c-class directory
+# ------------------------------
+echo "=== Returning to c-class directory and running tests ==="
+
+--- build_scripts/nexys_video.sh ---
+#!/bin/bash
+# =====================================================================
+# build_soc.sh - Automates SoC configuration, repo management, and build
+# =====================================================================
+
+set -e
+set -o pipefail
+set -u
+
+# ------------------------------
+# Parse and validate user input (added like VCU108 script)
+# ------------------------------
+BUS_WIDTH="${1:-}"
+if [[ -z "$BUS_WIDTH" ]]; then
+    echo "Usage: $0 <bus_width>"
+    echo "Example: $0 64"
+    exit 1
+fi
+
+if [[ "$BUS_WIDTH" != "32" && "$BUS_WIDTH" != "64" && "$BUS_WIDTH" != "128" ]]; then
+    echo "Error: Invalid bus width '$BUS_WIDTH'. Allowed values are 32, 64, or 128."
+    exit 1
+fi
+
+# ------------------------------
+# Setup paths
+# ------------------------------
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(dirname "$SCRIPT_DIR")"
+
+echo "=== Detected project root: $ROOT_DIR ==="
+cd "$ROOT_DIR"
+
+echo "=== Upgrading pip ==="
+pip install --upgrade pip
+
+echo "=== Uninstalling previous Python packages ==="
+if [ -f requirements.txt ]; then
+    pip uninstall -r requirements.txt -y || true
+else
+    echo "WARNING: requirements.txt not found in $ROOT_DIR"
+fi
+pip uninstall soc_config -y || true
+
+echo "=== Installing dependencies ==="
+pip install -r requirements.txt
+
+echo "=== Cleaning and updating dependencies using repomanager ==="
+repomanager --yaml "$ROOT_DIR/test_soc/nexys_video/deps.yaml" --clean
+repomanager --yaml "$ROOT_DIR/test_soc/nexys_video/deps.yaml" -cup
+
+echo "=== Modifying core configuration using yq ==="
+yq -i '
+  .hardfloat = false |
+  .bsc_compile_options.test_memory_size = 33554432 |
+  .bsc_compile_options.trace_dump = false |
+  .bsc_compile_options.compile_target = "fpga" |
+  .bsc_compile_options.top_module = "mkDebugSoc" |
+  .bsc_compile_options.top_file = "DebugSoc.bsv" |
+  .bsc_compile_options.top_dir = "test_soc/nexys_video"
+' "$ROOT_DIR/sample_config/c64/core64.yaml"
+
+# ------------------------------
+# Bus width update (added exactly like VCU108 script)
+# ------------------------------
+echo "=== Updating bus width in core configuration ==="
+yq -i ".bus_protocol_configuration.bus_width = ${BUS_WIDTH}" "$ROOT_DIR/sample_config/c64/core64.yaml"
+
+echo "=== Running soc_config ==="
+soc_config \
+  -ispec "$ROOT_DIR/sample_config/c64/rv64i_isa.yaml" \
+  -customspec "$ROOT_DIR/sample_config/c64/rv64i_custom.yaml" \
+  -cspec "$ROOT_DIR/sample_config/c64/core64.yaml" \
+  -gspec "$ROOT_DIR/sample_config/c64/csr_grouping64.yaml" \
+  -dspec "$ROOT_DIR/sample_config/c64/rv64i_debug.yaml" \
+  --verbose info
+
+echo "=== Generating Verilog ==="
+make -j$(nproc) generate_verilog
+
+--- build_scripts/vcu_108.sh ---
+#!/bin/bash
+# =====================================================================
+# build_soc_vcu108.sh - Configure and build SoC for VCU108 board
+# with user-defined bus width
+# =====================================================================
+
+set -e
+set -o pipefail
+set -u
+
+# ------------------------------
+# Parse and validate user input
+# ------------------------------
+BUS_WIDTH="${1:-}"
+if [[ -z "$BUS_WIDTH" ]]; then
+    echo "Usage: $0 <bus_width>"
+    echo "Example: $0 64"
+    exit 1
+fi
+
+if [[ "$BUS_WIDTH" != "32" && "$BUS_WIDTH" != "64" && "$BUS_WIDTH" != "128" ]]; then
+    echo "Error: Invalid bus width '$BUS_WIDTH'. Allowed values are 32, 64, or 128."
+    exit 1
+fi
+
+# ------------------------------
+# Setup paths
+# ------------------------------
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(dirname "$SCRIPT_DIR")"
+cd "$ROOT_DIR"
+
+echo "=== Building SoC for VCU108 with BUS_WIDTH = $BUS_WIDTH ==="
+echo "Project root: $ROOT_DIR"
+
+# ------------------------------
+# Python environment setup
+# ------------------------------
+echo "=== Upgrading pip ==="
+pip install --upgrade pip
+
+echo "=== Uninstalling existing Python packages ==="
+if [ -f requirements.txt ]; then
+    pip uninstall -r requirements.txt -y || true
+fi
+pip uninstall soc_config -y || true
+
+echo "=== Installing dependencies ==="
+pip install -r requirements.txt
+
+# ------------------------------
+# Repo management
+# ------------------------------
+echo "=== Cleaning and updating dependencies ==="
+repomanager --yaml "$ROOT_DIR/test_soc/vcu108/deps.yaml" --clean
+repomanager --yaml "$ROOT_DIR/test_soc/vcu108/deps.yaml" -cup
+
+# ------------------------------
+# YQ configuration update
+# ------------------------------
+echo "=== Updating general SoC configuration ==="
+yq -i '
+  .hardfloat = false |
+  .bsc_compile_options.test_memory_size = 33554432 |
+  .bsc_compile_options.trace_dump = false |
+  .bsc_compile_options.open_ocd = true |
+  .bsc_compile_options.compile_target = "fpga" |
+  .bsc_compile_options.top_module = "mkDebugSoc" |
+  .bsc_compile_options.top_file = "DebugSoc.bsv" |
+  .bsc_compile_options.top_dir = "test_soc/vcu108"
+' "$ROOT_DIR/sample_config/c64/core64.yaml"
+
+echo "=== Updating bus width in core configuration ==="
+yq -i ".bus_protocol_configuration.bus_width = ${BUS_WIDTH}" "$ROOT_DIR/sample_config/c64/core64.yaml"
+
+# ------------------------------
+# SoC configuration
+# ------------------------------
+echo "=== Running soc_config ==="
+soc_config \
+=== submodules ===
+=== grep RV32/XLEN in src/test_soc ===
+test_soc/c64_c32/TbSoc.bsv:116:  Bit#(XLEN) lv_misa_init = 0;
+test_soc/c64_c32/TbSoc.bsv:147:  Reg#(Bit#(XLEN)) rg_prev_misa <- mkReg(lv_misa_init);
+test_soc/c64_c32/TbSoc.bsv:217:        	$fwrite(dump, "core   0: ", idump.mode, `ifdef hypervisor " %1d", idump.v, `endif `ifdef RV32 " 0x%8h" `else " 0x%16h" `endif , idump.pc, " (0x%8h", idump.instruction, ")");
+test_soc/c64_c32/TbSoc.bsv:219:          $fwrite(dump, "core   0: ", idump.mode, `ifdef hypervisor " %1d", idump.v, `endif `ifdef RV32 " 0x%8h" `else " 0x%16h" `endif , idump.pc, " (0x%4h", idump.instruction[15:0], ")");
+test_soc/c64_c32/TbSoc.bsv:295:	     `ifdef RV32
+src/ccore_types.bsv:23:typedef 64 XLEN;
+src/ccore_types.bsv:25:typedef 32 XLEN;
+src/ccore_types.bsv:106:typedef TMax#(XLEN, FLEN) ELEN;
+src/ccore_types.bsv:123:  Bool  fence;        // bits [XLEN+1] or [XLEN]
+src/ccore_types.bsv:126:  Bool  sfence;       // bits [XLEN]
+src/ccore_types.bsv:131:  Bit#(`vaddr) pc;    // bits [XLEN-1:0]
+src/ccore_types.bsv:377:  Bit#(addr)  address;      // XLEN:0
+src/decompress.bsv:98:  `define CFLWSP      16'b011???????????10  // only in RV32
+src/decompress.bsv:123:  `define CFSWSP      16'b111???????????10  // only in RV32
+src/decompress.bsv:234:  `ifdef RV32
+src/decompress.bsv:245:  `ifdef RV32
+src/decompress.bsv:255:    `ifdef RV32
+src/decompress.bsv:327:  `ifdef RV32
+src/decompress.bsv:359:  `ifdef RV32
+src/predictors/gshare_fa_1.bsv:104:  module mkbpu#(parameter Bit#(XLEN) hartid) (Ifc_bpu);
+src/decoder.bsv:17:the next set of logic is implemented. rs1+ rs2 is a XLEN bit adder. rs3+ rs4 is `paddr bit
+src/decoder.bsv:502:      `LOAD_INSTR            :if (funct3 != 7 `ifdef RV32 && funct3 != 3 && funct3 !=6 `endif ) return MEMORY; else return TRAP;
+src/decoder.bsv:503:      `STORE_INSTR           : `ifdef RV32 if (inst[13:12] != 3) return MEMORY; else return TRAP; `else return MEMORY; `endif
+src/decoder.bsv:505:                                if (inst[31:26]==0 `ifdef RV32 && inst[25]==0 `endif ) return ALU; else return TRAP;
+src/decoder.bsv:507:                                if (inst[31:26] matches 'b0?0000 `ifdef RV32 &&& inst[25]==0 `endif ) return ALU; else return TRAP;
+src/riscv.bsv:54:		`ifdef RV32
+src/riscv.bsv:419:			`ifdef RV32
+src/stage5.bsv:650:		`ifdef RV32
+src/registerfile.bsv:102:      return zeroExtend(xrf.sub(addr)); // zero extend is required when XLEN<ELEN*/
+src/registerfile.bsv:136:        if(c.addr != 0) xrf.upd(c.addr, truncate(c.data)); // truncate is required when XLEN<ELEN
+src/obsolete/stage0.bsv:94:  module mkstage0#(Bit#(`vaddr) resetpc, parameter Bit#(XLEN) hartid) (Ifc_stage0);
+src/obsolete/fwding.bsv:58:  module mkfwding#(parameter Bit#(XLEN) hartid) (Ifc_fwding);
+src/obsolete/csr/csr.bsv:31:            Bit#(12) csr_address, Bit#(XLEN) op1, Bit#(3) funct3, Bit#(2) lpc);
+src/obsolete/csr/csr.bsv:43:			method Bit#(XLEN) mv_csr_satp;
+src/obsolete/csr/csr.bsv:62:    method Bit#(XLEN) mv_csr_mstatus;
+src/obsolete/csr/csr.bsv:79:    method Vector#(`trigger_num, Bit#(XLEN)) trigger_data2;
+src/obsolete/csr/csr.bsv:109:	  method Bit#(XLEN) mv_csr_dtim_base ();
+src/obsolete/csr/csr.bsv:111:    method Bit#(XLEN) mv_csr_dtim_bound ();
+src/obsolete/csr/csr.bsv:115:    method Bit#(XLEN) mv_csr_itim_base ();
+src/obsolete/csr/csr.bsv:117:    method Bit#(XLEN) mv_csr_itim_bound ();
+src/obsolete/csr/csr.bsv:130:  module mkcsr#(parameter Bit#(XLEN) hartid) (Ifc_csr);
+src/obsolete/csr/csr.bsv:136:         Bit#(12) csr_address, Bit#(XLEN) op1, Bit#(3) funct3, Bit#(2) lpc);
+src/obsolete/csr/csr.bsv:139:      Bit#(XLEN) destination_value = ?;
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:133:  function Tuple2#(CSRReq, Bit#(XLEN)) fn_req_resp_f3_1 (Bit#(12) address);
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:134:  	let maxIndex = valueOf(XLEN);
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:137:  	Bit#(XLEN) testdata = 0;
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:138:  	Bit#(XLEN) exp_data = 0;
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:328:   				`ifdef RV32
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:339:   				`ifdef RV32
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:349:   					Bit#(XLEN) exp_data = {1'b1, 27'd0, 2'b10, 2'b10, 9'd0, 5'd0, 1'b1, 2'b00, 2'b11, 
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:353:   				`ifdef RV32
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:354:   					Bit#(XLEN) exp_data = {'d0, 1'b1, 8'd0, 5'd0, 1'b1, 2'b00, 2'b11,
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:485:			`ifdef RV32
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:566:		Bit#(XLEN) response = exp_data;
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:572:  function Action fn_check_response(CSRResponse csr_response, Bit#(XLEN) exp_data, 
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:591:			`ifdef RV32 `PMPCFG0, `PMPCFG1, `PMPCFG2, `PMPCFG3
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:612:				`PMPCFG1, `PMPCFG3 : return fn_print_ifdef_miss(csr_response, exp_data, "as RV32 ");
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:625:				return fn_print_ifdef_miss (csr_response, exp_data, "as RV32");
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:666:  function Action fn_print_pmp_case(CSRResponse csr_response ,Bit#(XLEN) exp_data,Integer addr_val);
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:693:  function Action fn_print_message (CSRResponse csr_response , Bit#(XLEN) exp_data);
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:707:  function Action fn_print_ifdef_miss (CSRResponse csr_response , Bit#(XLEN) exp_data, 
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:741:  	Reg#(Bit#(XLEN)) rg_exp_data <- mkReg(0);
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:763:  			Tuple2#(CSRReq, Bit#(XLEN)) req_resp = fn_req_resp_f3_1(rg_address);
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:1209:				Bit#(XLEN) testdata = 0;
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:1219:				Bit#(XLEN) testdata = truncate({64'hffffffffffffffff});
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:1254:				Bit#(XLEN) testdata = 0;
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:1263:				Bit#(XLEN) testdata = truncate({64'hdddddddddddddddd});
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:1285:				Bit#(XLEN) testdata = 0;
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:1294:				Bit#(XLEN) testdata = truncate({64'hbbbbbbbbbbbbbbbb});
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:1323:    		Bit#(XLEN) exp_data = {4'h8, 'd0, 8'hff, 1'b1, 44'hfffffffffff};
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:1325:      	Bit#(XLEN) exp_data = {1'b1, 'd0, 8'hff, 1'b1, 20'hfffff, 2'b11};
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:1454:  		$display("========testing csr_grp1 in RV32========\n");
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:1483: 				25 : $display("========testing csr_grp2 in RV32========\n");
+src/obsolete/csr/daisy_chain/tb_csr_grp_1_2_3_daisy.bsv:1484: 				54 : $display("========testing csr_grp3 in RV32========\n");
+src/obsolete/csr/daisy_chain/csr_daisy.bsv:81:		method Bit#(XLEN) mv_csr_satp; //tested
+src/obsolete/csr/daisy_chain/csr_daisy.bsv:85:		method Bit#(XLEN) mv_csr_mstatus; //tested
+src/obsolete/csr/daisy_chain/csr_daisy.bsv:148:    method Vector#(`trigger_num, Bit#(XLEN)) mv_trigger_data2;  //group-3
+src/obsolete/csr/daisy_chain/csr_daisy.bsv:189:	  method Bit#(XLEN) mv_csr_dtim_base ();
+src/obsolete/csr/daisy_chain/csr_daisy.bsv:191:    method Bit#(XLEN) mv_csr_dtim_bound ();
+src/obsolete/csr/daisy_chain/csr_daisy.bsv:195:    method Bit#(XLEN) mv_csr_itim_base ();
+src/obsolete/csr/daisy_chain/csr_daisy.bsv:197:    method Bit#(XLEN) mv_csr_itim_bound ();
+src/obsolete/csr/daisy_chain/csr_daisy.bsv:271:    Bit#(XLEN) anydata = mk_grp1.mv_core_resp.data  | mk_grp2.mv_core_resp.data
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:26:  	//Bit#(XLEN) writedata;
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:67:	function Bit#(XLEN) fn_csr_op (Bit#(XLEN) writedata, Bit#(XLEN) readdata, Bit#(2) op);
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:116:    Vector#(`counters_grp7, Reg#(Bit#(XLEN))) mhpmevent;
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:150: 						Bit#(XLEN) readdata = (truncate(mhpmcounter[0])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:168: 						Bit#(XLEN) readdata = (truncate(mhpmcounter[1])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:186: 						Bit#(XLEN) readdata = (truncate(mhpmcounter[2])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:204: 						Bit#(XLEN) readdata = (truncate(mhpmcounter[3])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:222: 						Bit#(XLEN) readdata = (truncate(mhpmcounter[4])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:240: 						Bit#(XLEN) readdata = (truncate(mhpmcounter[5])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:258: 						Bit#(XLEN) readdata = (truncate(mhpmcounter[6])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:276: 						Bit#(XLEN) readdata = (truncate(mhpmcounter[7])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:290:			`ifdef RV32
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:295: 						Bit#(XLEN) readdata = (truncateLSB(mhpmcounter[0])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:308: 						Bit#(XLEN) readdata = (truncateLSB(mhpmcounter[1])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:321: 						Bit#(XLEN) readdata = (truncateLSB(mhpmcounter[2])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:334: 						Bit#(XLEN) readdata = (truncateLSB(mhpmcounter[3])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:347: 						Bit#(XLEN) readdata = (truncateLSB(mhpmcounter[4])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:360: 						Bit#(XLEN) readdata = (truncateLSB(mhpmcounter[5])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:373: 						Bit#(XLEN) readdata = (truncateLSB(mhpmcounter[6])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:386: 						Bit#(XLEN) readdata = (truncateLSB(mhpmcounter[7])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:400: 						Bit#(XLEN) readdata = (truncate(mhpmevent[0])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:413: 						Bit#(XLEN) readdata = (truncate(mhpmevent[1])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:426: 						Bit#(XLEN) readdata = (truncate(mhpmevent[2])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:439: 						Bit#(XLEN) readdata = (truncate(mhpmevent[3])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:452: 						Bit#(XLEN) readdata = (truncate(mhpmevent[4])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:465: 						Bit#(XLEN) readdata = (truncate(mhpmevent[5])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:478: 						Bit#(XLEN) readdata = (truncate(mhpmevent[6])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:491: 						Bit#(XLEN) readdata = (truncate(mhpmevent[7])); 
+src/obsolete/csr/daisy_chain/csr_grp7.bsv:566: 			`ifdef RV32
+src/obsolete/csr/daisy_chain/csr_grp3.bsv:26:  	//Bit#(XLEN) writedata;
+src/obsolete/csr/daisy_chain/csr_grp3.bsv:41:  function TriggerExtra write_trigger_extra(Bit#(XLEN) w);
+src/obsolete/csr/daisy_chain/csr_grp3.bsv:56:  function Bit#(XLEN) read_trigger_extra(TriggerExtra t);
+src/obsolete/csr/daisy_chain/csr_grp3.bsv:71:  function TriggerData write_trigger_data(Bit#(XLEN) w `ifdef debug , Bool debug_mode `endif );
+src/obsolete/csr/daisy_chain/csr_grp3.bsv:109:  function Bit#(XLEN) read_trigger_data(TriggerData t);
+src/obsolete/csr/daisy_chain/csr_grp3.bsv:243:    method Vector#(`trigger_num, Bit#(XLEN)) mv_trigger_data2;  //group-3
+src/obsolete/csr/daisy_chain/csr_grp3.bsv:254:	  method Bit#(XLEN) mv_csr_dtim_base ();
+src/obsolete/csr/daisy_chain/csr_grp3.bsv:256:    method Bit#(XLEN) mv_csr_dtim_bound ();
+src/obsolete/csr/daisy_chain/csr_grp3.bsv:260:    method Bit#(XLEN) mv_csr_itim_base ();
+=== make -n generate_verilog XLEN=32 ===
+cp /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog//../Verilog.Vivado/RegFile.v build/hw/verilog  
+cp /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog//../Verilog.Vivado/BRAM2BELoad.v build/hw/verilog  
+cp /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog//FIFO2.v build/hw/verilog
+cp /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog//FIFO1.v build/hw/verilog
+cp /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog//FIFO10.v build/hw/verilog
+cp /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog//FIFOL1.v build/hw/verilog
+cp /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog//Counter.v build/hw/verilog
+cp /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog//SizedFIFO.v build/hw/verilog
+cp /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog//ResetEither.v build/hw/verilog
+cp /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog//MakeReset0.v build/hw/verilog
+cp /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog//SyncReset0.v build/hw/verilog
+cp /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog//ClockInverter.v build/hw/verilog
+cp /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog//SyncFIFO1.v build/hw/verilog
+cp /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog//SyncFIFO.v build/hw/verilog
+cp /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog//RevertReg.v build/hw/verilog
+cp /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog//SyncBit.v build/hw/verilog
+cp ./common_verilog/bram_1rw.v build/hw/verilog
+cp /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog//FIFO20.v build/hw/verilog
+cp ./common_verilog/bram_2rw.v build/hw/verilog
+cp common_verilog/signedmul.v build/hw/verilog
+cp /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog//SyncRegister.v build/hw/verilog
+cp /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog//MakeClock.v build/hw/verilog
+cp /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog//UngatedClockMux.v build/hw/verilog
+cp /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog//MakeResetA.v build/hw/verilog
+cp /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog//SyncResetA.v build/hw/verilog
+cp /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog//SyncHandshake.v build/hw/verilog
+echo Compilation finished
+=== make -n link_verilator XLEN=32 ===
+echo "Linking mkTbSoc using verilator"
+mkdir -p bin obj_dir
+echo "#define TOPMODULE VmkTbSoc" > sim_main.h
+echo '#include "VmkTbSoc.h"' >> sim_main.h
+verilator --no-timing -O3 -LDFLAGS "-static" --x-assign fast  --x-initial fast --noassert sim_main.cpp --bbox-sys -Wno-STMTDLY  -Wno-UNOPTFLAT -Wno-WIDTH -Wno-lint -Wno-COMBDLY -Wno-INITIALDLY  --autoflush   --threads 1 -DBSV_RESET_FIFO_HEAD  -DBSV_RESET_FIFO_ARRAY -DBSV_ASYNC_RESET --output-split 20000  --output-split-ctrace 10000 --cc mkTbSoc.v -y build/hw/verilog \
+	-y /opt/bsc-2026.01-ubuntu-24.04/lib/Verilog/ -y common_verilog -y src/fpu/hardfloat/verilog_src  --exe
+ln -f -s ../test_soc/c64_c32/sim_main.cpp obj_dir/sim_main.cpp
+ln -f -s ../sim_main.h obj_dir/sim_main.h
+make OPT_FAST="-O3" OPT_SLOW="-O3" OPT="-O3 " VM_PARALLEL_BUILDS=1 -j1 OPT_FAST="-O1" -C obj_dir -f VmkTbSoc.mk
+cp obj_dir/VmkTbSoc bin/out
+=== existing obj_dir binaries ===
+-rwxr-xr-x 1 hariom hariom  4093896 Dec 20 05:08 obj_dir/VmkTbSoc
+-rw-r--r-- 1 hariom hariom     3092 Dec 20 05:06 obj_dir/VmkTbSoc.cpp
+-rw-r--r-- 1 hariom hariom       41 Dec 20 05:06 obj_dir/VmkTbSoc.d
+-rw-r--r-- 1 hariom hariom     3488 Dec 20 05:06 obj_dir/VmkTbSoc.h
+-rw-r--r-- 1 hariom hariom     1975 Dec 20 05:06 obj_dir/VmkTbSoc.mk
+-rw-r--r-- 1 hariom hariom     9816 Dec 20 05:06 obj_dir/VmkTbSoc.o
+-rw-r--r-- 1 hariom hariom  1795508 Dec 20 05:08 obj_dir/VmkTbSoc__ALL.a
+-rw-r--r-- 1 hariom hariom    65059 Dec 20 05:06 obj_dir/VmkTbSoc__ConstPool_0.cpp
+-rw-r--r-- 1 hariom hariom       95 Dec 20 05:07 obj_dir/VmkTbSoc__ConstPool_0.d
+-rw-r--r-- 1 hariom hariom    19520 Dec 20 05:07 obj_dir/VmkTbSoc__ConstPool_0.o
+-rw-r--r-- 1 hariom hariom    88024 Dec 20 05:06 obj_dir/VmkTbSoc__Syms.cpp
+-rw-r--r-- 1 hariom hariom       88 Dec 20 05:08 obj_dir/VmkTbSoc__Syms.d
+-rw-r--r-- 1 hariom hariom    35521 Dec 20 05:06 obj_dir/VmkTbSoc__Syms.h
+-rw-r--r-- 1 hariom hariom   164048 Dec 20 05:08 obj_dir/VmkTbSoc__Syms.o
+-rw-r--r-- 1 hariom hariom   728329 Dec 20 05:06 obj_dir/VmkTbSoc___024root.h
+-rw-r--r-- 1 hariom hariom  1143061 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_h6b339db1__0.cpp
+-rw-r--r-- 1 hariom hariom      147 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_h6b339db1__0.d
+-rw-r--r-- 1 hariom hariom   312760 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_h6b339db1__0.o
+-rw-r--r-- 1 hariom hariom      940 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_h6b339db1__0__Slow.cpp
+-rw-r--r-- 1 hariom hariom      159 Dec 20 05:07 obj_dir/VmkTbSoc___024root__DepSet_h6b339db1__0__Slow.d
+-rw-r--r-- 1 hariom hariom     1304 Dec 20 05:07 obj_dir/VmkTbSoc___024root__DepSet_h6b339db1__0__Slow.o
+-rw-r--r-- 1 hariom hariom     3937 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_h6b339db1__1.cpp
+-rw-r--r-- 1 hariom hariom      147 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_h6b339db1__1.d
+-rw-r--r-- 1 hariom hariom     7296 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_h6b339db1__1.o
+-rw-r--r-- 1 hariom hariom  1707439 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__0.cpp
+-rw-r--r-- 1 hariom hariom      130 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__0.d
+-rw-r--r-- 1 hariom hariom   109720 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__0.o
+-rw-r--r-- 1 hariom hariom  1549793 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__0__Slow.cpp
+-rw-r--r-- 1 hariom hariom      142 Dec 20 05:08 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__0__Slow.d
+-rw-r--r-- 1 hariom hariom    87800 Dec 20 05:08 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__0__Slow.o
+-rw-r--r-- 1 hariom hariom   781311 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__1.cpp
+-rw-r--r-- 1 hariom hariom      130 Dec 20 05:07 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__1.d
+-rw-r--r-- 1 hariom hariom   342304 Dec 20 05:07 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__1.o
+-rw-r--r-- 1 hariom hariom  1545135 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__1__Slow.cpp
+-rw-r--r-- 1 hariom hariom      142 Dec 20 05:08 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__1__Slow.d
+-rw-r--r-- 1 hariom hariom    59320 Dec 20 05:08 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__1__Slow.o
+-rw-r--r-- 1 hariom hariom  1274346 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__2.cpp
+-rw-r--r-- 1 hariom hariom      130 Dec 20 05:07 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__2.d
+-rw-r--r-- 1 hariom hariom    55560 Dec 20 05:07 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__2.o
+-rw-r--r-- 1 hariom hariom  1651413 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__2__Slow.cpp
+-rw-r--r-- 1 hariom hariom      142 Dec 20 05:08 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__2__Slow.d
+-rw-r--r-- 1 hariom hariom    85152 Dec 20 05:08 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__2__Slow.o
+-rw-r--r-- 1 hariom hariom  1090606 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__3.cpp
+-rw-r--r-- 1 hariom hariom      130 Dec 20 05:07 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__3.d
+-rw-r--r-- 1 hariom hariom    60792 Dec 20 05:07 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__3.o
+-rw-r--r-- 1 hariom hariom  1385660 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__3__Slow.cpp
+-rw-r--r-- 1 hariom hariom      142 Dec 20 05:08 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__3__Slow.d
+-rw-r--r-- 1 hariom hariom    64752 Dec 20 05:08 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__3__Slow.o
+-rw-r--r-- 1 hariom hariom  1223987 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__4.cpp
+-rw-r--r-- 1 hariom hariom      130 Dec 20 05:07 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__4.d
+-rw-r--r-- 1 hariom hariom    67088 Dec 20 05:07 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__4.o
+-rw-r--r-- 1 hariom hariom  1708471 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__4__Slow.cpp
+-rw-r--r-- 1 hariom hariom      142 Dec 20 05:08 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__4__Slow.d
+-rw-r--r-- 1 hariom hariom    67288 Dec 20 05:08 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__4__Slow.o
+-rw-r--r-- 1 hariom hariom  1860915 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__5.cpp
+-rw-r--r-- 1 hariom hariom      130 Dec 20 05:07 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__5.d
+-rw-r--r-- 1 hariom hariom    83656 Dec 20 05:07 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__5.o
+-rw-r--r-- 1 hariom hariom  1003488 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__5__Slow.cpp
+-rw-r--r-- 1 hariom hariom      142 Dec 20 05:08 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__5__Slow.d
+-rw-r--r-- 1 hariom hariom    42288 Dec 20 05:08 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__5__Slow.o
+-rw-r--r-- 1 hariom hariom  1499705 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__6.cpp
+-rw-r--r-- 1 hariom hariom      130 Dec 20 05:07 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__6.d
+-rw-r--r-- 1 hariom hariom    80240 Dec 20 05:07 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__6.o
+-rw-r--r-- 1 hariom hariom   744625 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__7.cpp
+-rw-r--r-- 1 hariom hariom      130 Dec 20 05:07 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__7.d
+-rw-r--r-- 1 hariom hariom    49296 Dec 20 05:07 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__7.o
+-rw-r--r-- 1 hariom hariom   115804 Dec 20 05:06 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__8.cpp
+-rw-r--r-- 1 hariom hariom      130 Dec 20 05:07 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__8.d
+-rw-r--r-- 1 hariom hariom    12352 Dec 20 05:07 obj_dir/VmkTbSoc___024root__DepSet_hf3eef42c__8.o
+-rw-r--r-- 1 hariom hariom      672 Dec 20 05:06 obj_dir/VmkTbSoc___024root__Slow.cpp
+-rw-r--r-- 1 hariom hariom      114 Dec 20 05:07 obj_dir/VmkTbSoc___024root__Slow.d
+-rw-r--r-- 1 hariom hariom     2976 Dec 20 05:07 obj_dir/VmkTbSoc___024root__Slow.o
+-rw-r--r-- 1 hariom hariom      766 Dec 20 05:06 obj_dir/VmkTbSoc__pch.h
+-rw-r--r-- 1 hariom hariom      335 Dec 20 05:06 obj_dir/VmkTbSoc__pch.h.fast.d
+-rw-r--r-- 1 hariom hariom 83855489 Dec 20 05:06 obj_dir/VmkTbSoc__pch.h.fast.gch
+-rw-r--r-- 1 hariom hariom      335 Dec 20 05:07 obj_dir/VmkTbSoc__pch.h.slow.d
+-rw-r--r-- 1 hariom hariom 83855512 Dec 20 05:07 obj_dir/VmkTbSoc__pch.h.slow.gch
+-rw-r--r-- 1 hariom hariom     4085 Dec 20 05:06 obj_dir/VmkTbSoc__ver.d
+-rw-r--r-- 1 hariom hariom    12727 Dec 20 05:06 obj_dir/VmkTbSoc__verFiles.dat
+-rwxr-xr-x 1 hariom hariom  4093904 Dec 20 05:08 obj_dir/VmkTbSoc_bounded
+-rw-r--r-- 1 hariom hariom     2310 Dec 20 05:06 obj_dir/VmkTbSoc_classes.mk
+=== riscv-tests ===
+total 1016
+drwxr-xr-x 61 hariom hariom  4096 Dec 16 10:14 .
+drwxr-xr-x  9 hariom hariom  4096 Dec 16 10:14 ..
+-rw-r--r--  1 hariom hariom     6 Dec 16 10:14 .gitignore
+-rw-r--r--  1 hariom hariom  9170 Dec 16 10:14 Makefile
+drwxr-xr-x  2 hariom hariom  4096 Dec 16 10:14 hypervisor
+drwxr-xr-x  2 hariom hariom  4096 Dec 16 10:14 hypervisor-svadu
+drwxr-xr-x  2 hariom hariom  4096 Dec 16 10:14 hypervisor-zicclsm
+drwxr-xr-x  3 hariom hariom  4096 Dec 16 10:14 macros
+drwxr-xr-x  2 hariom hariom  4096 Dec 16 10:14 rv32mi

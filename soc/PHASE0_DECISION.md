@@ -65,3 +65,20 @@
 
 `soc/PHASE0_INVENTORY.md` + `soc/PHASE0_DECISION.md` written; "proceed with pivot"
 recorded and justified. Phase 1 may begin.
+
+---
+
+## Addendum (Phase 1 entry, 2026-12-20) -- Reference core changed
+
+Phase 0 concluded with "Pivot B: build on verified C-Class (RV64GC)". The Phase 1
+entry inspection of test_soc/c64_c32/ found RV32 configs already present:
+
+- c32imacsu_deps.yaml -- RV32 I+M+A+C+S+U (SELECTED as reference core)
+- c32iamfc_deps.yaml  -- RV32 I+A+M+F+C (fallback if C32IMACSU does not build)
+- c64_deps.yaml       -- RV64GC (final fallback, known-green at v2.2.0)
+
+Revised: reference core = C32IMACSU (RV32). Rationale in soc/ARCHITECTURE.md
+section 1.1. Effect: ACT4, differential, CoreMark all run RV32, which matches
+VEGA's XLEN. The VEGA swap remains a core-wrapper change.
+
+No other Phase 0 decision changes.

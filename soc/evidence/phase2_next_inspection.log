@@ -1,0 +1,131 @@
+=== obj_dir ===
+total 196636
+drwxr-xr-x  2 hariom hariom     4096 Dec 20 05:08 .
+drwxr-xr-x 31 hariom hariom     4096 Dec 20 06:57 ..
+-rwxr-xr-x  1 hariom hariom  4093896 Dec 20 05:08 VmkTbSoc
+-rw-r--r--  1 hariom hariom     3092 Dec 20 05:06 VmkTbSoc.cpp
+-rw-r--r--  1 hariom hariom       41 Dec 20 05:06 VmkTbSoc.d
+-rw-r--r--  1 hariom hariom     3488 Dec 20 05:06 VmkTbSoc.h
+-rw-r--r--  1 hariom hariom     1975 Dec 20 05:06 VmkTbSoc.mk
+-rw-r--r--  1 hariom hariom     9816 Dec 20 05:06 VmkTbSoc.o
+-rw-r--r--  1 hariom hariom  1795508 Dec 20 05:08 VmkTbSoc__ALL.a
+-rw-r--r--  1 hariom hariom    65059 Dec 20 05:06 VmkTbSoc__ConstPool_0.cpp
+-rw-r--r--  1 hariom hariom       95 Dec 20 05:07 VmkTbSoc__ConstPool_0.d
+-rw-r--r--  1 hariom hariom    19520 Dec 20 05:07 VmkTbSoc__ConstPool_0.o
+-rw-r--r--  1 hariom hariom    88024 Dec 20 05:06 VmkTbSoc__Syms.cpp
+-rw-r--r--  1 hariom hariom       88 Dec 20 05:08 VmkTbSoc__Syms.d
+-rw-r--r--  1 hariom hariom    35521 Dec 20 05:06 VmkTbSoc__Syms.h
+-rw-r--r--  1 hariom hariom   164048 Dec 20 05:08 VmkTbSoc__Syms.o
+-rw-r--r--  1 hariom hariom   728329 Dec 20 05:06 VmkTbSoc___024root.h
+-rw-r--r--  1 hariom hariom  1143061 Dec 20 05:06 VmkTbSoc___024root__DepSet_h6b339db1__0.cpp
+-rw-r--r--  1 hariom hariom      147 Dec 20 05:06 VmkTbSoc___024root__DepSet_h6b339db1__0.d
+-rw-r--r--  1 hariom hariom   312760 Dec 20 05:06 VmkTbSoc___024root__DepSet_h6b339db1__0.o
+-rw-r--r--  1 hariom hariom      940 Dec 20 05:06 VmkTbSoc___024root__DepSet_h6b339db1__0__Slow.cpp
+-rw-r--r--  1 hariom hariom      159 Dec 20 05:07 VmkTbSoc___024root__DepSet_h6b339db1__0__Slow.d
+-rw-r--r--  1 hariom hariom     1304 Dec 20 05:07 VmkTbSoc___024root__DepSet_h6b339db1__0__Slow.o
+-rw-r--r--  1 hariom hariom     3937 Dec 20 05:06 VmkTbSoc___024root__DepSet_h6b339db1__1.cpp
+-rw-r--r--  1 hariom hariom      147 Dec 20 05:06 VmkTbSoc___024root__DepSet_h6b339db1__1.d
+-rw-r--r--  1 hariom hariom     7296 Dec 20 05:06 VmkTbSoc___024root__DepSet_h6b339db1__1.o
+-rw-r--r--  1 hariom hariom  1707439 Dec 20 05:06 VmkTbSoc___024root__DepSet_hf3eef42c__0.cpp
+-rw-r--r--  1 hariom hariom      130 Dec 20 05:06 VmkTbSoc___024root__DepSet_hf3eef42c__0.d
+-rw-r--r--  1 hariom hariom   109720 Dec 20 05:06 VmkTbSoc___024root__DepSet_hf3eef42c__0.o
+-rw-r--r--  1 hariom hariom  1549793 Dec 20 05:06 VmkTbSoc___024root__DepSet_hf3eef42c__0__Slow.cpp
+-rw-r--r--  1 hariom hariom      142 Dec 20 05:08 VmkTbSoc___024root__DepSet_hf3eef42c__0__Slow.d
+-rw-r--r--  1 hariom hariom    87800 Dec 20 05:08 VmkTbSoc___024root__DepSet_hf3eef42c__0__Slow.o
+-rw-r--r--  1 hariom hariom   781311 Dec 20 05:06 VmkTbSoc___024root__DepSet_hf3eef42c__1.cpp
+-rw-r--r--  1 hariom hariom      130 Dec 20 05:07 VmkTbSoc___024root__DepSet_hf3eef42c__1.d
+-rw-r--r--  1 hariom hariom   342304 Dec 20 05:07 VmkTbSoc___024root__DepSet_hf3eef42c__1.o
+-rw-r--r--  1 hariom hariom  1545135 Dec 20 05:06 VmkTbSoc___024root__DepSet_hf3eef42c__1__Slow.cpp
+-rw-r--r--  1 hariom hariom      142 Dec 20 05:08 VmkTbSoc___024root__DepSet_hf3eef42c__1__Slow.d
+-rw-r--r--  1 hariom hariom    59320 Dec 20 05:08 VmkTbSoc___024root__DepSet_hf3eef42c__1__Slow.o
+-rw-r--r--  1 hariom hariom  1274346 Dec 20 05:06 VmkTbSoc___024root__DepSet_hf3eef42c__2.cpp
+=== ~/vtb ===
+=== build/hw/verilog mkTbSoc ===
+-rw-r--r-- 1 hariom hariom     50 Dec 17 08:27 build/hw/verilog/mkTbSoc.use
+-rw-r--r-- 1 hariom hariom 249968 Dec 20 05:06 build/hw/verilog/mkTbSoc.v
+-rw-r--r-- 1 hariom hariom 249881 Dec 18 15:26 build/hw/verilog/mkTbSoc.v.bak-1797607565
+=== compliance/act yaml head ===
+$schema: config_schema.json#
+kind: architecture configuration
+type: fully configured
+name: nexrv1-rv64gc
+description: "Shakti C-Class \u2014 RV64IMAFDCSU_Zicsr_Zifencei, Sv39, 4 PMP"
+implemented_extensions:
+- name: I
+  version: = 2.1
+- name: M
+  version: = 2.0
+- name: Zmmul
+  version: = 1.0.0
+- name: A
+  version: = 2.1.0
+- name: F
+  version: = 2.2.0
+- name: D
+  version: = 2.2.0
+- name: C
+  version: = 2.0
+- name: U
+  version: = 1.0.0
+- name: S
+  version: = 1.12.0
+- name: Sm
+  version: = 1.12.0
+- name: Ziccamoa
+  version: = 1.0.0
+- name: Ziccif
+  version: = 1.0.0
+- name: Ziccrse
+  version: = 1.0.0
+- name: Zicntr
+  version: = 2.0
+- name: Zicsr
+  version: = 2.0
+- name: Zifencei
+  version: = 2.0.0
+- name: Zihpm
+  version: = 2.0.0
+- name: Za128rs
+  version: = 1.0.0
+- name: Zaamo
+  version: = 1.0.0
+- name: Zalrsc
+  version: = 1.0.0
+- name: Zca
+  version: = 1.0.0
+- name: Zcd
+  version: = 1.0.0
+- name: Ssccptr
+  version: = 1.0.0
+- name: Sstvala
+  version: = 1.0.0
+- name: Sstvecd
+  version: = 1.0.0
+- name: Sv39
+  version: = 1.0.0
+- name: Svade
+  version: = 1.0.0
+- name: Svbare
+  version: = 1.0.0
+- name: Ssu64xl
+  version: = 1.0.0
+- name: Sv48
+  version: = 1.0.0
+params:
+  MEDELEG_DELEGATABLE:
+  - false
+  - false
+  - false
+  - false
+  - false
+  - false
+  - false
+  - false
+  - false
+  - false
+  - false
+  - false
+=== test_soc/c64_c32 build ===
+total 8
+drwxr-xr-x 2 hariom hariom 4096 Oct 29 19:04 .
+drwxr-xr-x 4 hariom hariom 4096 Oct 29 19:04 ..

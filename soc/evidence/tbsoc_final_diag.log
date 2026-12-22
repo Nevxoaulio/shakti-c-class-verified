@@ -1,0 +1,245 @@
+=== csr_probe.bsv ===
+     1	
+     2	  function Bit#(`xlen) fn_probe_csr (Bit#(12) csr_addr);
+     3	    case (csr_addr)
+     4	
+     5	        `MVENDORID : return zeroExtend(soc.sbread.mv_csr_mvendorid);
+     6	        `STVEC : return zeroExtend(soc.sbread.mv_csr_stvec);
+     7	        `MTVEC : return zeroExtend(soc.sbread.mv_csr_mtvec);
+     8	        `MSTATUS : return zeroExtend(soc.sbread.mv_csr_mstatus);
+     9	        `MARCHID : return zeroExtend(soc.sbread.mv_csr_marchid);
+    10	        `MIMPID : return zeroExtend(soc.sbread.mv_csr_mimpid);
+    11	        `MHARTID : return zeroExtend(soc.sbread.mv_csr_mhartid);
+    12	        `MIP : return zeroExtend(soc.sbread.mv_csr_mip);
+    13	        `SIP : return zeroExtend(soc.sbread.mv_csr_sip);
+    14	        `MIE : return zeroExtend(soc.sbread.mv_csr_mie);
+    15	        `SIE : return zeroExtend(soc.sbread.mv_csr_sie);
+    16	        `MSCRATCH : return zeroExtend(soc.sbread.mv_csr_mscratch);
+    17	        `SSCRATCH : return zeroExtend(soc.sbread.mv_csr_sscratch);
+    18	        `SEPC : return zeroExtend(soc.sbread.mv_csr_sepc);
+    19	        `STVAL : return zeroExtend(soc.sbread.mv_csr_stval);
+    20	        `SCAUSE : return zeroExtend(soc.sbread.mv_csr_scause);
+    21	        `MEPC : return zeroExtend(soc.sbread.mv_csr_mepc);
+    22	        `MTVAL : return zeroExtend(soc.sbread.mv_csr_mtval);
+    23	        `MCAUSE : return zeroExtend(soc.sbread.mv_csr_mcause);
+    24	        `MCYCLEH : return zeroExtend(soc.sbread.mv_csr_mcycleh);
+    25	        `MCYCLE : return zeroExtend(soc.sbread.mv_csr_mcycle);
+    26	        `MINSTRETH : return zeroExtend(soc.sbread.mv_csr_minstreth);
+    27	        `MINSTRET : return zeroExtend(soc.sbread.mv_csr_minstret);
+    28	        `FCSR : return zeroExtend(soc.sbread.mv_csr_fcsr);
+    29	        `TIMEH : return zeroExtend(soc.sbread.mv_csr_timeh);
+    30	        `TIME : return zeroExtend(soc.sbread.mv_csr_time);
+    31	        `MIDELEG : return zeroExtend(soc.sbread.mv_csr_mideleg);
+    32	        `MEDELEG : return zeroExtend(soc.sbread.mv_csr_medeleg);
+    33	        `PMPCFG0 : return zeroExtend(soc.sbread.mv_csr_pmpcfg0);
+    34	        `PMPADDR0 : return zeroExtend(soc.sbread.mv_csr_pmpaddr0);
+    35	        `PMPADDR1 : return zeroExtend(soc.sbread.mv_csr_pmpaddr1);
+    36	        `PMPADDR2 : return zeroExtend(soc.sbread.mv_csr_pmpaddr2);
+    37	        `PMPADDR3 : return zeroExtend(soc.sbread.mv_csr_pmpaddr3);
+    38	        `MCOUNTEREN : return zeroExtend(soc.sbread.mv_csr_mcounteren);
+    39	        `SCOUNTEREN : return zeroExtend(soc.sbread.mv_csr_scounteren);
+    40	        `MENVCFG : return zeroExtend(soc.sbread.mv_csr_menvcfg);
+    41	        `MENVCFGH : return zeroExtend(soc.sbread.mv_csr_menvcfgh);
+    42	        `SENVCFG : return zeroExtend(soc.sbread.mv_csr_senvcfg);
+    43	        `SATP : return zeroExtend(soc.sbread.mv_csr_satp);
+    44	        `MISA : return zeroExtend(soc.sbread.mv_csr_misa);
+    45	        `MSTATUSH : return zeroExtend(soc.sbread.mv_csr_mstatush);
+    46	        `MCOUNTINHIBIT : return zeroExtend(soc.sbread.mv_csr_mcountinhibit);
+    47	        `FFLAGS : return zeroExtend(soc.sbread.mv_csr_fflags);
+    48	        `FRM : return zeroExtend(soc.sbread.mv_csr_frm);
+    49	        `CUSTOMCONTROL : return zeroExtend(soc.sbread.mv_csr_customcontrol);
+    50	        `MHPMEVENT3 : return zeroExtend(soc.sbread.mv_csr_mhpmevent3);
+    51	        `MHPMEVENT4 : return zeroExtend(soc.sbread.mv_csr_mhpmevent4);
+    52	        `MHPMEVENT5 : return zeroExtend(soc.sbread.mv_csr_mhpmevent5);
+    53	        `MHPMEVENT6 : return zeroExtend(soc.sbread.mv_csr_mhpmevent6);
+    54	        `MHPMCOUNTER3 : return zeroExtend(soc.sbread.mv_csr_mhpmcounter3);
+    55	        `MHPMCOUNTER3H : return zeroExtend(soc.sbread.mv_csr_mhpmcounter3h);
+    56	        `MHPMCOUNTER4 : return zeroExtend(soc.sbread.mv_csr_mhpmcounter4);
+    57	        `MHPMCOUNTER4H : return zeroExtend(soc.sbread.mv_csr_mhpmcounter4h);
+    58	        `MHPMCOUNTER5 : return zeroExtend(soc.sbread.mv_csr_mhpmcounter5);
+    59	        `MHPMCOUNTER5H : return zeroExtend(soc.sbread.mv_csr_mhpmcounter5h);
+    60	        `MHPMCOUNTER6 : return zeroExtend(soc.sbread.mv_csr_mhpmcounter6);
+    61	        `MHPMCOUNTER6H : return zeroExtend(soc.sbread.mv_csr_mhpmcounter6h);
+    62	        `DCSR : return zeroExtend(soc.sbread.mv_csr_dcsr);
+    63	        `DPC : return zeroExtend(soc.sbread.mv_csr_dpc);
+    64	        `DSCRATCH0 : return zeroExtend(soc.sbread.mv_csr_dscratch0);
+    65	        `DSCRATCH1 : return zeroExtend(soc.sbread.mv_csr_dscratch1);
+    66	    default: return 0;
+    67	    endcase
+    68	  endfunction
+=== TbSoc imports (1-80) ===
+     1	// See LICENSE.iitm for license details
+     2	
+     3	package TbSoc;
+     4	  import Soc:: *;
+     5	  import Clocks::*;
+     6	  import GetPut:: *;
+     7		import Semi_FIFOF:: *;
+     8		import AXI4_Types:: *;
+     9		import AXI4_Fabric:: *;
+    10	  import uart::*;
+    11		import ccore_types::*;
+    12		import csr_types :: *;
+    13		import csrbox_decoder :: * ;
+    14	  import csrbox :: * ;
+    15	  import Vector :: * ;
+    16	  `include "ccore_params.defines"
+    17	  `include "Logger.bsv"
+    18	  `include "Soc.defines"
+    19	  `include "csrbox.defines"
+    20	  import device_common::*;
+    21	  import DReg :: *;
+    22	  import Connectable :: *;
+    23	`ifdef debug
+    24	  import DebugSoc     :: * ;
+    25	`endif
+    26	
+    27	`define limit 'd10000000
+    28	
+    29	`ifdef openocd
+    30	  import "BDPI" function ActionValue #(int) init_rbb_jtag(Bit#(1) dummy);
+    31	  import "BDPI" function ActionValue #(Bit #(8))get_frame(int client_fd);
+    32	  import "BDPI" function Action send_tdo(Bit #(1) tdo , int client_fd);
+    33	  import "BDPI" function ActionValue #(int) init_rbb_jtag_loop(int socket_fd);
+    34	`endif
+    35	    function Bit#(`xlen) fn_atomic_op (Bit#(5) op,  Bit#(`xlen) rs2,  Bit#(`xlen) loaded);
+    36	      Bit#(`xlen) op1 = loaded;
+    37	      Bit#(`xlen) op2 = rs2;
+    38	    `ifdef RV64
+    39	      if(op[4]==0)begin
+    40		  		op1=signExtend(loaded[31:0]);
+    41	        op2= signExtend(rs2[31:0]);
+    42	      end
+    43	    `endif
+    44	      Int#(`xlen) s_op1 = unpack(op1);
+    45		  	Int#(`xlen) s_op2 = unpack(op2);
+    46	
+    47	      case (op[3:0])
+    48		  			'b0011:return op2;
+    49		  			'b0000:return (op1+op2);
+    50		  			'b0010:return (op1^op2);
+    51		  			'b0110:return (op1&op2);
+    52		  			'b0100:return (op1|op2);
+    53		  			'b1100:return min(op1,op2);
+    54		  			'b1110:return max(op1,op2);
+    55		  			'b1000:return pack(min(s_op1,s_op2));
+    56		  			'b1010:return pack(max(s_op1,s_op2));
+    57		  			default:return op1;
+    58		  		endcase
+    59	    endfunction
+    60	
+    61	    `ifdef spfpu
+    62	    function Bool fn_fflags_print (Bit#(7) funct7,Bit#(7) opcode, Bool irf);
+    63	      if ((!irf ||
+    64	          funct7[6:1] == 'b110000 ||  //fcvt.w.s/d instr
+    65	          funct7[6:1] == 'b101000) && //fcmp
+    66	          !(funct7[6:1] == 'b111000 && opcode == 'b1010011)&&  //fmv.x.w and fmv.x.d
+    67	          !(funct7[6:1] == 'b111100 && opcode == 'b1010011) &&  //fmv.w.x and fmv.w.d
+    68	          !(funct7[6:1] == 'b001000 && opcode == 'b1010011))    //fsgnj*
+    69	        return True;
+    70	      else
+    71	        return False;
+    72	    endfunction
+    73	  `endif
+    74	  (*synthesize*)
+    75	  module mkTbSoc(Empty);
+    76	
+    77	    let def_clk <- exposeCurrentClock;
+    78	    let def_rst <- exposeCurrentReset;
+    79	
+    80	    MakeClockIfc#(Bit#(1)) tck_clk <-mkUngatedClock(1);
+=== TbSoc 395-420 ===
+   395	
+   396	          if (d.access == Store  `ifdef atomic || (d.access == Atomic && d.atomic_op[3:0] != 5) `endif ) begin
+   397	            if (d.size == 0) begin
+   398	                $fwrite(dump, " 0x%2h", store_data[7:0]);
+   399	            end
+   400	            if (d.size == 1)
+   401	              $fwrite(dump, " 0x%4h", store_data[15:0]);
+   402	            if (d.size == 2)
+   403	              $fwrite(dump, " 0x%8h", store_data[31:0]);
+   404	            if (d.size == 3)
+   405	              $fwrite(dump, " 0x%16h", store_data);
+   406	              // TOHOST_HALT BSV port: halt one cycle after tohost=1 store
+   407	              if ((d.size == 2 || d.size == 3) &&
+   408	                  d.data[31:0] == 32'h00000001 &&
+   409	                  (d.address == 64'h0000000080001000 ||
+   410	                   d.address == 64'h0000000080002000))
+   411	                rg_tohost_halt <= True;
+   412	          end
+   413	        end
+   414	          $fwrite(dump, "\n");
+   415	      end
+   416	
+   417	      end
+   418	    endrule
+   419	  `endif
+   420	
+=== TbSoc grep 64 ===
+38:    `ifdef RV64
+117:  `ifdef RV64
+118:    `ifdef RV64
+234:          if (valueOf(`flen) == 64) begin
+247:            if (d.irf && valueOf(`xlen) == 64 && d.rd != 0)
+251:            if (!d.irf && valueOf(`flen) == 64) begin
+279:          if (valueOf(`xlen) == 64 && d.rd != 0)
+296:            if (valueOf(`xlen) == 64) 
+318:              if (valueOf(`xlen) == 64) 
+331:          if (valueOf(`xlen) == 64) begin
+350:              if (valueOf(`xlen) == 64) 
+372:            if (d.irf && valueOf(`xlen) == 64 && d.rd != 0)
+376:            if (!d.irf && valueOf(`flen) == 64 )
+382:          if(valueOf(`xlen) ==64 && d.access != Fence && d.access != FenceI)
+389:            if(valueOf(`xlen) ==64)
+409:                  (d.address == 64'h0000000080001000 ||
+410:                   d.address == 64'h0000000080002000))
+=== DebugSoc Ifc_DebugSoc ===
+39:  interface Ifc_DebugSoc;
+40-    `ifdef rtldump
+41-    interface Ifc_soc_sb soc_sb;
+42-    `endif
+43-    interface RS232 uart_io;
+44-      // ------------- JTAG IOs ----------------------//
+45-    (*always_enabled,always_ready*)                                                               
+46-    method Action wire_tms(Bit#(1)tms_in);                                                        
+47-    (*always_enabled,always_ready*)                                                               
+48-    method Action wire_tdi(Bit#(1)tdi_in);                                                        
+49-    (*always_enabled,always_ready*)                                                               
+50-    method Bit#(1)wire_tdo;                                                                       
+51-      // ---------------------------------------------//
+52-    interface Reset soc_reset;
+53-  endinterface
+54-
+55-  (*synthesize*)
+56-  module mk_debug(Ifc_debug#(16, 12, `num_harts));
+57-    let ifc();
+58-    mkdebug#(defaultValue) _temp(ifc);
+59-    return (ifc);
+60-  endmodule
+61-
+62-  (*synthesize*)
+63-  module mkDebugSoc#(Clock tck_clk, Reset trst)(Ifc_DebugSoc);
+64-    
+65-    let curr_clk<-exposeCurrentClock;
+66-    let curr_reset<-exposeCurrentReset;
+67-    
+68-    MakeResetIfc ndm_reset <-mkReset(0,False,curr_clk);            // create a new reset for curr_clk
+69-    Reset system_reset <- mkResetEither(ndm_reset.new_rst,curr_reset);     // OR default and new_rst
+70-    let debug_module <- mk_debug;
+71-    
+72-    Vector#(`num_harts, Reset) hartresets;
+73-    MakeResetIfc hart_reset[`num_harts];
+74-    for (Integer i = 0; i<`num_harts; i = i + 1) begin
+75-      hart_reset[i] <- mkReset(0,False, curr_clk);
+76-      hartresets[i] = hart_reset[i].new_rst;
+77-    end
+78-
+79-    Ifc_Soc soc <- mkSoc(reset_by system_reset, hartresets);
+=== TbSoc csr_probe/DebugSoc/sbread ===
+24:  import DebugSoc     :: * ;
+84:    Ifc_DebugSoc soc <- mkDebugSoc(tck_clk.new_clk,trst.new_rst);
+90:    `include "csr_probe.bsv"
+=== csrbox.bsv csr_probe/sbread ===
+89:    interface Sbread sbread;
+131:(*conflict_free="ma_incr_minstret,sbread.mv_csr_minstret"*)
+324:    interface Sbread sbread;

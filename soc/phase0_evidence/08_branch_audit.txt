@@ -1,0 +1,55 @@
+=== fetch (read-only) ===
+
+=== all branches (sorted by date desc) ===
+2026-12-20  8d639ea  origin/formal-verify  | formal: RV64I ALU 30/30 PASS (depth 17) + insn_beq_ch0 PASS; branch lookahead, safe-imem, MEM RVFI, AXI dmem slave
+2026-12-20  8d639ea  formal-verify  | formal: RV64I ALU 30/30 PASS (depth 17) + insn_beq_ch0 PASS; branch lookahead, safe-imem, MEM RVFI, AXI dmem slave
+2026-12-19  7b5f204  origin/compliance-bench  | Revert "formal: first riscv-formal proof PASS (insn_add, rv64i, depth 17)"
+2026-12-19  7b5f204  compliance-bench  | Revert "formal: first riscv-formal proof PASS (insn_add, rv64i, depth 17)"
+2026-12-19  7b5f204  bench-dev  | Revert "formal: first riscv-formal proof PASS (insn_add, rv64i, depth 17)"
+2026-12-19  59618fe  v2.3.0-pmp-priv112  | docs: v2.3.0 RTL roadmap — 181 ACT fails require BSV changes (PMP-16, Priv 1.12, misaligned LDST, Svade/Sstvala, rv64i/I investigation); v2.2.0 baseline 443/624
+2026-12-19  59618fe  origin/v2.3.0-pmp-priv112  | docs: v2.3.0 RTL roadmap — 181 ACT fails require BSV changes (PMP-16, Priv 1.12, misaligned LDST, Svade/Sstvala, rv64i/I investigation); v2.2.0 baseline 443/624
+2026-12-19  1fe74ad  origin/edge-ai-soc  | soc: Phase 0 gate closed — inventory, decision (Pivot B+C), progress 5/49
+2026-12-19  1fe74ad  edge-ai-soc  | soc: Phase 0 gate closed — inventory, decision (Pivot B+C), progress 5/49
+2026-12-17  c6ed817  origin/main  | docs: add HANDOFF for formal verification phase (v1.4.0 state)
+2026-12-17  c6ed817  origin  | docs: add HANDOFF for formal verification phase (v1.4.0 state)
+2026-12-17  c6ed817  main  | docs: add HANDOFF for formal verification phase (v1.4.0 state)
+2026-12-17  88db51d  origin/linux-boot  | linux: Phase 0 inventory — C-Class Linux boot feasibility
+2026-12-17  88db51d  linux-boot  | linux: Phase 0 inventory — C-Class Linux boot feasibility
+
+=== tags -> commits ===
+2026-12-19  f584bd7  v2.3.0-plan
+2026-12-19  7e5f4b7  v1.5.2-formal-bringup
+2026-12-19  5b72e3f  v1.5.1-formal-bringup
+2026-12-18  5a3d19c  v1.5.0-formal-bringup
+2026-12-18  b689083  v2.2.0
+2026-12-17  fb5fe02  v1.4.0
+2026-12-17  d0e26b3  v1.3.0
+2026-12-17  ff2f367  v1.2.0
+2026-12-16  e1b70a2  v1.1.0
+2026-12-16  45968b8  v1.0.0
+
+=== merge-base of edge-ai-soc with each branch ===
+  main                      mb=c6ed817595  ahead=18    behind=0
+  v2.3.0-pmp-priv112        mb=59618fea8c  ahead=2     behind=0
+  compliance-bench          mb=7b5f204355  ahead=3     behind=0
+  bench-dev                 (not on origin)
+  formal-verify             mb=c6ed817595  ahead=18    behind=3
+  linux-boot                mb=c6ed817595  ahead=18    behind=3
+
+=== local working-tree state ===
+ M Makefile
+ M app_log
+ M bench/coremark/coremark.elf
+ M boot.LSB
+ M boot.MSB
+ M code.mem
+ M scripts/gen_boot.sh
+ M soc/PHASE0_DECISION.md
+ M soc/PROGRESS.md
+?? code.mem.v1400.bak
+?? docs/NEX_RV1_SPEC.md
+?? linux/
+?? run_phase1_safe.sh
+?? sim.out
+?? soc/phase0_evidence/08_branch_audit.txt
+?? soc/scripts/branch_audit.sh

@@ -1,0 +1,13 @@
+
+✗ FAILED: UDB outputs (nexrv1-rv32imac)
+  Output: /home/hariom/c-class-gh/compliance/act-rv32/work/nexrv1-rv32imac/env/rvtest_config.h
+  Error output:
+    Configuration `nexrv1-rv32imac` is not valid, so it cannot generate a header:
+    These settings conflict:
+      - Parameter `ASID_WIDTH` requires MXLEN == 32 -> ASID_WIDTH <= 9; [param/ASID_WIDTH.yaml:22:3]
+      - Configuration sets `ASID_WIDTH` = 16 [/home/hariom/c-class-gh/compliance/act-rv32/nexrv1-rv32imac.yaml:211:15]
+      - Configuration sets `MXLEN` = 32 [/home/hariom/c-class-gh/compliance/act-rv32/nexrv1-rv32imac.yaml:275:10]
+      - Configuration implements extension `S` version 1.12.0 [/home/hariom/c-class-gh/compliance/act-rv32/nexrv1-rv32imac.yaml:21:3]
+
+  Action: write_udb_outputs(/home/hariom/c-class-gh/compliance/act-rv32/nexrv1-rv32imac.yaml, /home/hariom/c-class-gh/compliance/act-rv32/work/nexrv1-rv32imac/env, 0.1.0a0)
+✗ DUT prep failed: 1 task(s)

@@ -1,0 +1,20 @@
+Ref,Qty,Part,Description
+U1,1,SOC_BAHARAT_V1,Reference SoC (VEGA ET1031 on release; C-Class fallback for eval)
+U2,1,FPGA_DEV_BOARD,Development FPGA board (proto build only)
+Y1,1,100MHz_CRYSTAL,100 MHz 30 ppm crystal
+U3,1,SPI_FLASH_16MB,W25Q128 or equivalent
+J1,1,MICROSD_SLOT,microSD card socket
+J2,1,JTAG_20PIN,20-pin JTAG header
+J3,1,UART_USB_FTDI,FT232RL module
+U4,1,LDO_3V3,3.3 V 1 A LDO
+U5,1,LDO_1V8,1.8 V LDO
+C1-C8,8,CAP_100nF_0603,100 nF ceramic decoupling
+C9-C10,2,CAP_10uF_0805,10 uF ceramic
+R1-R4,4,RES_10K_0603,Pull-up 10 k
+R5-R8,4,RES_1K_0603,Series 1 k
+SW1,1,RESET_SWITCH,Tactile reset switch
+SW2,1,BOOT_MODE_SWITCH,2-position switch (flash/SD)
+H1-H4,4,MOUNT_HOLE_M3,M3 mount hole
+PCB,1,PCB_4LAYER,4-layer 100 mm x 80 mm
+ENCL,1,ENCLOSURE_3D,3D-printed ABS enclosure
+MISC,1,HEADERS_AND_WIRE,Headers + wires

@@ -1,0 +1,7 @@
+   text	   data	    bss	    dec	    hex	filename
+   1940	      0	      0	   1940	    794	software/build/smart_meter.elf
+   text	   data	    bss	    dec	    hex	filename
+   1904	      0	      0	   1904	    770	software/build/ev_bms.elf
+   text	   data	    bss	    dec	    hex	filename
+   1984	      0	      0	   1984	    7c0	software/build/industrial.elf
+BUILD_DONE

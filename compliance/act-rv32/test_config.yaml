@@ -1,0 +1,7 @@
+compiler_exe: riscv64-unknown-elf-gcc
+dut_include_dir: .
+linker_script: link.ld
+name: nexrv1-rv32imac
+objdump_exe: riscv64-unknown-elf-objdump
+ref_model_exe: /home/hariom/sail/bin/sail_riscv_sim
+udb_config: nexrv1-rv32imac.yaml

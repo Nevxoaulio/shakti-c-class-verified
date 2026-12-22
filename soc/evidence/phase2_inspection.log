@@ -1,0 +1,460 @@
+=== test_soc/c64_c32/build ===
+total 8
+drwxr-xr-x 2 hariom hariom 4096 Oct 29 19:04 .
+drwxr-xr-x 4 hariom hariom 4096 Oct 29 19:04 ..
+=== build/hw ===
+build/hw/intermediate/module_fn_base_alu.sched
+build/hw/intermediate/mkrestoring_div.sched
+build/hw/intermediate/RS232_modified.bo
+build/hw/intermediate/Cur_Cycle.bo
+build/hw/intermediate/module_fn_logic.ba
+build/hw/intermediate/module_fn_decode_rd.ba
+build/hw/intermediate/csrbox_grp1.bo
+build/hw/intermediate/fpu_dp_to_int.bo
+build/hw/intermediate/mkdcache_tag.sched
+build/hw/intermediate/debug_types.bo
+build/hw/intermediate/module_chk_interrupt.ba
+build/hw/intermediate/module_fn_decode_trapcause.sched
+build/hw/intermediate/mkSoc.ba
+build/hw/intermediate/mkdmem.ba
+build/hw/intermediate/mkmbox.sched
+build/hw/intermediate/mkstage3.sched
+build/hw/intermediate/stage2.bo
+build/hw/intermediate/module_fn_decode_trapcause.ba
+build/hw/intermediate/mkdcache.ba
+build/hw/intermediate/stage4.bo
+build/hw/intermediate/mksign_dump.ba
+build/hw/intermediate/AXI4_Fabric.bo
+build/hw/intermediate/module_fn_decode_rs1.sched
+build/hw/intermediate/module_hasCSRPermission.sched
+build/hw/intermediate/registerfile.bo
+build/hw/intermediate/ccore_types.bo
+build/hw/intermediate/mkTbSoc.sched
+build/hw/intermediate/mk_csrbox.sched
+build/hw/intermediate/module_chk_interrupt.sched
+build/hw/intermediate/module_fn_decode_rs2.sched
+build/hw/intermediate/mkDebugSoc.sched
+build/hw/intermediate/fpu_sqrt.bo
+build/hw/intermediate/jtagdtm.bo
+build/hw/intermediate/dcache1rw.bo
+build/hw/intermediate/scoreboard.bo
+build/hw/intermediate/fpu_int_to_sp.bo
+build/hw/intermediate/stage5.bo
+build/hw/intermediate/mkstorebuffer.ba
+build/hw/intermediate/mkTbSoc.ba
+build/hw/intermediate/dcache_types.bo
+=== build/hw/verilog ===
+total 5636
+drwxr-xr-x 2 hariom hariom  12288 Dec 19 09:55 .
+drwxr-xr-x 4 hariom hariom   4096 Dec 16 11:14 ..
+-rw-r--r-- 1 hariom hariom   2947 Dec 16 12:43 BRAM1Load.v
+-rw-r--r-- 1 hariom hariom   3913 Dec 17 08:27 BRAM2BELoad.v
+-rw-r--r-- 1 hariom hariom    436 Dec 17 08:27 ClockInverter.v
+-rw-r--r-- 1 hariom hariom   1772 Dec 17 08:27 Counter.v
+-rw-r--r-- 1 hariom hariom   3404 Dec 17 08:27 FIFO1.v
+-rw-r--r-- 1 hariom hariom   2636 Dec 17 08:27 FIFO10.v
+-rw-r--r-- 1 hariom hariom   4427 Dec 17 08:27 FIFO2.v
+-rw-r--r-- 1 hariom hariom   2821 Dec 17 08:27 FIFO20.v
+-rw-r--r-- 1 hariom hariom   3281 Dec 17 08:27 FIFOL1.v
+-rw-r--r-- 1 hariom hariom   3160 Dec 17 08:27 MakeClock.v
+-rw-r--r-- 1 hariom hariom   1409 Dec 17 08:27 MakeReset0.v
+-rw-r--r-- 1 hariom hariom   1638 Dec 17 08:27 MakeResetA.v
+-rw-r--r-- 1 hariom hariom   3145 Dec 17 08:27 RegFile.v
+-rw-r--r-- 1 hariom hariom    731 Dec 17 08:27 ResetEither.v
+-rw-r--r-- 1 hariom hariom    312 Dec 17 08:27 RevertReg.v
+-rw-r--r-- 1 hariom hariom   8715 Dec 17 08:27 SizedFIFO.v
+-rw-r--r-- 1 hariom hariom   2333 Dec 17 08:27 SyncBit.v
+-rw-r--r-- 1 hariom hariom  11866 Dec 17 08:27 SyncFIFO.v
+-rw-r--r-- 1 hariom hariom   4411 Dec 17 08:27 SyncFIFO1.v
+-rw-r--r-- 1 hariom hariom   2944 Dec 17 08:27 SyncHandshake.v
+-rw-r--r-- 1 hariom hariom   3795 Dec 17 08:27 SyncRegister.v
+-rw-r--r-- 1 hariom hariom    382 Dec 17 08:27 SyncReset0.v
+-rw-r--r-- 1 hariom hariom   1617 Dec 17 08:27 SyncResetA.v
+-rw-r--r-- 1 hariom hariom   1024 Dec 17 08:27 UngatedClockMux.v
+-rw-r--r-- 1 hariom hariom   1439 Dec 17 08:27 bram_1rw.v
+-rw-r--r-- 1 hariom hariom   2161 Dec 17 08:27 bram_2rw.v
+-rw-r--r-- 1 hariom hariom     58 Dec 17 08:27 mkDebugSoc.use
+=== c32imacsu_deps.yaml ===
+caches_mmu:
+  url: https://gitlab.com/shaktiproject/uncore/caches_mmu
+  checkout: 14.4.3
+common_bsv:
+  url: https://gitlab.com/shaktiproject/common_bsv
+  checkout: 3.1.0
+devices:
+  url: https://gitlab.com/shaktiproject/uncore/devices
+  checkout: 9.0.1
+fabrics:
+  url: https://gitlab.com/shaktiproject/uncore/fabrics
+  checkout: 1.3.6
+common_verilog:
+  url: https://gitlab.com/shaktiproject/common_verilog
+  checkout: 3.2.0
+verification:
+  url: https://gitlab.com/shaktiproject/verification_environment/verification
+  checkout: 5.0.10
+  recursive: True
+  patch:
+    - [riscv-tests/env , verification/patches/cclass-env.patch]
+benchmarks:
+  url: https://gitlab.com/shaktiproject/cores/benchmarks
+  checkout: 1.0.0
+csrbox:
+  url: https://gitlab.com/shaktiproject/cores/csrbox
+  checkout: 1.12.0
+riscv-config:
+  url: https://gitlab.com/shaktiproject/cores/riscv-config
+  checkout: 3.8.0
+=== c32iamfc_deps.yaml ===
+caches_mmu:
+  url: https://gitlab.com/shaktiproject/uncore/caches_mmu
+  checkout: 14.3.0
+common_bsv:
+  url: https://gitlab.com/shaktiproject/common_bsv
+  checkout: 3.0.0
+devices:
+  url: https://gitlab.com/shaktiproject/uncore/devices
+  checkout: 109-32bit_with_clock_gating
+fabrics:
+  url: https://gitlab.com/shaktiproject/uncore/fabrics
+  checkout: 1.3.3
+common_verilog:
+  url: https://gitlab.com/shaktiproject/common_verilog
+  checkout: 3.0.0
+verification:
+  url: https://gitlab.com/shaktiproject/verification_environment/verification
+  checkout: 5.0.5
+  recursive: True
+  patch:
+    - [riscv-tests/env , verification/patches/cclass-env.patch]
+benchmarks:
+  url: https://gitlab.com/shaktiproject/cores/benchmarks
+  checkout: 1.0.0
+csrbox:
+  url: https://gitlab.com/shaktiproject/cores/csrbox
+  checkout: 1.11.0
+riscv-config:
+  url: https://gitlab.com/shaktiproject/cores/riscv-config
+  checkout: 3.7.0
+=== Makefile refs ===
+=== unexpected files ===
+diff --git a/Makefile b/Makefile
+index 5973481..cef4a55 100644
+--- a/Makefile
++++ b/Makefile
+@@ -97,7 +97,7 @@ link_verilator: ## Generate simulation executable using Verilator
+ 		-y $(BS_VERILOG_LIB) -y common_verilog -y src/fpu/hardfloat/verilog_src  --exe
+ 	@ln -f -s ../$(TOP_DIR)/sim_main.cpp obj_dir/sim_main.cpp
+ 	@ln -f -s ../sim_main.h obj_dir/sim_main.h
+-	make $(VERILATOR_SPEED) VM_PARALLEL_BUILDS=1 -j4 -C obj_dir -f V$(TOP_MODULE).mk
++	make $(VERILATOR_SPEED) VM_PARALLEL_BUILDS=1 -j1 OPT_FAST="-O1" -C obj_dir -f V$(TOP_MODULE).mk
+ 	@cp obj_dir/V$(TOP_MODULE) $(BSVOUTDIR)/out
+ 
+ .PHONY: link_verilator_gdb
+@@ -116,7 +116,7 @@ link_verilator_gdb: ## Generate simulation executable using Verilator and VPI fo
+ 	@ln -f -s ../sim_main.h obj_dir/sim_main.h
+ 	@ln -f -s ./devices/jtagdtm/RBB_Shakti.c obj_dir/RBB_Shakti.c
+ 	@echo "INFO: Linking verilated files"
+-	make $(VERILATOR_SPEED) VM_PARALLEL_BUILDS=1 -j4 -C obj_dir -f V$(TOP_MODULE)_edited.mk
++	make $(VERILATOR_SPEED) VM_PARALLEL_BUILDS=1 -j1 OPT_FAST="-O1" -C obj_dir -f V$(TOP_MODULE)_edited.mk
+ 	@cp obj_dir/V$(TOP_MODULE)_edited $(BSVOUTDIR)/out
+ 	@cp $(TOP_DIR)/gdb_setup/code.mem$(XLEN) $(BSVOUTDIR)/code.mem
+ 	@echo Linking finished
+--- run_phase1_safe.sh ---
+#!/usr/bin/env bash
+set -uo pipefail
+cd ~/c-class-gh
+FW=~/opensbi/build/platform/generic/firmware/fw_jump.elf
+MEMCAP=6G
+
+echo "================================================"
+echo "  PHASE 1 — safe mode (cgroup cap + earlyoom + swap=4G)"
+echo "================================================"
+echo ""
+echo "[0/9] Memory + cgroup check"
+free -h
+echo "--- cgroup memory enabled? ---"
+grep memory /proc/cgroups | head -1 || true
+echo "--- earlyoom running? ---"
+pgrep -a earlyoom || echo "  WARN: earlyoom not running"
+
+echo ""
+echo "[1/9] Clean stale files"
+rm -f app_log rtl.dump sim.out
+echo "  PASS"
+
+echo ""
+echo "[2/9] Check Makefile parallel flags"
+if grep -n -- '-j[0-9]' Makefile makefile.inc 2>/dev/null | grep -v 'j1'; then
+    echo "  WARN: fixing parallel flags to -j1"
+    sed -i -E 's/-j[0-9]+/-j1/g' Makefile
+else
+    echo "  PASS: no parallel flags > 1"
+fi
+echo "  OPT_FAST = $(grep 'OPT_FAST' Makefile | head -1 || echo '?')"
+
+echo ""
+echo "[3/9] Verify OpenSBI patches"
+cd ~/opensbi
+[ "$(grep -c 'exclude-libs' Makefile 2>/dev/null || echo 0)" = "0" ] || \
+    sed -i 's/-Wl,--exclude-libs,ALL//' Makefile
+[ "$(grep -c 'dynsym' firmware/fw_base.ldS 2>/dev/null || echo 0)" = "0" ] || {
+    sed -i -E 's/ *\+ *SIZEOF\(\.dynsym\) *\+ *SIZEOF\(\.rela\.dyn\)//g' firmware/fw_base.ldS
+    sed -i -E 's/ *\+ *SIZEOF\(\.dynsym\)//g' firmware/fw_base.ldS
+    sed -i -E 's/ *\+ *SIZEOF\(\.rela\.dyn\)//g' firmware/fw_base.ldS
+}
+echo "  PASS"
+
+echo ""
+echo "[4/9] Apply heap debug + inject + init markers"
+[ -f ~/c-class-gh/linux/sbi_heap.c.orig ] && cp ~/c-class-gh/linux/sbi_heap.c.orig lib/sbi/sbi_heap.c
+[ -f ~/c-class-gh/linux/sbi_init.c.orig ] && cp ~/c-class-gh/linux/sbi_init.c.orig lib/sbi/sbi_init.c
+
+python3 - <<'PYEOF'
+p = '/home/hariom/opensbi/lib/sbi/sbi_heap.c'
+s = open(p).read()
+needle = 'int sbi_heap_init(struct sbi_scratch *scratch)\n{'
+if needle not in s:
+    raise SystemExit("FAIL: sbi_heap_init not found")
+
+patch = '''
+    {
+        volatile unsigned char *u = (volatile unsigned char *)0x11300;
+        const char *hx = "0123456789abcdef";
+        const char lb[5] = { 'H', 'O', 'F', 'S', 'B' };
+        unsigned long vals[5] = {
+            scratch->fw_heap_size, scratch->fw_heap_offset,
+            scratch->fw_rw_offset, scratch->fw_size, scratch->fw_base
+        };
+        volatile int d;
+        for (int f = 0; f < 5; f++) {
+            u[4] = lb[f];
+            for (d = 0; d < 2000; d++) asm volatile("");
+            for (int i = 60; i >= 0; i -= 4) {
+                u[4] = hx[(vals[f] >> i) & 0xf];
+                for (d = 0; d < 2000; d++) asm volatile("");
+            }
+            u[4] = '\\n';
+            for (d = 0; d < 2000; d++) asm volatile("");
+        }
+    }
+    if (scratch->fw_heap_size == 0) {
+        unsigned long base = scratch->fw_rw_offset + 0x100000;
+        base = (base + 0xFFFF) & ~0xFFFFUL;
+        scratch->fw_heap_offset = base;
+        scratch->fw_heap_size   = 0x800000;
+        unsigned long needed = base + 0x800000 + 0x100000;
+        if (scratch->fw_size < needed) scratch->fw_size = needed;
+        if (scratch->fw_base == 0) scratch->fw_base = 0x80000000UL;
+        {
+            volatile unsigned char *u = (volatile unsigned char *)0x11300;
+            volatile int d;
+            u[4] = 'I';
+            for (d = 0; d < 2000; d++) asm volatile("");
+            u[4] = '\\n';
+            for (d = 0; d < 2000; d++) asm volatile("");
+        }
+    }
+'''
+s = s.replace(needle, needle + patch, 1)
+open(p,'w').write(s)
+print("  PASS: sbi_heap.c patched")
+PYEOF
+
+python3 - <<'PYEOF'
+p = '/home/hariom/opensbi/lib/sbi/sbi_init.c'
+s = open(p).read()
+old = '''        rc = sbi_heap_init(scratch);
+        if (rc)
+                sbi_hart_hang();
+
+        /* Note: This has to be the third thing in coldboot init sequence */
+        rc = sbi_domain_init(scratch, hartid);'''
+new = '''        rc = sbi_heap_init(scratch);
+        if (rc)
+                sbi_hart_hang();
+        { volatile unsigned char *u = (volatile unsigned char *)0x11300;
+          volatile int d; u[4] = 'h'; for (d = 0; d < 2000; d++) asm volatile(""); }
+
+        /* Note: This has to be the third thing in coldboot init sequence */
+        rc = sbi_domain_init(scratch, hartid);'''
+if old in s:
+    s = s.replace(old, new, 1)
+    print("  PASS: heap marker")
+
+old2 = '''        rc = sbi_domain_init(scratch, hartid);
+        if (rc)
+                sbi_hart_hang();
+
+        entry_count_offset'''
+new2 = '''        rc = sbi_domain_init(scratch, hartid);
+        if (rc)
+                sbi_hart_hang();
+        { volatile unsigned char *u = (volatile unsigned char *)0x11300;
+          volatile int d; u[4] = 'd'; for (d = 0; d < 2000; d++) asm volatile(""); }
+
+        entry_count_offset'''
+if old2 in s:
+    s = s.replace(old2, new2, 1)
+    print("  PASS: domain marker")
+open(p,'w').write(s)
+PYEOF
+
+echo ""
+echo "[5/9] Build OpenSBI (-j4, small files, safe)"
+make clean >/dev/null 2>&1
+if make -j4 CROSS_COMPILE=riscv64-unknown-elf- PLATFORM=generic \
+    FW_TEXT_START=0x80000000 \
+    FW_FDT_PATH=$HOME/c-class-gh/linux/c-class.dtb \
+    FW_PIC=n FW_JUMP=y FW_PAYLOAD=n FW_DYNAMIC=n > /tmp/build_safe.log 2>&1; then
+    echo "  PASS: build ok"
+else
+    echo "  FAIL"; tail -15 /tmp/build_safe.log; exit 1
+fi
+
+NEW_FDT=$(riscv64-unknown-elf-nm $FW 2>/dev/null | awk '$3=="fw_fdt_bin" {print $1}')
+echo "  fw_fdt_bin = 0x$NEW_FDT"
+if [ "$NEW_FDT" != "000000008001c000" ] && [ -n "$NEW_FDT" ]; then
+    NEW_LUI=$(python3 -c "a=int('$NEW_FDT',16); print(f'{(a>>12)<<12|(11<<7)|0x37:08x}')")
+    sed -i "s/[0-9a-f]*5b7/$NEW_LUI/" ~/c-class-gh/scripts/gen_boot.sh
+    bash ~/c-class-gh/scripts/gen_boot.sh
+fi
+
+echo ""
+echo "[6/9] Pack code.mem"
+cd ~/c-class-gh
+python3 scripts/pack_mem.py --from-elf $FW > code.mem
+echo "  PASS: $(wc -l < code.mem) lines"
+
+echo ""
+echo "[7/9] Re-verilate + compile (CGROUP CAP)"
+touch build/hw/verilog/mkTbSoc.v
+VERILATOR_OK=0
+if command -v systemd-run >/dev/null 2>&1 && systemd-run --scope --user true 2>/dev/null; then
+    echo "  Using systemd-run cgroup cap (MemoryMax=$MEMCAP)"
+    if systemd-run --scope --user -p MemoryMax=$MEMCAP -p MemorySwapMax=2G \
+        bash -c "cd ~/c-class-gh && make -j1 link_verilator" > /tmp/verilator_safe.log 2>&1; then
+        VERILATOR_OK=1
+    fi
+else
+    echo "  systemd-run unavailable — using ulimit -v ($MEMCAP per process)"
+    if ( ulimit -v $((6 * 1024 * 1024)); cd ~/c-class-gh && make -j1 link_verilator ) > /tmp/verilator_safe.log 2>&1; then
+        VERILATOR_OK=1
+    fi
+fi
+
+if [ "$VERILATOR_OK" = "1" ]; then
+    echo "  PASS: Verilator compile completed"
+else
+    echo "  FAIL: Verilator compile failed (see /tmp/verilator_safe.log tail)"
+    tail -20 /tmp/verilator_safe.log
+    echo "  NOTE: This is now a clean failure — WSL did NOT crash."
+    echo "        The compile process was killed by the cgroup limit."
+    echo "        Check file sizes: ls -lhS obj_dir/*.cpp | head"
+    exit 1
+fi
+
+echo ""
+echo "[8/9] Link bounded sim"
+(cd obj_dir && \
+    g++ -O1 -I. -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd \
+        -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_TRACE=0 \
+        -c ../linux/sim_main_bounded.cpp -o sim_main_bounded.o && \
+    g++ sim_main_bounded.o verilated.o verilated_threads.o VmkTbSoc__ALL.a \
+        -static -pthread -lpthread -latomic -o VmkTbSoc_bounded) > /tmp/link_safe.log 2>&1
+[ -x obj_dir/VmkTbSoc_bounded ] && echo "  PASS: linked" || { echo "  FAIL"; tail -5 /tmp/link_safe.log; exit 1; }
+
+echo ""
+echo "[9/9] Run simulation (background, 60M timesteps)"
+rm -f app_log rtl.dump sim.out
+nohup ./obj_dir/VmkTbSoc_bounded 60000000 > sim.out 2>&1 &
+SIMPID=$!
+disown $SIMPID 2>/dev/null || true
+echo "  PID=$SIMPID"
+for i in $(seq 1 180); do
+    if ! ps -p $SIMPID > /dev/null 2>&1; then
+        echo "  finished in ${i}s"
+        break
+    fi
+    sleep 1
+done
+if ps -p $SIMPID > /dev/null 2>&1; then
+    echo "  killing at 180s"
+    kill -9 $SIMPID 2>/dev/null || true
+fi
+
+echo ""
+echo "================================================"
+SIZE=$(wc -c < app_log 2>/dev/null || echo 0)
+echo "  app_log: $SIZE bytes"
+echo ""
+cat -v app_log 2>/dev/null
+echo ""
+echo "================================================"
+
+if grep -q "OpenSBI" app_log 2>/dev/null; then
+    echo "  ✅ PASS — BANNER CAPTURED"
+    cp app_log linux/opensbi_boot.log
+    git add linux/opensbi_boot.log linux/c-class.dts linux/c-class.dtb \
+            linux/sim_main_bounded.cpp scripts/gen_boot.sh code.mem \
+            linux/sbi_heap.c.orig linux/sbi_init.c.orig 2>/dev/null
+    git -c user.name="Hariommali" -c user.email="hariom@example.com" \
+        commit -m "linux: Phase 1 — OpenSBI banner captured"
+    echo "  ✅ PHASE 1 = 100% COMPLETE"
+elif [ "$SIZE" -gt 50 ]; then
+    echo "  ⏳ PARTIAL — debug printed"
+    echo "  Paste the H/O/F/S/B/h/d/I lines"
+else
+    echo "  ❌ FAIL — no output"
+fi
+--- sim.out head ---
+=== tb_top.v ===
+`timescale 1ns/1ps
+module tb_top;
+    reg CLK   = 1'b0;
+    reg RST_N = 1'b0;
+    always #5 CLK = ~CLK;
+    mkTbSoc dut(.CLK(CLK), .RST_N(RST_N));
+    initial begin
+        #10000;
+        RST_N = 1'b1;
+        $display("[tb] reset released at %0t", $time);
+        repeat (250) begin
+            #500000;
+            $display("[tb] heartbeat at %0t", $time);
+        end
+        $display("[tb] TIMEOUT after 12.5M cycles");
+        $finish;
+    end
+endmodule
+=== FreeRTOS/Zephyr present? ===
+./sample_config/freertos.yaml
+=== formal/rvfi present? ===
+=== scripts/ ===
+total 40
+drwxr-xr-x  3 hariom hariom 4096 Dec 19 09:55 .
+drwxr-xr-x 29 hariom hariom 4096 Dec 20 05:08 ..
+drwxr-xr-x  2 hariom hariom 4096 Dec 17 07:40 __pycache__
+-rwxr-xr-x  1 hariom hariom 5017 Dec 17 07:40 compare_spike.py
+-rwxr-xr-x  1 hariom hariom  769 Dec 19 09:55 gen_boot.sh
+-rwxr-xr-x  1 hariom hariom 1455 Dec 16 19:34 pack_mem.py
+-rwxr-xr-x  1 hariom hariom 2940 Dec 17 07:40 run_diff_verify.sh
+-rwxr-xr-x  1 hariom hariom  548 Dec 16 09:06 run_sim.sh
+-rwxr-xr-x  1 hariom hariom 1702 Dec 17 06:14 verify_pack_mem_against_elf2hex.sh
+=== devices/software ===
+total 32
+drwxr-xr-x  5 hariom hariom 4096 Oct 29 19:43 .
+drwxr-xr-x 45 hariom hariom 4096 Oct 29 19:43 ..
+-rw-r--r--  1 hariom hariom  926 Oct 29 19:43 CMakeLists.txt
+-rw-r--r--  1 hariom hariom 1499 Oct 29 19:43 LICENSE
+-rw-r--r--  1 hariom hariom  340 Oct 29 19:43 README.md
+drwxr-xr-x  5 hariom hariom 4096 Oct 29 19:43 env
+drwxr-xr-x  4 hariom hariom 4096 Oct 29 19:43 examples
+drwxr-xr-x  6 hariom hariom 4096 Oct 29 19:43 libfemto
+total 24
+drwxr-xr-x 6 hariom hariom 4096 Oct 29 19:43 .
+drwxr-xr-x 5 hariom hariom 4096 Oct 29 19:43 ..
+drwxr-xr-x 3 hariom hariom 4096 Oct 29 19:43 arch
+drwxr-xr-x 2 hariom hariom 4096 Oct 29 19:43 drivers
+drwxr-xr-x 3 hariom hariom 4096 Oct 29 19:43 include
+drwxr-xr-x 2 hariom hariom 4096 Oct 29 19:43 std
