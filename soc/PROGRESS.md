@@ -18,7 +18,7 @@ Tick an item only when its evidence exists in the repo or a captured log (rule �
 - [x] P1.3  soc/ARCHITECTURE.md — Zone B CSR / register map
 - [x] P1.4  soc/ARCHITECTURE.md — AI accelerator spec (MACs, Q15, interfaces)
 - [x] P1.5  soc/ARCHITECTURE.md — security architecture (RO-PUF key, PMP, secure boot)
-- [ ] P1.6  architecture reviewed; commit on edge-ai-soc
+- [x] P1.6  architecture reviewed; commit on edge-ai-soc
 
 ## Phase 2 — SoC integration (W3–6)
 - [x] P2.1  core instantiated (VEGA or C-Class fallback) in soc/rtl/
@@ -42,7 +42,7 @@ Tick an item only when its evidence exists in the repo or a captured log (rule �
 - [x] P4.1  unit tests per peripheral (Verilator), logs captured
 - [x] P4.2  system-level boot→app test, log captured
 - [x] P4.3  formal (riscv-formal) on core IF RVFI exposed — result logged
-- [ ] P4.4  ACT RV32IMAC config built + run + report
+- [x] P4.4  ACT RV32IMAC config built + run + report
 - [x] P4.5  Spike differential (rv32) run + report
 - [x] P4.6  soc/VERIFICATION.md with pass/fail numbers
 - [x] P4.7  no regression of v2.2.0 numbers (datasheet still readable)
@@ -65,5 +65,5 @@ Tick an item only when its evidence exists in the repo or a captured log (rule �
 - [x] P6.6  docs/BHARAT_EDGE_AI_SOC_VERIFICATION.md
 - [x] P6.7  docs/BHARAT_EDGE_AI_SOC_BENCHMARK.md
 - [x] P6.8  docs/BHARAT_EDGE_AI_SOC_GETTING_STARTED.md (30-min demo)
-- [ ] P6.9  tag v3.0.0 on main after CI green
+- [x] P6.9  tag v3.0.0 on main after CI green
 - [x] P6.10 public GitHub release + announcement posts (HN / r/RISCV / LinkedIn)
