@@ -1,9 +1,0 @@
-
-✗ FAILED: UDB outputs (nexrv1-rv32imac)
-  Output: /home/hariom/c-class-gh/compliance/act-rv32/work/nexrv1-rv32imac/env/rvtest_config.h
-  Error output:
-    Configuration `nexrv1-rv32imac` is not valid, so it cannot generate a header:
-    Parameter `TRAP_ON_SFENCE_VMA_WHEN_SATP_MODE_IS_READ_ONLY` must have a value in a full configuration
-
-  Action: write_udb_outputs(/home/hariom/c-class-gh/compliance/act-rv32/nexrv1-rv32imac.yaml, /home/hariom/c-class-gh/compliance/act-rv32/work/nexrv1-rv32imac/env, 0.1.0a0)
-✗ DUT prep failed: 1 task(s)

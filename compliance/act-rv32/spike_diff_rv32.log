@@ -1,7 +1,0 @@
-== Spike rv32 differential ==
-no rv32ui-p-* test binary found under /home/hariom/riscv-tests/isa
-SKIPPED (need riscv-tests rv32 build, terminating tohost=0 programs)
-
-Note: demo ELFs (software/build/*.elf) are infinite-loop firmware and
-do NOT terminate; running spike on them would hang. Use a terminating
-test ELF, not a demo.

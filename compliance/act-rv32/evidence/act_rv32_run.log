@@ -1,4 +1,0 @@
-== rv32 ACT runner ==
-config: compliance/act-rv32/nexrv1-rv32imac.yaml
-NO_RV32_CORE_BUILT -- this runner requires obj_dir/VmkTbSoc_rv32
-Build via: cd test_soc/c64_c32 && ... (C32 BSV build)
