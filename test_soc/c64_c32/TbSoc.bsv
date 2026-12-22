@@ -405,7 +405,7 @@ package TbSoc;
               if ((d.size == 2 || d.size == 3) &&
                   d.data[31:0] == 32'h00000001 &&
                   (d.address[31:0] == 32'h80001000 ||
-                   d.address[31:0] == 32'h80002000))
+                   d.address[31:0] == 32'h80002000 || d.address[31:0] == 32'h80000010))
                 rg_tohost_halt <= True;
           end
         end
