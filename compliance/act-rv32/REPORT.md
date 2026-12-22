@@ -33,7 +33,7 @@
 
 ## Evidence
 - ELF generation log: compliance/act-rv32/evidence/act_generate5.log
-- DUT trace:          compliance/act-rv32/evidence/rtl_act_rv32_i.log
+- DUT trace:          generated as rtl.dump by ./obj_dir/VmkTbSoc_rv32 +rtldump (3.6M lines; not committed due to size); comparison summary in evidence/act_sample_compare_i.log
 - Trace diff:         compliance/act-rv32/evidence/act_sample_compare_i.log
 - Spike reference:    compliance/act-rv32/evidence/spike_act_rv32_i.log
 - DUT halt:           test_soc/c64_c32/TbSoc.bsv -- halt includes
