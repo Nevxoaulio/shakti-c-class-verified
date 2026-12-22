@@ -4,9 +4,9 @@
 **Date:** 2026-12-20
 **Evidence:** soc/PHASE0_INVENTORY.md, soc/phase0_evidence/00–07
 
-## Gate conditions applied (§6.3 of the brief)
+## Gate conditions applied (Section 6.3 of the brief)
 
-| Condition (§6.3) | Observed | Evidence |
+| Condition (Section 6.3) | Observed | Evidence |
 |---|---|---|
 | Core + peripherals + basic EDA access present → proceed | Peripherals ✅, EDA open tools ✅, VEGA core ❌ | inventory rows 1–10, 30 |
 | Core present, EDA pending → open tools | N/A (core absent) | — |
@@ -18,11 +18,11 @@
 
 1. **VEGA ET1031 RTL is not in hand.** No `vendor/`, no `hardware/`; `find` for
    `*vega*`/`*et1031*` returns only doc skeletons under `security/vega_ecosystem/`.
-   No ChipIN/EDA/PDK artefacts in the repo. Per §6.3 this is the Pivot B trigger.
+   No ChipIN/EDA/PDK artefacts in the repo. Per Section 6.3 this is the Pivot B trigger.
 
 2. **Zone B is not implemented.** RO-PUF is a 423-byte README; AES-GCM, ECC-P256
    (crypto — `devices/ecc/` is error-correcting code), and BCH have zero hits.
-   Per §6.3 this is the Pivot C trigger: RO-PUF first (minimal HW + software),
+   Per Section 6.3 this is the Pivot C trigger: RO-PUF first (minimal HW + software),
    defer AES/ECC/BCH to Phase 5 or source open cores.
 
 3. **Peripherals are substitutable.** ASTRA is C-DAC's naming; the verified Shakti
@@ -35,7 +35,7 @@
 
 5. **Open tools satisfy the design flow.** gcc, verilator, iverilog, yosys, sby,
    bsc, spike, sail, act all present (row 30). No commercial PDK needed for the
-   reference design; PDK stays out of the repo per §8.
+   reference design; PDK stays out of the repo per Section 8.
 
 ## Consequences
 

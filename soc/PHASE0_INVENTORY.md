@@ -29,13 +29,13 @@ Gap severity: BLOCKER / HIGH / MEDIUM / LOW / NONE / EXTERNAL (not in repo).
 | 15 | AES-GCM (HW or FW) | **NO** | find `*aes*` → 0 hits (03_zone_b.txt) | MEDIUM | defer to Phase 5 / open core |
 | 16 | ECC-P256 (HW or FW) | **NO** | `devices/ecc/` = error-correcting code (`common_bsv/ecc_hamming.bsv`, `devices/ecc/ldpc/`), **not** elliptic-curve | MEDIUM | defer |
 | 17 | BCH | **NO** | find `*bch*` → 0 hits; `devices/onfi/InterfaceECC*.bsv` = NAND ECC, not BCH | LOW | defer |
-| 18 | PMP implementation | YES (4 entries, verified) | `security/pmp_demo/pmp_demo.log`; `docs/V230_RTL_CHANGES.md` §"Phase A" (4→16 roadmap) | KNOWN LIMIT | reuse pattern; 4 entries on C-Class |
+| 18 | PMP implementation | YES (4 entries, verified) | `security/pmp_demo/pmp_demo.log`; `docs/V230_RTL_CHANGES.md` section"Phase A" (4→16 roadmap) | KNOWN LIMIT | reuse pattern; 4 entries on C-Class |
 | 19 | Edge-AI accelerator RTL | **NO** | no `ai`/`npu`/`mac` hits | — | new work, Phase 3 |
 | 20 | NEX-RV1 spec document | **NO** | no `docs/NEX_RV1_SPEC.md`; only `security/{foc_ref,rot_puf_demo,vega_ecosystem,bms_safety_ref}/README.md:1` mention NEX-RV1 (04_docs_refs.txt) | MEDIUM | write in Phase 1 |
 | 21 | DLI 202600182 — promised deliverables | EXTERNAL | not in repo (application is outside repo) | EXTERNAL | track outside repo |
 | 22 | DLI — received to date | EXTERNAL | no artefacts in repo (05_dli_chipin.txt) | EXTERNAL | confirm outside repo |
 | 23 | EDA grid access (commercial) | EXTERNAL / pending | no commercial-tool artefacts in repo | LOW | open tools suffice (Pivot A within B) |
-| 24 | PDK access | EXTERNAL (correct) | no PDK in repo — per §8, must never be committed | — | keep out of repo |
+| 24 | PDK access | EXTERNAL (correct) | no PDK in repo — per Section 8, must never be committed | — | keep out of repo |
 | 25 | ACT4 config reusable | **YES** | `compliance/act/nexrv1-rv64gc.yaml` (already NEX-RV1-named), `test_config.yaml`, `sail.json`, `link.ld`, `rvmodel_macros.h`, `results.txt` | LOW | copy → RV32IMAC config in Phase 4 |
 | 26 | CoreMark port reusable | **YES** | `bench/coremark/{core_portme.c,start.S,link.ld,build_and_run.sh}`, `run_verilator_25iter.log`, `coremark.log` (2.30) | LOW | adapt for RV32 |
 | 27 | PMP demo reusable | **YES** | `security/pmp_demo/{pmp_demo.S,pmp_demo.log,build.sh,link.ld}` | LOW | adapt to VEGA PMP |
@@ -43,7 +43,7 @@ Gap severity: BLOCKER / HIGH / MEDIUM / LOW / NONE / EXTERNAL (not in repo).
 | 29 | Spike differential script reusable | **YES** | `scripts/compare_spike.py` | LOW | adapt to rv32 |
 | 30 | Toolchain complete | **YES** (−1) | 07_toolchain.txt: gcc, verilator, iverilog, yosys, sby, bsc, spike, sail, act all OK; `Vtb_top` MISSING | LOW | rebuild Vtb_top |
 | 31 | FreeRTOS / Zephyr RV32 port | **NO** | 0 hits | MEDIUM | Phase 5 |
-| 32 | Minimal Linux path | PARTIAL | `linux/` dir (other chat's — do not touch, §5 rule 2) | LOW | coordinate |
+| 32 | Minimal Linux path | PARTIAL | `linux/` dir (other chat's — do not touch, Section 5 rule 2) | LOW | coordinate |
 | 33 | RV32 core availability (C32) | **CHECK** | `test_soc/c64_c32/` exists (01_vega.txt); contents not yet inspected | UNKNOWN | inspect in Phase 1 — could narrow the RV32 gap |
 
 ## B. Gap analysis summary

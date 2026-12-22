@@ -50,7 +50,7 @@ simulate with Icarus Verilog against `build/hw/verilog/*.v` (`+rtldump`).
 
 **Result:** 54 / 55 PASS. `rv64ui-p-ma_data` is a documented, spec-legal
 divergence — the DUT traps on misaligned accesses (RISC-V Unprivileged
-Spec §2.6; no hardware split-access LSU), writing `tohost = 0x539`.
+Spec Section 2.6; no hardware split-access LSU), writing `tohost = 0x539`.
 
 ## 2. Tooling cross-validation: `pack_mem.py` vs SiFive `elf2hex`
 
@@ -83,7 +83,7 @@ Reference model: Spike built locally at `~/riscv-isa-sim/build/spike`.
     spike --isa=rv64gc --log-commits <elf> > /tmp/<name>.spike.log
 
 DUT trace: `rtl.dump` produced by `vvp +rtldump`. The C-Class harness's
-`mkTbSoc.v` includes a `TOHOST_HALT` patch (see §4) so simulation stops
+`mkTbSoc.v` includes a `TOHOST_HALT` patch (see Section 4) so simulation stops
 one cycle after the first store to `tohost` (0x80001000).
 
 Comparison: `scripts/compare_spike.py` parses both logs into per-commit

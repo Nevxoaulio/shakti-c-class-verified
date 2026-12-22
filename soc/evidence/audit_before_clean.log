@@ -1,0 +1,151 @@
+=== working tree status (not committed yet) ===
+ M Makefile
+ M bench/coremark/coremark.elf
+ M boot.LSB
+ M boot.MSB
+ M boot/Makefile.inc
+ D build/hw/verilog/BRAM1Load.v
+ M build/hw/verilog/mkDebugSoc.v
+ M build/hw/verilog/mkSoc.v
+ M build/hw/verilog/mkTbSoc.v
+ M build/hw/verilog/mk_csrbox.v
+ M build/hw/verilog/mk_debug.v
+ M build/hw/verilog/mkbpu.v
+ M build/hw/verilog/mkccore_axi4.v
+ M build/hw/verilog/mkcombo_mul.v
+ M build/hw/verilog/mkdcache.v
+ M build/hw/verilog/mkdcache_data.v
+ M build/hw/verilog/mkdcache_fb_v2.v
+ M build/hw/verilog/mkdcache_tag.v
+ M build/hw/verilog/mkdmem.v
+ M build/hw/verilog/mkfa_dtlb.v
+ M build/hw/verilog/mkfa_itlb.v
+ M build/hw/verilog/mkfpu.v
+ M build/hw/verilog/mkfpu_bsvfloat.v
+ M build/hw/verilog/mkicache.v
+ M build/hw/verilog/mkicache_data.v
+ M build/hw/verilog/mkicache_fb_v2.v
+ M build/hw/verilog/mkicache_tag.v
+ M build/hw/verilog/mkimem.v
+ M build/hw/verilog/mkiobuffer.v
+ M build/hw/verilog/mkjtagdtm.v
+ M build/hw/verilog/mkmbox.v
+ M build/hw/verilog/mkregisterfile.v
+ M build/hw/verilog/mkrestoring_div.v
+ M build/hw/verilog/mkriscv.v
+ M build/hw/verilog/mkscoreboard.v
+ M build/hw/verilog/mksign_dump.v
+ M build/hw/verilog/mkstage0.v
+ M build/hw/verilog/mkstage1.v
+ M build/hw/verilog/mkstage2.v
+ M build/hw/verilog/mkstage3.v
+ M build/hw/verilog/mkstage4.v
+ M build/hw/verilog/mkstage5.v
+ M build/hw/verilog/mkstorebuffer.v
+ M build/hw/verilog/module_chk_interrupt.v
+ M build/hw/verilog/module_decode_word32.v
+ M build/hw/verilog/module_fn_add.v
+ M build/hw/verilog/module_fn_base_alu.v
+ M build/hw/verilog/module_fn_bru.v
+ M build/hw/verilog/module_fn_bru2.v
+ M build/hw/verilog/module_fn_bypass.v
+ M build/hw/verilog/module_fn_compare.v
+ M build/hw/verilog/module_fn_decode.v
+ M build/hw/verilog/module_fn_decode_fn.v
+ M build/hw/verilog/module_fn_decode_immediate.v
+ M build/hw/verilog/module_fn_decode_insttype.v
+ M build/hw/verilog/module_fn_decode_mem_access.v
+ M build/hw/verilog/module_fn_decode_rd.v
+ M build/hw/verilog/module_fn_decode_rdtype.v
+ M build/hw/verilog/module_fn_decode_rs1.v
+ M build/hw/verilog/module_fn_decode_rs1type.v
+ M build/hw/verilog/module_fn_decode_rs2.v
+ M build/hw/verilog/module_fn_decode_rs2type.v
+ M build/hw/verilog/module_fn_decode_rs3.v
+ M build/hw/verilog/module_fn_decode_rs3type.v
+ M build/hw/verilog/module_fn_decode_trapcause.v
+ M build/hw/verilog/module_fn_decompress.v
+ M build/hw/verilog/module_fn_logic.v
+ M build/hw/verilog/module_fn_pmp_lookup.v
+ M build/hw/verilog/module_fn_shift.v
+ M build/hw/verilog/module_hasCSRPermission.v
+ M build/hw/verilog/module_valid_csr_access.v
+ M code.mem
+ M scripts/gen_boot.sh
+ M test_soc/c64_c32/TbSoc.bsv
+?? collect.sh
+?? linux/
+?? rootfs/
+?? run_phase1_safe.sh
+?? scripts/bringup.py
+?? soc/evidence/audit_before_clean.log
+
+=== tracked files larger than 100 KB (should be few/none) ===
+  77609440 compliance/act-rv32/spike_run.log
+  75497472 test_soc/c64_c32/gdb_setup/code.mem32
+  71303168 test_soc/c64_c32/gdb_setup/code.mem64
+  16992072 bench/coremark/run_verilator_25iter_float.log
+  12667307 compliance/act-rv32/evidence/act_sample_compare.log
+   4543196 compliance/act-rv32/evidence/spike_act_rv32.log
+   4093896 soc/evidence/rv64_bak/VmkTbSoc_rv64
+    769580 build/hw/verilog/mkSoc.v
+    471593 build/hw/verilog/mkdcache.v
+    370828 build/hw/verilog/mkdcache_fb_v2.v
+    370306 src/obsolete/m_ext/multiplier_designs/Report.pdf
+    361761 build/hw/verilog/mkbpu.v
+    343609 soc/evidence/rv32_generate_verilog.log
+    330100 build/hw/verilog/mkTbSoc.v
+    301357 soc/evidence/c32_build2.log
+    269591 compliance/act-rv32/evidence/spike_act_rv32_i.log
+    249881 soc/evidence/rv64_bak/mkTbSoc_rv64.v
+    228009 code.mem
+    197753 build/hw/verilog/mkriscv.v
+    191952 build/hw/verilog/mkfpu_bsvfloat.v
+    185221 build/hw/verilog/mk_debug.v
+    180146 compliance/act-rv32/evidence/spike_rv32_noc.log
+    169271 build/hw/verilog/mk_csrbox.v
+    160178 compliance/act-rv32/evidence/spike_rv32.log
+    147194 build/hw/verilog/mkicache.v
+    144994 build/hw/verilog/mkccore_axi4.v
+    118150 docs/source/pipeline.png
+    110607 build/hw/verilog/mkstage3.v
+    106117 build/hw/verilog/mkstage5.v
+
+=== evidence dir file counts by top-level ===
+soc/evidence: 25 files, 5.2M
+compliance/act-rv32/evidence: 23 files, 18M
+ai_accel/evidence: 6 files, 36K
+software/evidence: 5 files, 20K
+
+=== empty tracked files ===
+EMPTY: app_log
+EMPTY: compliance/act-rv32/evidence/pack_mem_rv32.err
+EMPTY: compliance/act-rv32/evidence/pack_mem_rv32.log
+EMPTY: compliance/act-rv32/evidence/rtl_act_rv32.log
+EMPTY: compliance/act-rv32/evidence/rtl_act_rv32_i.log
+EMPTY: compliance/act-rv32/evidence/rtl_sim_rv32.log
+EMPTY: compliance/act-rv32/evidence/rv32_test_build.log
+EMPTY: compliance/act-rv32/evidence/rv32_test_build_noc.log
+EMPTY: compliance/act-rv32/evidence/sim_main_check.log
+EMPTY: signature
+EMPTY: software/evidence/host_build.log
+
+=== work caches ===
+75M	compliance/act-rv32/work
+361
+
+=== suspicious names ===
+soc/evidence/c32_pip.logclear
+soc/evidence/rv64_bak
+
+=== files that should NOT be in the repo (must be zero hits) ===
+app_log
+bench/coremark/coremark.elf
+boot.LSB
+boot.MSB
+code.mem
+compliance/act-rv32/test_rv32_min.elf
+compliance/act-rv32/test_rv32_min_noc.elf
+security/pmp_demo/pmp_demo.elf
+test_soc/c64_c32/gdb_setup/code.mem32
+test_soc/c64_c32/gdb_setup/code.mem64

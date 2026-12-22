@@ -1,6 +1,6 @@
 # PROGRESS — Bharat Edge-AI SoC (v3.0.0)
 
-Tick an item only when its evidence exists in the repo or a captured log (rule §10.1).
+Tick an item only when its evidence exists in the repo or a captured log (rule Section 10.1).
 - Report: `python3 soc/scripts/progress_report.py`
 - Tick:   `python3 soc/scripts/tick.py P1.1`
 - Untick: `python3 soc/scripts/tick.py --untick P1.1`
