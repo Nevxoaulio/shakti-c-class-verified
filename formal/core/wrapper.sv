@@ -1,11 +1,25 @@
 `ifndef CCLASS_RVFI_WRAPPER_SV
 `define CCLASS_RVFI_WRAPPER_SV
+// Shakti C-Class RVFI wrapper (formal).  Defines used by the check configs:
+//   FORMAL_SYMREG                  architectural integer registers x1..x31 start with
+//                                  arbitrary (constant) values instead of zero; the same
+//                                  values feed the core register file and the shadow RF.
+//   FORMAL_BRANCH_JUMP_SAFE_IMEM   instruction memory restricted to non-trapping
+//                                  nop / branch / jal / jalr words (+ in-RAM jalr target).
+//   FORMAL_REAL_ICACHE_DATA        (bram_stub.sv) I-cache data banks are real memories.
 
 module rvfi_wrapper (
     input clock,
     input reset,
     `RVFI_OUTPUTS
 );
+
+// ---- Initial architectural register values (x1..x31) ----
+`ifdef FORMAL_SYMREG
+`rvformal_rand_const_reg [1983:0] init_regs;
+`else
+wire [1983:0] init_regs = 1984'h0;
+`endif
 
 // ---- AXI4 master wires ----
 wire [31:0] i_araddr; wire [7:0] i_arlen; wire [2:0] i_arsize;
@@ -46,7 +60,7 @@ end
 wire core_reset = reset || (rst_stretch < 8'd2);
 
 mkccore_axi4 #(.hartid(64'h0)) u_core (
-    .CLK(clock), .RST_N(!core_reset), .resetpc(64'h0000_0000_8000_0000),
+    .CLK(clock), .RST_N(!core_reset), .resetpc(64'h0000_0000_8000_0000), .init_regs(init_regs),
     .master_i_ARADDR(i_araddr), .master_i_ARLEN(i_arlen), .master_i_ARSIZE(i_arsize),
     .master_i_ARID(i_arid), .master_i_ARPROT(i_arprot), .master_i_ARUSER(i_aruser),
     .master_i_ARBURST(i_arburst), .master_i_ARVALID(i_arvalid), .master_i_ARREADY(i_arready),
@@ -183,25 +197,131 @@ wire [63:0] clog_reg_wdata = commitlog[74:11];
 wire [4:0] clog_reg_rd = commitlog[10:6];
 wire clog_reg_irf = commitlog[5];
 
-// ---- Shadow RF ----
+// ---- Shadow RF (shadow_x_flat_case) ----
 reg [2047:0] shadow_x_flat;
 wire shadow_we = clog_valid && (
     (clog_tag==2'd3 && clog_reg_irf) ||
-    (clog_tag==2'd1 && clog_mem_access==3'd0 && clog_mem_irf) ||
+    (clog_tag==2'd1 && (clog_mem_access==3'd0 || clog_mem_access==3'd2) && clog_mem_irf) ||
     (clog_tag==2'd2)
 );
 wire [4:0] shadow_wa = (clog_tag==2'd3)?clog_reg_rd : (clog_tag==2'd1)?clog_mem_rd : clog_csr_rd;
 wire [63:0] shadow_wd = (clog_tag==2'd3)?clog_reg_wdata : (clog_tag==2'd1)?clog_mem_cdata : clog_csr_rdata;
 always @(posedge clock) begin
-    if (reset) shadow_x_flat <= 2048'h0;
-    else if (shadow_we && shadow_wa != 5'h0) shadow_x_flat[shadow_wa*64 +: 64] <= shadow_wd;
+    if (reset) shadow_x_flat <= {init_regs, 64'h0};
+    else if (shadow_we) begin
+        case (shadow_wa)
+            5'd1: shadow_x_flat[64 +: 64] <= shadow_wd;
+            5'd2: shadow_x_flat[128 +: 64] <= shadow_wd;
+            5'd3: shadow_x_flat[192 +: 64] <= shadow_wd;
+            5'd4: shadow_x_flat[256 +: 64] <= shadow_wd;
+            5'd5: shadow_x_flat[320 +: 64] <= shadow_wd;
+            5'd6: shadow_x_flat[384 +: 64] <= shadow_wd;
+            5'd7: shadow_x_flat[448 +: 64] <= shadow_wd;
+            5'd8: shadow_x_flat[512 +: 64] <= shadow_wd;
+            5'd9: shadow_x_flat[576 +: 64] <= shadow_wd;
+            5'd10: shadow_x_flat[640 +: 64] <= shadow_wd;
+            5'd11: shadow_x_flat[704 +: 64] <= shadow_wd;
+            5'd12: shadow_x_flat[768 +: 64] <= shadow_wd;
+            5'd13: shadow_x_flat[832 +: 64] <= shadow_wd;
+            5'd14: shadow_x_flat[896 +: 64] <= shadow_wd;
+            5'd15: shadow_x_flat[960 +: 64] <= shadow_wd;
+            5'd16: shadow_x_flat[1024 +: 64] <= shadow_wd;
+            5'd17: shadow_x_flat[1088 +: 64] <= shadow_wd;
+            5'd18: shadow_x_flat[1152 +: 64] <= shadow_wd;
+            5'd19: shadow_x_flat[1216 +: 64] <= shadow_wd;
+            5'd20: shadow_x_flat[1280 +: 64] <= shadow_wd;
+            5'd21: shadow_x_flat[1344 +: 64] <= shadow_wd;
+            5'd22: shadow_x_flat[1408 +: 64] <= shadow_wd;
+            5'd23: shadow_x_flat[1472 +: 64] <= shadow_wd;
+            5'd24: shadow_x_flat[1536 +: 64] <= shadow_wd;
+            5'd25: shadow_x_flat[1600 +: 64] <= shadow_wd;
+            5'd26: shadow_x_flat[1664 +: 64] <= shadow_wd;
+            5'd27: shadow_x_flat[1728 +: 64] <= shadow_wd;
+            5'd28: shadow_x_flat[1792 +: 64] <= shadow_wd;
+            5'd29: shadow_x_flat[1856 +: 64] <= shadow_wd;
+            5'd30: shadow_x_flat[1920 +: 64] <= shadow_wd;
+            5'd31: shadow_x_flat[1984 +: 64] <= shadow_wd;
+            default: ;
+        endcase
+    end
 end
 
 // ---- Branch/jump 1-commit lookahead ----
 wire [4:0] clog_rs1_a = clog_insn[19:15];
 wire [4:0] clog_rs2_a = clog_insn[24:20];
-wire [63:0] clog_rs1_val = (clog_rs1_a==5'h0)?64'h0 : shadow_x_flat[clog_rs1_a*64 +: 64];
-wire [63:0] clog_rs2_val = (clog_rs2_a==5'h0)?64'h0 : shadow_x_flat[clog_rs2_a*64 +: 64];
+reg [63:0] clog_rs1_val, clog_rs2_val;
+always @* begin
+    case (clog_rs1_a)
+        5'd1: clog_rs1_val = shadow_x_flat[64 +: 64];
+        5'd2: clog_rs1_val = shadow_x_flat[128 +: 64];
+        5'd3: clog_rs1_val = shadow_x_flat[192 +: 64];
+        5'd4: clog_rs1_val = shadow_x_flat[256 +: 64];
+        5'd5: clog_rs1_val = shadow_x_flat[320 +: 64];
+        5'd6: clog_rs1_val = shadow_x_flat[384 +: 64];
+        5'd7: clog_rs1_val = shadow_x_flat[448 +: 64];
+        5'd8: clog_rs1_val = shadow_x_flat[512 +: 64];
+        5'd9: clog_rs1_val = shadow_x_flat[576 +: 64];
+        5'd10: clog_rs1_val = shadow_x_flat[640 +: 64];
+        5'd11: clog_rs1_val = shadow_x_flat[704 +: 64];
+        5'd12: clog_rs1_val = shadow_x_flat[768 +: 64];
+        5'd13: clog_rs1_val = shadow_x_flat[832 +: 64];
+        5'd14: clog_rs1_val = shadow_x_flat[896 +: 64];
+        5'd15: clog_rs1_val = shadow_x_flat[960 +: 64];
+        5'd16: clog_rs1_val = shadow_x_flat[1024 +: 64];
+        5'd17: clog_rs1_val = shadow_x_flat[1088 +: 64];
+        5'd18: clog_rs1_val = shadow_x_flat[1152 +: 64];
+        5'd19: clog_rs1_val = shadow_x_flat[1216 +: 64];
+        5'd20: clog_rs1_val = shadow_x_flat[1280 +: 64];
+        5'd21: clog_rs1_val = shadow_x_flat[1344 +: 64];
+        5'd22: clog_rs1_val = shadow_x_flat[1408 +: 64];
+        5'd23: clog_rs1_val = shadow_x_flat[1472 +: 64];
+        5'd24: clog_rs1_val = shadow_x_flat[1536 +: 64];
+        5'd25: clog_rs1_val = shadow_x_flat[1600 +: 64];
+        5'd26: clog_rs1_val = shadow_x_flat[1664 +: 64];
+        5'd27: clog_rs1_val = shadow_x_flat[1728 +: 64];
+        5'd28: clog_rs1_val = shadow_x_flat[1792 +: 64];
+        5'd29: clog_rs1_val = shadow_x_flat[1856 +: 64];
+        5'd30: clog_rs1_val = shadow_x_flat[1920 +: 64];
+        5'd31: clog_rs1_val = shadow_x_flat[1984 +: 64];
+        default: clog_rs1_val = 64'h0;
+    endcase
+end
+always @* begin
+    case (clog_rs2_a)
+        5'd1: clog_rs2_val = shadow_x_flat[64 +: 64];
+        5'd2: clog_rs2_val = shadow_x_flat[128 +: 64];
+        5'd3: clog_rs2_val = shadow_x_flat[192 +: 64];
+        5'd4: clog_rs2_val = shadow_x_flat[256 +: 64];
+        5'd5: clog_rs2_val = shadow_x_flat[320 +: 64];
+        5'd6: clog_rs2_val = shadow_x_flat[384 +: 64];
+        5'd7: clog_rs2_val = shadow_x_flat[448 +: 64];
+        5'd8: clog_rs2_val = shadow_x_flat[512 +: 64];
+        5'd9: clog_rs2_val = shadow_x_flat[576 +: 64];
+        5'd10: clog_rs2_val = shadow_x_flat[640 +: 64];
+        5'd11: clog_rs2_val = shadow_x_flat[704 +: 64];
+        5'd12: clog_rs2_val = shadow_x_flat[768 +: 64];
+        5'd13: clog_rs2_val = shadow_x_flat[832 +: 64];
+        5'd14: clog_rs2_val = shadow_x_flat[896 +: 64];
+        5'd15: clog_rs2_val = shadow_x_flat[960 +: 64];
+        5'd16: clog_rs2_val = shadow_x_flat[1024 +: 64];
+        5'd17: clog_rs2_val = shadow_x_flat[1088 +: 64];
+        5'd18: clog_rs2_val = shadow_x_flat[1152 +: 64];
+        5'd19: clog_rs2_val = shadow_x_flat[1216 +: 64];
+        5'd20: clog_rs2_val = shadow_x_flat[1280 +: 64];
+        5'd21: clog_rs2_val = shadow_x_flat[1344 +: 64];
+        5'd22: clog_rs2_val = shadow_x_flat[1408 +: 64];
+        5'd23: clog_rs2_val = shadow_x_flat[1472 +: 64];
+        5'd24: clog_rs2_val = shadow_x_flat[1536 +: 64];
+        5'd25: clog_rs2_val = shadow_x_flat[1600 +: 64];
+        5'd26: clog_rs2_val = shadow_x_flat[1664 +: 64];
+        5'd27: clog_rs2_val = shadow_x_flat[1728 +: 64];
+        5'd28: clog_rs2_val = shadow_x_flat[1792 +: 64];
+        5'd29: clog_rs2_val = shadow_x_flat[1856 +: 64];
+        5'd30: clog_rs2_val = shadow_x_flat[1920 +: 64];
+        5'd31: clog_rs2_val = shadow_x_flat[1984 +: 64];
+        default: clog_rs2_val = 64'h0;
+    endcase
+end
 wire is_branch_jump = (clog_insn[6:0]==7'b1100011)||(clog_insn[6:0]==7'b1101111)||(clog_insn[6:0]==7'b1100111);
 
 reg pend_valid, pend_wait_pc;
@@ -379,6 +499,14 @@ generate
                           (sw[6:0] == 7'b1100111 && sw[14:12] == 3'b000 && sw[21] == 1'b0) );
     end
 endgenerate
+`endif
+
+`ifdef FORMAL_BRANCH_JUMP_SAFE_IMEM
+// Scope: non-trapping execution. jalr target must be inside the 4KB RAM region
+// at 0x80000000 (outside it the core takes an access-fault trap, which the
+// commitlog does not expose to RVFI).
+wire [63:0] a_jalr_tgt = (pres_rs1 + a_imm_i) & ~64'd1;
+always @* if (pres_valid && a_op == 7'b1100111) assume (a_jalr_tgt[63:12] == 52'h80000);
 `endif
 
 endmodule
