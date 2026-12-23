@@ -1,12 +1,12 @@
-# Bharat Edge-AI SoC -- Getting Started (draft)
+# Bharat Edge-AI SoC -- Getting Started (v3.0.0)
 
-1. Inspect architecture: soc/ARCHITECTURE.md
-2. Build/run AI accelerator test:
-   bash ai_accel/scripts/build_and_run.sh
-   Logs: ai_accel/evidence/
-3. Build software demos:
-   bash software/build_demos.sh
-4. Host logic test:
-   bash software/build_host_test.sh
-5. SoC smoke (fallback): bash soc/scripts/smoke_soc.sh
-Note: full RV32 SoC simulation and NEX-RV1 VEGA swap-in pending.
+1. Architecture: soc/ARCHITECTURE.md
+2. Edge-AI accelerator test: bash ai_accel/scripts/build_and_run.sh (logs in ai_accel/evidence/).
+   Unit tests: bash ai_accel/scripts/run_unit_tests.sh
+3. Software builds: bash software/build_demos.sh
+   Host tests: bash software/build_host_test.sh
+   RTOS scheduler: bash software/build_rtos.sh
+4. RV32 C32 core build: bash soc/scripts/build_c32_rv32.sh (local Verilator binary obj_dir/VmkTbSoc_rv32).
+5. ACT RV32 configuration: compliance/act-rv32/README.md; report compliance/act-rv32/REPORT.md.
+6. SoC smoke: bash soc/scripts/smoke_soc.sh
+Note: NEX-RV1 VEGA ET1031 swap-in awaits C-DAC RTL; CAN-FD / AES / ECC / BCH are not implemented in v3.0.0.

@@ -1,14 +1,9 @@
-# RV32IMAC ACT config (P4.4)
+# RV32IMAC ACT configuration (v3.0.0)
 
-nexrv1-rv32imac.yaml is a derived config (from nexrv1-rv64gc.yaml); it
-removes RV64-only extensions (Sv39, Sv48, Svade, Ssu64xl, Svbare, Zcd, Za128rs).
-It is a starting point -- run needs a build of the C32IMACSU core
-(test_soc/c64_c32/c32imacsu_deps.yaml) or the VEGA ET1031 core, neither of
-which has been built in Phase 2 (which used the C-Class RV64GC fallback).
-
-To run, once a RV32 core build exists:
-    cd ~/act
-    ./work/riscv_arch_tests/... (ACT flow) with --config compliance/act-rv32/nexrv1-rv32imac.yaml
-
-Current baseline (for reference): v2.2.0 RV64GC 443/624 PASS
-(docs/C_CLASS_DATASHEET.md).
+- Config: compliance/act-rv32/nexrv1-rv32imac.yaml (RV32IMAFCSU; MXLEN/SXLEN/UXLEN=32; ASID_WIDTH=9; Zcf added; D/Sv removed).
+- Sail config: compliance/act-rv32/sail.json (xlen=32).
+- ACT ELF generation: 361 of 362 ELFs generated; Exceptions_S-00 is blocked by a Sail 0.17.1 assertion.
+- Sample RV32I ELF simulated on C32 RV32IMAC RTL; trace comparison logged; 159 S-mode trap mismatches documented.
+- Full-suite pass is not claimed. See compliance/act-rv32/REPORT.md and evidence/act_sample_compare_i.log.
+- C32 build recipe: soc/scripts/build_c32_rv32.sh.
+- Test config: compliance/act-rv32/test_config.yaml.

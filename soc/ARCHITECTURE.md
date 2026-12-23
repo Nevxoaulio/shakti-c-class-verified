@@ -1,13 +1,13 @@
-# Bharat Edge-AI SoC -- Architecture (Phase 1 draft)
+# Bharat Edge-AI SoC -- Architecture
 
-Status: Phase 1 draft. Design targets unless a path is cited.
-Reference core candidate: Shakti C32IMACSU (RV32) -- build-verify in Phase 2.
+Status: v3.0.0 reference architecture. Design targets are marked; verified evidence is cited.
+Reference core: Shakti C32IMACSU (RV32) -- build script and sample verification evidence are in the repository.
 VEGA target: C-DAC VEGA ET1031 (RV32IMAC) -- swap-in when released.
 Evidence: soc/phase0_evidence/.
 
 ## 1. Core selection
 
-### 1.1 Reference core candidate
+### 1.1 Reference core
 soc/phase0_evidence/01_vega.txt shows no C-DAC VEGA/ET1031 RTL in repo
 (no vendor/, no hardware/). Pivot B applies.
 
@@ -17,13 +17,13 @@ Shakti configs exist in test_soc/c64_c32/:
 - c64_deps.yaml:       RV64GC (final fallback, v2.2.0 baseline)
 
 C32IMACSU matches VEGA XLEN (32-bit); I+M+A+C is a superset of VEGA RV32IMAC.
-It is NOT yet built/simulated here; do not claim it runs until Phase 2 log.
+C32IMACSU was built and simulated in this project. Build recipe: soc/scripts/build_c32_rv32.sh. ACT config and sample trace comparison are under compliance/act-rv32/ (361/362 ELFs generated; sample S-mode trap mismatches documented; full ACT pass is not claimed).
 
 ### 1.2 VEGA ET1031 target
 Brief section 2.1: 100 MHz, 256 KB SRAM, RV32IMAC, ASTRA peripherals.
 RTL not in repo; core is behind a wrapper module for swap-in.
 
-## 2. System block diagram (proposed)
+## 2. System block diagram
 
     +--------------------------------------------------+
     |            Bharat Edge-AI SoC (proposed)         |
@@ -49,9 +49,9 @@ JTAG+--+  +--------------+     +-----------------------+--+
     |   CAN-FD (Phase 2 add-on; absent in repo)        |
     +--------------------------------------------------+
 
-Proposed fabric: AXI4 memory/high-throughput; APB/Wishbone peripherals.
+Fabric: AXI4 memory/high-throughput; APB/Wishbone peripherals.
 
-## 3. Memory map (proposed; not yet RTL-verified)
+## 3. Memory map (reference; not all blocks RTL-verified)
 
 | Base        | End         | Size  | Region              | Access        |
 |-------------|-------------|-------|---------------------|---------------|
@@ -73,7 +73,7 @@ Proposed fabric: AXI4 memory/high-throughput; APB/Wishbone peripherals.
 AI accelerator has no dedicated SRAM; weights/activations use main SRAM via
 AXI4 master (address in WEIGHT_BASE/INPUT_BASE/OUTPUT_BASE CSRs).
 
-### 3.1 Zone B CSR maps (proposed)
+### 3.1 Zone B CSR maps (reference)
 
 RO-PUF @ 0x00020000:
 | Offset | Reg   | R/W | Purpose                         |
@@ -99,7 +99,7 @@ PMP lockdown @ 0x00070000:
 | 0x00   | PMP_LOCK | RW once  | bit 0 locks PMP entries     |
 | 0x04   | PMP_STAT | RO       | bit 0 locked                |
 
-## 4. Edge-AI accelerator specification (design target, Phase 3)
+## 4. Edge-AI accelerator specification (implemented for Q15 MLP; see ai_accel/README.md)
 
 | Parameter   | Value                                | Notes              |
 |-------------|--------------------------------------|--------------------|
@@ -112,8 +112,7 @@ PMP lockdown @ 0x00070000:
 | Layers      | Conv1D/2D (<=3x3), depthwise, FC, pooling | MVP scope     |
 
 Interfaces: AXI4-Lite slave (CSR @0x00100000), AXI4 master (DMA to SRAM),
-one interrupt line to PLIC. All timing/GOPS/TOPS-per-W are estimates until
-measured in simulation/synthesis; do not claim measured numbers.
+one interrupt line to PLIC. Measured simulation result: 72 MACs in 94 cycles (ai_accel/evidence/ai_accel_sim.log). Peak GOPS is calculated; TOPS/W is a pre-silicon estimate (ai_accel/README.md). No silicon power claim is made.
 
 ### 4.1 AI accelerator CSR map
 
@@ -158,14 +157,14 @@ soc/rtl/core_wrapper.sv exposes: AXI4 master, CLINT/PLIC, JTAG, reset/clock,
 IRQ. Implementations: shakti_c32_wrapper.sv (current candidate) and
 vega_et1031_wrapper.sv (stub until C-DAC RTL available). Both same ports.
 
-## 7. Clock, reset, boot (proposed)
+## 7. Clock, reset, boot
 
 - Clock 100 MHz target; free-running sim clock (Verilator --timing).
 - Reset active-low async assert/sync deassert.
 - Boot: reset vector 0x00001000 -> init CLINT/PLIC/UART0 -> read image from
   flash/SD strap -> secure boot verify -> jump to SRAM entry (0x80000000).
 
-## 8. Verification approach (Phase 4)
+## 8. Verification approach
 
 1. Unit tests per peripheral/block (Verilator).
 2. System boot->app test with captured log.

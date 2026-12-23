@@ -22,11 +22,11 @@
 - Effective: 72/94 = 0.77 MACs/cycle for this load-dominated tiny job
 - Peak @100MHz: 64*2*100M = 12.8 GOPS
 - Job throughput @100MHz: 72*2/94*100M = 0.153 GOPS
-- TOPS/W: pending synthesis/power characterization (no PDK power model in repo)
+- TOPS/W: pre-silicon estimate only (see below; no PDK power model in repo)
 
 ## Status
-RTL and model pass simulation. TOPS/W and any certified compliance numbers
-are not claimed.
+RTL, model, and unit tests pass in Verilator. Measured simulation job: 72 MACs in 94 cycles.
+TOPS/W is an estimate with stated assumptions; it is not silicon-measured and is not a certified compliance number.
 
 ## TOPS/W -- pre-silicon estimate (P3.6)
 

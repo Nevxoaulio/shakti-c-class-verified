@@ -1,4 +1,4 @@
-# Reference Eval Board — Layout (v0.1, draft)
+# Reference Eval Board -- Layout (v0.1 reference)
 
 ## Board
 - 100 mm x 80 mm, 4-layer (signal / GND / PWR / signal)

@@ -7,6 +7,27 @@
 
 ---
 
+
+## Bharat Edge-AI SoC Reference Platform (v3.0.0)
+
+This branch contains the completed Bharat Edge-AI SoC reference platform:
+
+- Architecture: `soc/ARCHITECTURE.md`
+- Edge-AI accelerator: `ai_accel/README.md`
+- Software BSP and demos: `software/README.md`
+- Verification report: `docs/BHARAT_EDGE_AI_SOC_VERIFICATION.md`
+- Getting started: `docs/BHARAT_EDGE_AI_SOC_GETTING_STARTED.md`
+- Release notes: `docs/RELEASE_NOTES_v3.0.0.md`
+- Eval board BOM/layout: `hardware/BOM.csv`, `hardware/PCB_LAYOUT.md`
+
+Status: 49/49 project tasks recorded in `soc/PROGRESS.md`; release tag `v3.0.0`.
+Reference core build: C32IMACSU (RV32) via `soc/scripts/build_c32_rv32.sh`.
+Production target: C-DAC VEGA ET1031 (RV32IMAC) swap-in when RTL is available.
+
+Licensing: v3.0.0 additions are under Apache-2.0 (`LICENSE`). Upstream Shakti C-Class sources remain under BSD-3-Clause (`LICENSE.iitm`).
+
+The sections below document the verified C-Class RV64 baseline; v3.0.0 platform additions are summarized above.
+
 ## Verified Build, Boot & Test Suite (BSC 2026.01 + Icarus Verilog)
 
 Verified build of the **Shakti C-Class** RISC-V core from Bluespec BSV sources on Ubuntu 24.04 with **BSC 2026.01** and **Icarus Verilog**.
@@ -25,7 +46,7 @@ core   0: 3 0x0000000080000050 (0x00000093) x1 0x0000000000000000    # reg init
 ### Verified `rv64ui-p` Test Suite: **54 / 55 PASS**
 
 - **54 PASS**: All RV64I ALU, branches, loads/stores, shifts, `jal/jalr`, `fence`, `fence_i`, `ld_st`, `simple`, etc.
-- **1 FAIL**: `rv64ui-p-ma_data` (`tohost = 0x539`) — traps misaligned loads/stores (`Load_addr_misaligned` / `Store_addr_misaligned` in `src/stage3.bsv`), compliant with RISC-V Unprivileged Spec §2.6. Hardware split-access LSU is not enabled in this config.
+- **1 FAIL**: `rv64ui-p-ma_data` (`tohost = 0x539`) — traps misaligned loads/stores (`Load_addr_misaligned` / `Store_addr_misaligned` in `src/stage3.bsv`), compliant with RISC-V Unprivileged Spec Section 2.6. Hardware split-access LSU is not enabled in this config.
 
 Full results in `suite_results.txt`.
 
@@ -40,7 +61,7 @@ On `rv64ui-p-add`, all **509 committed instructions match exactly** (exit 0).
 
 **Full `rv64ui-p` differential suite:** `PASS=54 FAIL=0 SKIP=1` (~4 min).
 Skipped: `rv64ui-p-ma_data` (test expects hardware misaligned-access
-support; both Spike default and the DUT trap it — see methodology §5).
+support; both Spike default and the DUT trap it — see methodology Section 5).
 `rv64ui-p-ld_st` is now PASS: its tohost at `0x80002000` is resolved
 per-test from the ELF symbol table. See `docs/VERIFICATION_METHODOLOGY.md`.
 
@@ -117,4 +138,5 @@ C-Class is a member of the [SHAKTI](https://shakti.org.in) family of processors 
 Contact: **shakti.iitm@gmail.com**
 
 ## License
-Upstream BSD license — see `LICENSE.iitm`.
+Upstream Shakti C-Class sources: BSD-3-Clause, see `LICENSE.iitm`.
+v3.0.0 Bharat Edge-AI SoC additions: Apache-2.0, see `LICENSE`.
