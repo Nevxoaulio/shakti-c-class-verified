@@ -1,0 +1,81 @@
+name: formal-farm
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      filter:
+        description: "regex on job ids (default: all), e.g. '^m_' or 'alu|br_'"
+        default: "."
+      skip_smoke:
+        description: "true = skip the smoke gate"
+        default: "false"
+jobs:
+  smoke:
+    if: ${{ github.event.inputs.skip_smoke != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash farm/fetch.sh
+      - name: smoke gate
+        run: |
+          export RF=$HOME/rf PROJ=$HOME/proj OUT=$GITHUB_WORKSPACE/out
+          bash farm/smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke
+          path: out
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      count: ${{ steps.p.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: python3 farm/plan.py "${{ github.event.inputs.filter }}" >> "$GITHUB_OUTPUT"
+  prove:
+    needs: [smoke, plan]
+    if: ${{ always() && needs.plan.result == 'success' && (needs.smoke.result == 'success' || needs.smoke.result == 'skipped') && needs.plan.outputs.count != '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash farm/fetch.sh
+      - name: run checks (${{ matrix.job.id }})
+        timeout-minutes: 340
+        run: |
+          export RF=$HOME/rf PROJ=$HOME/proj OUT=$GITHUB_WORKSPACE/out
+          export DEADLINE=$(( $(date +%s) + 19800 )) ATT_TO=14400
+          case "${{ matrix.job.core }}" in cclass) V=base;; cclass_m) V=m;; cclass_c) V=c;; cclass_mut) V=mut;; esac
+          bash farm/build_core.sh $PROJ $RF ${{ matrix.job.core }} $V
+          bash farm/run_group.sh "${{ matrix.job.core }}" "${{ matrix.job.dir }}" ${{ matrix.job.par }} ${{ matrix.job.start }} ${{ matrix.job.max }} "${{ matrix.job.insns }}" ${{ matrix.job.mode }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-${{ matrix.job.id }}
+          path: out
+  report:
+    needs: [plan, prove]
+    if: ${{ always() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: results
+          pattern: result-*
+      - run: |
+          python3 farm/report.py results | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: all-results
+          path: |
+            results
+            summary.md
