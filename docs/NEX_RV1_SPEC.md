@@ -31,7 +31,7 @@ Full map/spec: soc/ARCHITECTURE.md. Performance, power, compliance, and certific
 
 ## 3. Deliverables in v3.0.0
 
-1. Reference BOM and PCB layout: hardware/BOM.csv, hardware/PCB_LAYOUT.md (not built).
+1. Reference BOM and PCB layout: hardware/BOM.csv, hardware/PCB_LAYOUT.md (reference design; not fabricated).
 2. Software SDK and BSP: software/ (build and host tests verified; see software/README.md).
 3. Three application notes: docs/app_notes/*.pdf.
 4. Benchmark report: docs/BHARAT_EDGE_AI_SOC_BENCHMARK.md.

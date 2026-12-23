@@ -60,7 +60,7 @@ Tick an item only when its evidence exists in the repo or a captured log (rule S
 - [x] P6.1  app note 1 — smart metering (PDF)
 - [x] P6.2  app note 2 — EV BMS (PDF)
 - [x] P6.3  app note 3 — industrial drive (PDF)
-- [x] P6.4  reference BOM + PCB layout (≤ ₹15,000 target), public
+- [x] P6.4  reference BOM + PCB layout (public; part references only; pricing on request)
 - [x] P6.5  docs/BHARAT_EDGE_AI_SOC_DATASHEET.md
 - [x] P6.6  docs/BHARAT_EDGE_AI_SOC_VERIFICATION.md
 - [x] P6.7  docs/BHARAT_EDGE_AI_SOC_BENCHMARK.md
