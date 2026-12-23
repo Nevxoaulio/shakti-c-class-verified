@@ -1,61 +1,56 @@
 # Formal Verification — Shakti C-Class
 
-Formal ISA compliance using [YosysHQ/riscv-formal](https://github.com/YosysHQ/riscv-formal).
+Formal ISA compliance of the C-Class retire stream with [YosysHQ/riscv-formal](https://github.com/YosysHQ/riscv-formal). Results and exact claims: `docs/FORMAL_COMPLIANCE.md`.
 
-## Scope (v2.0.0)
+## Scope in one paragraph
 
-- Formal claim: **RV64IMC + Zicsr** via riscv-formal.
-- A / F / D extensions: not formally modelled upstream; verified via
-  differential testing against Spike (see `docs/VERIFICATION_METHODOLOGY.md`).
-- Traps / exceptions: `commitlog` does not carry a trap signal (trapping
-  instructions are dropped before commit in stage5). Formal claim covers
-  non-trapping instruction correctness only; trap semantics are covered by
-  the functional suite + differential tests.
-
-## Prerequisites
-
-    sudo apt install yosys z3 boolector
-    git clone https://github.com/YosysHQ/sby && cd sby && sudo make install
-    git clone https://github.com/YosysHQ/riscv-formal ~/riscv-formal
-
-Verify: `yosys -V`, `z3 --version`, `sby --version`, `yosys-smtbmc`.
-
-## Reproduce
-
-    cd ~/c-class-gh
-    ./formal/run.sh insn_add_ch0      # single check
-    ./formal/run.sh gen               # generate checks only, don't run sby
-    ./formal/run.sh all               # run everything
+Bounded model checking (BMC) of RV64I, M (ALTOPS) and C instructions at selected commit cycles, non-trapping execution, symbolic initial registers. A/F/D, CSR/privileged behaviour, traps and the M arithmetic itself are covered by functional and Spike differential testing, not by these proofs. Details and limits: `docs/FORMAL_COMPLIANCE.md` §5–6.
 
 ## Layout
 
-    formal/core/wrapper.sv      RVFI wrapper (instantiates mkccore_axi4,
-                                decodes commitlog[309:0], shadow RF)
-    formal/config/checks.cfg    riscv-formal genchecks config
-    formal/run.sh               setup + genchecks + sby
+    formal/core/wrapper.sv       RVFI wrapper (commit log -> RVFI, shadow register file, AXI imem/dmem models)
+    formal/core/*_stub.v         formal stubs (BPU, FPU, register file, mul/div) and bram_stub.sv
+    formal/config/<core>__<name>.cfg   riscv-formal check configurations (one per check directory)
+    formal/farm/                 build / run / report scripts, job queue (queue.txt), docs generator
+    formal/run.sh                run ONE check locally
+    formal/ci/                   GitHub Actions workflow used for the full parallel run
+    formal/formal -> .           symlink so the farm scripts work unchanged inside this repository
 
-## Commitlog layout (confirmed from mkTbSoc.v write_dump_file)
+Cores built from the same RTL: `cclass` (RV64I), `cclass_m` (M with ALTOPS stand-ins), `cclass_c` (C extension), `cclass_mut` (mutation test, must FAIL).
+
+## Run one check locally
+
+    # tools: OSS CAD Suite 2026-12-20 (yosys, sby, boolector)
+    #   https://github.com/YosysHQ/oss-cad-suite-build/releases/tag/2026-12-20
+    source ~/oss-cad-suite/environment
+    formal/run.sh cclass checks add 17        # <core> <checks dir> <insn> <commit cycle>
+    formal/run.sh cclass_c checks_cj c_jr 21
+
+`run.sh` downloads riscv-formal at the pinned commit on first use, builds a patched copy of the generated RTL in `$RF/cores/<core>` (the repository RTL is never modified) and appends the result to `formal/out/results.txt`:
+`STATUS|core|dir|insn|cycle|seconds|yosys`. `PREUNSAT` means no execution retires that instruction at that cycle (try a later cycle).
+
+## Run everything (cloud)
+
+See `formal/ci/README.md`. The queue of checks and cycle windows is `formal/farm/queue.txt`. Regenerate the report with
+
+    python3 formal/farm/make_docs.py <results dir> [<results dir> ...] > docs/FORMAL_COMPLIANCE.md
+
+## Commit log layout (310 bits, LSB-aligned union payload)
 
     [309]      valid
-    [308:307]  mode  (Privilege_mode: 0=U, 1=S, 3=M)
+    [308:307]  mode   (0 = U, 1 = S, 3 = M)
     [306:243]  pc
-    [242:211]  instruction
-    [210:209]  inst_type tag (0=None, 1=MEM, 2=CSR, 3=REG)
+    [242:211]  instruction (raw 16-bit encoding in the low half for compressed instructions)
+    [210:209]  tag    (0 None, 1 MEM, 2 CSR, 3 REG)
 
-    MEM  [208:145] addr, [144:81] data, [80:17] commit_data,
-         [16:14] access, [13:9] rd, [8] irf, [7:5] size, [4:0] atomic_op
-    CSR  [208:197] csr_addr, [196:133] wdata, [132:128] rd,
-         [127:64] rdata, [63:62] op
-    REG  [208:145] wdata, [144:140] rd, [139] irf
+    MEM  [208:145] address   [144:81] data      [80:17] commit_data   [16:14] access (0 Load, 1 Store, 2 Atomic)
+         [13:9] rd           [8] irf            [7:5] size            [4:0] atomic_op
+    CSR  [146:135] csr_addr  [134:71] wdata     [70:66] rd            [65:2] rdata     [1:0] op
+    REG  [74:11] wdata       [10:6] rd          [5] irf               [4:0] fflags
 
 ## Notes
 
-- `mkccore_axi4.v` is instantiated directly. Verilog sources come from
-  `build/hw/verilog/*.v` via `hw/` symlink created by `run.sh`.
-- Shadow register file tracks GPR writes from commitlog (REG / MEM-load / CSR
-  variants) so `rvfi_rs1_rdata`/`rvfi_rs2_rdata` reflect pre-state.
-- `rvfi_pc_wdata = pc_rdata + 4` is valid for `isa rv64i` only. When adding
-  C extension, revisit (need 1-cycle lookahead or PC-tracking).
-- `rvfi_trap` is tied to 0 (commitlog has no trap signal).
-- Depth 50 is a starting guess — regfile init is 32 cycles in BSV, so first
-  commit is ~cycle 37. Tune depth if sby reports UNSAT-without-cover or SAT.
+- RTL under verification: `build/hw/verilog/` (generated by BSC); the proofs used the committed files.
+- Wrapper conventions: `rvfi_trap = 0`; `rvfi_pc_wdata` of branches/jumps = PC of the next commit; shadow register file mirrors loads, atomics, CSR reads and ALU/jump results.
+- Debugging a failure: `formal/farm/cexsum.py <dir with cex_* folders>` summarises counterexamples; `formal/farm/vcdtab.py trace.vcd` prints a trace as a table.
+- The mutation job (`cclass_mut`) is a standing sanity check: if it ever passes, the setup is broken.
