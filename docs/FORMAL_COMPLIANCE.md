@@ -4,14 +4,14 @@
 
 ## 1. Result
 
-**77 of 93 checks are complete** (every planned commit cycle passed), **16 are partial** (every cycle that finished passed; the remaining cycles hit the solver time limit) and **0 have a counterexample**. 450 individual (check, cycle) proofs passed in total.
+**93 of 93 checks are complete** (every planned commit cycle passed), **0 are partial** (every cycle that finished passed; the remaining cycles hit the solver time limit) and **0 have a counterexample**. 469 individual (check, cycle) proofs passed in total.
 
 | group | checks | complete | partial | failed | planned commit cycles |
 |---|---|---|---|---|---|
 | RV64I integer ALU | 30 | 30 | 0 | 0 | 17–20 |
-| RV64I loads/stores | 11 | 0 | 11 | 0 | 22–26 |
+| RV64I loads/stores | 11 | 11 | 0 | 0 | 22–26 |
 | RV64I branches and jumps | 8 | 8 | 0 | 0 | 19–26 |
-| M extension (ALTOPS) | 13 | 8 | 5 | 0 | 18–23 |
+| M extension (ALTOPS) | 13 | 13 | 0 | 0 | 18–23 |
 | C integer / ALU | 18 | 18 | 0 | 0 | 17–20 |
 | C loads/stores | 8 | 8 | 0 | 0 | 22–26 |
 | C control flow | 5 | 5 | 0 | 0 | 19–26 |
@@ -73,17 +73,17 @@ This is **bounded** evidence. It is not an unbounded proof of the whole ISA (sec
 | insn_subw | RV64I integer ALU | 17–20 | – | – | COMPLETE |
 | insn_xor | RV64I integer ALU | 17–20 | – | – | COMPLETE |
 | insn_xori | RV64I integer ALU | 17–20 | – | – | COMPLETE |
-| insn_lb | RV64I loads/stores | 22–25 | – | 26 | **PARTIAL** |
-| insn_lbu | RV64I loads/stores | 22–25 | – | 26 | **PARTIAL** |
-| insn_ld | RV64I loads/stores | 22–25 | – | 26 | **PARTIAL** |
-| insn_lh | RV64I loads/stores | 22–25 | – | 26 | **PARTIAL** |
-| insn_lhu | RV64I loads/stores | 22–25 | – | 26 | **PARTIAL** |
-| insn_lw | RV64I loads/stores | 22–25 | – | 26 | **PARTIAL** |
-| insn_lwu | RV64I loads/stores | 22–25 | – | 26 | **PARTIAL** |
-| insn_sb | RV64I loads/stores | 22–25 | – | 26 | **PARTIAL** |
-| insn_sd | RV64I loads/stores | 22–25 | – | 26 | **PARTIAL** |
-| insn_sh | RV64I loads/stores | 22–25 | – | 26 | **PARTIAL** |
-| insn_sw | RV64I loads/stores | 22–25 | – | 26 | **PARTIAL** |
+| insn_lb | RV64I loads/stores | 22–26 | – | – | COMPLETE |
+| insn_lbu | RV64I loads/stores | 22–26 | – | – | COMPLETE |
+| insn_ld | RV64I loads/stores | 22–26 | – | – | COMPLETE |
+| insn_lh | RV64I loads/stores | 22–26 | – | – | COMPLETE |
+| insn_lhu | RV64I loads/stores | 22–26 | – | – | COMPLETE |
+| insn_lw | RV64I loads/stores | 22–26 | – | – | COMPLETE |
+| insn_lwu | RV64I loads/stores | 22–26 | – | – | COMPLETE |
+| insn_sb | RV64I loads/stores | 22–26 | – | – | COMPLETE |
+| insn_sd | RV64I loads/stores | 22–26 | – | – | COMPLETE |
+| insn_sh | RV64I loads/stores | 22–26 | – | – | COMPLETE |
+| insn_sw | RV64I loads/stores | 22–26 | – | – | COMPLETE |
 | insn_beq | RV64I branches and jumps | 19–26 | – | – | COMPLETE |
 | insn_bge | RV64I branches and jumps | 19–26 | – | – | COMPLETE |
 | insn_bgeu | RV64I branches and jumps | 19–26 | – | – | COMPLETE |
@@ -96,13 +96,13 @@ This is **bounded** evidence. It is not an unbounded proof of the whole ISA (sec
 | insn_divu | M extension (ALTOPS) | 18–23 | – | – | COMPLETE |
 | insn_divuw | M extension (ALTOPS) | 18–23 | – | – | COMPLETE |
 | insn_divw | M extension (ALTOPS) | 18–23 | – | – | COMPLETE |
-| insn_mul | M extension (ALTOPS) | 18–21 | – | 22–23 | **PARTIAL** |
-| insn_mulh | M extension (ALTOPS) | 18–21 | – | 22–23 | **PARTIAL** |
+| insn_mul | M extension (ALTOPS) | 18–23 | – | – | COMPLETE |
+| insn_mulh | M extension (ALTOPS) | 18–23 | – | – | COMPLETE |
 | insn_mulhsu | M extension (ALTOPS) | 18–23 | – | – | COMPLETE |
-| insn_mulhu | M extension (ALTOPS) | 18–21 | – | 22–23 | **PARTIAL** |
-| insn_mulw | M extension (ALTOPS) | 18–22 | – | 23 | **PARTIAL** |
+| insn_mulhu | M extension (ALTOPS) | 18–23 | – | – | COMPLETE |
+| insn_mulw | M extension (ALTOPS) | 18–23 | – | – | COMPLETE |
 | insn_rem | M extension (ALTOPS) | 18–23 | – | – | COMPLETE |
-| insn_remu | M extension (ALTOPS) | 18–22 | – | 23 | **PARTIAL** |
+| insn_remu | M extension (ALTOPS) | 18–23 | – | – | COMPLETE |
 | insn_remuw | M extension (ALTOPS) | 18–23 | – | – | COMPLETE |
 | insn_remw | M extension (ALTOPS) | 18–23 | – | – | COMPLETE |
 | insn_c_add | C integer / ALU | 17–20 | – | – | COMPLETE |
@@ -137,24 +137,7 @@ This is **bounded** evidence. It is not an unbounded proof of the whole ISA (sec
 | insn_c_jalr | C control flow | 19–26 | – | – | COMPLETE |
 | insn_c_jr | C control flow | 19–26 | – | – | COMPLETE |
 
-Checks that are not complete (cycle = commit cycle counted from reset):
-
-- `insn_lb`: not completed at cycle(s) 26 (time limit)
-- `insn_lbu`: not completed at cycle(s) 26 (time limit)
-- `insn_ld`: not completed at cycle(s) 26 (time limit)
-- `insn_lh`: not completed at cycle(s) 26 (time limit)
-- `insn_lhu`: not completed at cycle(s) 26 (time limit)
-- `insn_lw`: not completed at cycle(s) 26 (time limit)
-- `insn_lwu`: not completed at cycle(s) 26 (time limit)
-- `insn_sb`: not completed at cycle(s) 26 (time limit)
-- `insn_sd`: not completed at cycle(s) 26 (time limit)
-- `insn_sh`: not completed at cycle(s) 26 (time limit)
-- `insn_sw`: not completed at cycle(s) 26 (time limit)
-- `insn_mul`: not completed at cycle(s) 22–23 (time limit)
-- `insn_mulh`: not completed at cycle(s) 22–23 (time limit)
-- `insn_mulhu`: not completed at cycle(s) 22–23 (time limit)
-- `insn_mulw`: not completed at cycle(s) 23 (time limit)
-- `insn_remu`: not completed at cycle(s) 23 (time limit)
+All checks complete.
 
 ## 5. Scope (non-trapping execution)
 
