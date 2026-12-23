@@ -1,0 +1,125 @@
+=== 1. GIT SYNC ===
+ M Makefile
+ M bench/coremark/coremark.elf
+ M boot.LSB
+ M boot.MSB
+ M boot/Makefile.inc
+ D build/hw/verilog/BRAM1Load.v
+ M build/hw/verilog/mkDebugSoc.v
+ M build/hw/verilog/mkSoc.v
+ M build/hw/verilog/mkTbSoc.v
+ M build/hw/verilog/mk_csrbox.v
+ M build/hw/verilog/mk_debug.v
+ M build/hw/verilog/mkbpu.v
+ M build/hw/verilog/mkccore_axi4.v
+ M build/hw/verilog/mkcombo_mul.v
+ M build/hw/verilog/mkdcache.v
+ M build/hw/verilog/mkdcache_data.v
+ M build/hw/verilog/mkdcache_fb_v2.v
+ M build/hw/verilog/mkdcache_tag.v
+ M build/hw/verilog/mkdmem.v
+ M build/hw/verilog/mkfa_dtlb.v
+ M build/hw/verilog/mkfa_itlb.v
+ M build/hw/verilog/mkfpu.v
+ M build/hw/verilog/mkfpu_bsvfloat.v
+ M build/hw/verilog/mkicache.v
+ M build/hw/verilog/mkicache_data.v
+ M build/hw/verilog/mkicache_fb_v2.v
+ M build/hw/verilog/mkicache_tag.v
+ M build/hw/verilog/mkimem.v
+ M build/hw/verilog/mkiobuffer.v
+ M build/hw/verilog/mkjtagdtm.v
+85d3463e6b480ba3c9c7342291f9ef83b9a10f2cc0c7481ade33e83a975ccfe8
+85d3463e6b480ba3c9c7342291f9ef83b9a10f2cc0c7481ade33e83a975ccfe8
+85d3463e6b480ba3c9c7342291f9ef83b9a10f2cc0c7481ade33e83a975ccfe8
+85d3463e6b480ba3c9c7342291f9ef83b9a10f2cc0c7481ade33e83a975ccfe8
+85d3463 (HEAD -> edge-ai-soc, tag: v3.0.0, origin/main, origin/edge-ai-soc, origin/HEAD, main) docs: update v3.0.0 READMEs and reports to verified release state
+f9b9daf docs(verification): correct DUT trace evidence reference in ACT RV32 report
+eed4f5b verification: restore final ACT RV32 evidence referenced by REPORT
+3638708 verification: include ACT tohost 0x80000010 in RV32 halt condition
+fe8bae9 chore: add Apache 2.0 LICENSE for v3.0.0 release
+61bdf7e chore: prune oversized spike logs, ACT work cache, RV64 binary backup from v3.0.0 evidence
+
+=== 2. REQUIRED DOCS & FILES ===
+OK   README.md (5928 B)
+OK   LICENSE (11358 B)
+OK   LICENSE.iitm (1505 B)
+OK   soc/ARCHITECTURE.md (9434 B)
+OK   soc/VERIFICATION.md (1565 B)
+OK   soc/README.md (684 B)
+OK   soc/PROGRESS.md (3567 B)
+OK   ai_accel/README.md (2124 B)
+OK   software/README.md (1224 B)
+OK   hardware/BOM.csv (819 B)
+OK   hardware/PCB_LAYOUT.md (1516 B)
+OK   compliance/act-rv32/README.md (651 B)
+OK   compliance/act-rv32/REPORT.md (1888 B)
+OK   compliance/act-rv32/nexrv1-rv32imac.yaml (7411 B)
+OK   compliance/act-rv32/test_config.yaml (228 B)
+OK   docs/BHARAT_EDGE_AI_SOC_DATASHEET.md (705 B)
+OK   docs/BHARAT_EDGE_AI_SOC_VERIFICATION.md (1542 B)
+OK   docs/BHARAT_EDGE_AI_SOC_BENCHMARK.md (571 B)
+OK   docs/BHARAT_EDGE_AI_SOC_GETTING_STARTED.md (739 B)
+OK   docs/NEX_RV1_SPEC.md (2793 B)
+OK   docs/RELEASE_NOTES_v3.0.0.md (2367 B)
+OK   docs/app_notes/smart_meter.pdf (1060 B)
+OK   docs/app_notes/ev_bms.pdf (980 B)
+OK   docs/app_notes/industrial.pdf (965 B)
+
+=== 3. PROOF LOGS EXIST & NON-EMPTY ===
+OK   ai_accel/evidence/ai_accel_sim.log (289 B)
+OK   ai_accel/evidence/mac_unit_sim.log (263 B)
+OK   ai_accel/evidence/lut_unit_sim.log (390 B)
+OK   soc/evidence/c32_build6.log (35774 B)
+OK   soc/evidence/regression_check.log (567 B)
+OK   compliance/act-rv32/evidence/act_generate5.log (1052 B)
+OK   compliance/act-rv32/evidence/act_sample_compare_i.log (6639 B)
+OK   compliance/act-rv32/evidence/spike_act_rv32_i.log (269591 B)
+OK   software/evidence/build.log (365 B)
+OK   software/evidence/host_demo.log (37 B)
+OK   software/evidence/rtos_host.log (25 B)
+OK   software/evidence/rtos_host_build.log (289 B)
+OK   bench/coremark/coremark_banner.txt (472 B)
+OK   bench/coremark/coremark_banner_float.txt (95 B)
+OK   docs/C_CLASS_DATASHEET.md (3172 B)
+
+=== 4. KEY PASS MARKERS ===
+ai_accel/evidence/ai_accel_sim.log:AI_ACCEL_TEST=PASS
+ai_accel/evidence/mac_unit_sim.log:MAC_UNIT_TEST=PASS dot=8
+ai_accel/evidence/lut_unit_sim.log:LUT_UNIT_TEST=PASS
+software/evidence/build.log:BUILD_DONE
+software/evidence/host_demo.log:HOST_TEST_PASS
+software/evidence/rtos_host.log:RTOS_TEST=PASS
+compliance/act-rv32/evidence/act_generate5.log:✗ FAILED: Exceptions_S-00
+compliance/act-rv32/evidence/act_generate5.log:  Output: /home/hariom/c-class-gh/compliance/act-rv32/work/nexrv1-rv32imac/build/priv/Exceptions/Exceptions_S-00.sig
+compliance/act-rv32/evidence/act_generate5.log:  Log file: /home/hariom/c-class-gh/compliance/act-rv32/work/nexrv1-rv32imac/build/priv/Exceptions/Exceptions_S-00.sig.log
+compliance/act-rv32/evidence/act_generate5.log:      --test-signature=/home/hariom/c-class-gh/compliance/act-rv32/work/nexrv1-rv32imac/build/priv/Exceptions/Exceptions_S-00.sig \
+compliance/act-rv32/evidence/act_generate5.log:      /home/hariom/c-class-gh/compliance/act-rv32/work/nexrv1-rv32imac/build/priv/Exceptions/Exceptions_S-00.sig.elf
+bench/coremark/coremark_banner.txt:Total ticks      : 10856990
+bench/coremark/coremark_banner.txt:Iterations/Sec   : 2
+bench/coremark/coremark_banner.txt:Iterations       : 25
+docs/C_CLASS_DATASHEET.md:- **CoreMark/MHz: 2.30** — validated by CoreMark 1.0 (EEMBC) 2K performance run
+docs/C_CLASS_DATASHEET.md:  (Note: "CoreMark 1.0 : X.XX" summary line omitted due to `HAS_FLOAT=0` int-truncation
+docs/C_CLASS_DATASHEET.md:- **riscv-arch-test RV64GC: 443/624 PASS (70%)** — ACT4 commit `507ed84`; see `compliance/arch_test_report.md` for fail categories
+
+=== 5. STALE WORDING IN OWNED DOCS (should be empty) ===
+docs/NEX_RV1_SPEC.md:34:1. Reference BOM and PCB layout: hardware/BOM.csv, hardware/PCB_LAYOUT.md (not built).
+soc/PROGRESS.md:63:- [x] P6.4  reference BOM + PCB layout (≤ ₹15,000 target), public
+
+=== 6. PROGRESS ===
+Phase                                          done/total     pct  bar
+Phase 0 — Feasibility gate (W1)                  5/5       100.0%  [####################]
+Phase 1 — Architecture (W2–3)                    6/6       100.0%  [####################]
+Phase 2 — SoC integration (W3–6)                 7/7       100.0%  [####################]
+Phase 3 — Edge-AI accelerator (W4–10)            7/7       100.0%  [####################]
+Phase 4 — Verification (W6–12, parallel)         7/7       100.0%  [####################]
+Phase 5 — Software stack (W8–14)                 7/7       100.0%  [####################]
+Phase 6 — Public release (W14–18)               10/10      100.0%  [####################]
+----------------------------------------------------------------------------------------------------
+TOTAL                                           49/49      100.0%
+
+=== 7. PRIVACY CHECK ===
+OK: outreach CSV not in repo
+
+=== 8. RELEASE ===
+{"assets":[{"apiUrl":"https://api.github.com/repos/Nevxoaulio/shakti-c-class-verified/releases/assets/923444376","contentType":"application/pdf","createdAt":"2026-12-22T19:14:49Z","downloadCount":1,"id":"RA_kwDOWVg20843CqSY","label":"","name":"ev_bms.pdf","size":938,"state":"uploaded","updatedAt":"2026-12-22T19:14:50Z","url":"https://github.com/Nevxoaulio/shakti-c-class-verified/releases/download/v3.0.0/ev_bms.pdf"},{"apiUrl":"https://api.github.com/repos/Nevxoaulio/shakti-c-class-verified/releases/assets/923444379","contentType":"application/pdf","createdAt":"2026-12-22T19:14:49Z","downloadCount":1,"id":"RA_kwDOWVg20843CqSb","label":"","name":"industrial.pdf","size":923,"state":"uploaded","updatedAt":"2026-12-22T19:14:50Z","url":"https://github.com/Nevxoaulio/shakti-c-class-verified/releases/download/v3.0.0/industrial.pdf"},{"apiUrl":"https://api.github.com/repos/Nevxoaulio/shakti-c-class-verified/releases/assets/923444375","contentType":"application/pdf","createdAt":"2026-12-22T19:14:49Z","downloadCount":1,"id":"RA_kwDOWVg20843CqSX","label":"","name":"smart_meter.pdf","size":1018,"state":"uploaded","updatedAt":"2026-12-22T19:14:50Z","url":"https://github.com/Nevxoaulio/shakti-c-class-verified/releases/download/v3.0.0/smart_meter.pdf"}],"name":"Bharat Edge-AI SoC Reference Platform v3.0.0","tagName":"v3.0.0","url":"https://github.com/Nevxoaulio/shakti-c-class-verified/releases/tag/v3.0.0"}
