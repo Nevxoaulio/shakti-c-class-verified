@@ -7,6 +7,22 @@
 
 ---
 
+## Linux Boot Milestone (branch `linux-boot`)
+
+End-to-end Linux 7.x boot on the Shakti C-Class RV64 core under Verilator.
+
+| Phase | Status | Evidence |
+|---|---|---|
+| Phase 1 — OpenSBI v1.4 banner + `mret` handoff | ✅ 100% | `linux/opensbi_boot.log` |
+| Phase 2 — Linux kernel boot | ✅ 100% | `linux/linux_boot.log` — `Linux version 7.4.0...`, `cpuidle: using governor menu` |
+| Phase 3 — BusyBox initramfs shell | ⏳ ~55% | kernel running `do_initcalls`; shell pending |
+| Phase 4 — docs/CI/tag | ⏳ ~45% | `linux/README.md`, `linux/opensbi_patches.md` |
+
+- Details: [`linux/README.md`](linux/README.md)
+- OpenSBI changes: [`linux/opensbi_patches.md`](linux/opensbi_patches.md)
+- Workaround: D-cache disabled (`.ma_cache_enable_c(1'b0)`) due to a dirty write-back bug; boot is ~300x slower until the cache bug is fixed.
+- `linux/Image.initramfs` (29 MB) is not committed; rebuild from `~/linux` and `~/busybox`.
+
 ## Verified Build, Boot & Test Suite (BSC 2026.01 + Icarus Verilog)
 
 Verified build of the **Shakti C-Class** RISC-V core from Bluespec BSV sources on Ubuntu 24.04 with **BSC 2026.01** and **Icarus Verilog**.

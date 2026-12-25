@@ -22,7 +22,7 @@ With D-cache ON Linux traps in `setup_vm` → `wfi`. With D-cache OFF it boots b
 is ~300× slower. Root cause: `rg_release_readphase` in
 `caches_mmu/src/dcache/dcache1rw.bsv` is set True on first dirty eviction and
 never reset → `rl_ram_check` gets gated off and subsequent evictions write back
-stale tag/data. Fix in progress in `~/c-class-dfix`.
+stale tag/data. Fix pending (work in progress on a local copy).
 
 ### OpenSBI customizations
 See `opensbi_patches.md` — heap injection, permissive PMP, raw UART console,
