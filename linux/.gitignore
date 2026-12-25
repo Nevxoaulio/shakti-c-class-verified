@@ -1,0 +1,5 @@
+Image.initramfs
+Image
+code.mem
+*.bak*
+*.orig
