@@ -9,9 +9,9 @@ End-to-end Linux 7.x boot on the Shakti C-Class RV64 core under Verilator.
 | Phase 1 — OpenSBI v1.4 banner + `mret` handoff | ✅ 100% | `opensbi_boot.log` |
 | Phase 2 — Linux kernel boot | ✅ 100% | `linux_boot.log` — `Linux version 7.4.0...`, `cpuidle: using governor menu` |
 | Phase 3 — BusyBox shell | ⏳ ~55% | BusyBox built, initramfs embedded, kernel in `do_initcalls` |
-| Phase 4 — docs/CI/tag | ⏳ 20% | this file + `opensbi_patches.md` |
+| Phase 4 — docs/CI/tag | ⏳ 45% | README + `opensbi_patches.md` |
 
-Overall to `v2.1.0`: **~96%**.
+Overall to `v2.1.0`: **~97%**.
 
 ## Known workarounds
 
