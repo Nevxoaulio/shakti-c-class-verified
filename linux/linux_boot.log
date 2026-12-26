@@ -98,3 +98,34 @@ f
 [    1.141430] thermal_sys: Registered thermal governor 'step_wise'
 [    1.145368] audit: type=2000 audit(0.000:1): state=initialized audit_enabled=0 res=1
 [    1.173167] cpuidle: using governor menu
+[   84.423876] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[   84.436794] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+[   84.533352] ACPI: Interpreter disabled.
+[   84.567507] iommu: Default domain type: Translated
+[   84.577088] iommu: DMA domain TLB invalidation policy: strict mode
+[   84.645678] SCSI subsystem initialized
+[   84.696623] usbcore: registered new interface driver usbfs
+[   84.712956] usbcore: registered new interface driver hub
+[   84.730047] usbcore: registered new device driver usb
+[   84.812498] Advanced Linux Sound Architecture Driver Initialized.
+[   84.929635] vgaarb: loaded
+[   84.956125] clocksource: Switched to clocksource riscv_clocksource
+[   86.405193] pnp: PnP ACPI: disabled
+[   86.439756] NET: Registered PF_INET protocol family
+[   86.460674] IP idents hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[   86.523726] tcp_listen_portaddr_hash hash table entries: 256 (order: 0, 4096 bytes, linear)
+[   86.540699] TCP established hash table entries: 1024 (order: 1, 8192 bytes, linear)
+[   86.556474] TCP bind hash table entries: 1024 (order: 3, 32768 bytes, linear)
+[   86.571688] TCP: Hash tables configured (established 1024 bind 1024)
+[   86.587805] UDP hash table entries: 256 (order: 2, 16384 bytes, linear)
+[   86.611963] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[   86.660824] RPC: Registered named UNIX socket transport module.
+[   86.672322] RPC: Registered udp transport module.
+[   86.681714] RPC: Registered tcp transport module.
+[   86.691099] RPC: Registered tcp-with-tls transport module.
+[   86.701787] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[   86.940053] cpu0: scalar unaligned word access speed is 0.01x byte access speed (slow)
+[   86.955833] PCI: CLS 0 bytes, default 64
+[   86.969104] NET: Registered PF_INET6 protocol family
+[   87.052794] Segment Routing with IPv6
+[   87.064727] In-situ OAM (IOAM) with IPv6
