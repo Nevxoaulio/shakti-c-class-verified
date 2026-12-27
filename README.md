@@ -156,3 +156,12 @@ Contact: **shakti.iitm@gmail.com**
 ## License
 Upstream Shakti C-Class sources: BSD-3-Clause, see `LICENSE.iitm`.
 v3.0.0 Bharat Edge-AI SoC additions: Apache-2.0, see `LICENSE`.
+
+## Commercial Licensing & Contact
+
+The exact patch set, kernel configuration, integration scripts, and rootfs recipe for the Linux boot milestone are available under a commercial license.
+
+- **Company:** Nevxoaulio Ventures (OPC) Private Limited
+- **Contact:** Open a GitHub issue on this repository titled **"Commercial License Inquiry"**, or reach out via GitHub profile **@Hariommali**.
+
+The public logs and documentation in [`linux/`](linux/) are provided as evidence for evaluation.
