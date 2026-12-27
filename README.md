@@ -28,6 +28,22 @@ Licensing: v3.0.0 additions are under Apache-2.0 (`LICENSE`). Upstream Shakti C-
 
 The sections below document the verified C-Class RV64 baseline; v3.0.0 platform additions are summarized above.
 
+## Linux Boot Milestone (branch `linux-boot`)
+
+End-to-end Linux 7.x boot on the Shakti C-Class RV64 core under Verilator.
+
+| Phase | Status | Evidence |
+|---|---|---|
+| Phase 1 — OpenSBI v1.4 banner + `mret` handoff | ✅ 100% | `linux/opensbi_boot.log` |
+| Phase 2 — Linux kernel boot | ✅ 100% | `linux/linux_boot.log` — `Linux version 7.4.0...`, `cpuidle: using governor menu` |
+| Phase 3 — BusyBox initramfs shell | ✅ 100% | `linux/shell_demo.log` — `/init`, BusyBox, `USERSPACE TEST DONE` |
+| Phase 4 — docs/CI/tag | ✅ 100% | `linux/README.md`, CI workflow, tag `v2.1.0` |
+
+- Details: `linux/README.md`
+- OpenSBI patches summary: `linux/opensbi_patches.md`
+- Workaround: D-cache disabled (`.ma_cache_enable_c(1'b0)`) due to a dirty write-back bug; slow boot.
+- Exact patch set/config/rootfs recipe kept private / commercial license on request.
+
 ## Verified Build, Boot & Test Suite (BSC 2026.01 + Icarus Verilog)
 
 Verified build of the **Shakti C-Class** RISC-V core from Bluespec BSV sources on Ubuntu 24.04 with **BSC 2026.01** and **Icarus Verilog**.
