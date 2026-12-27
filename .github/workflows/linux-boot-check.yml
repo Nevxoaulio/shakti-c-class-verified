@@ -1,18 +1,31 @@
 name: Linux boot build check
+
 on:
   push:
-    branches: [ linux-boot, main ]
+    branches: [ main, linux-boot ]
   pull_request:
     branches: [ main ]
+
 jobs:
   check:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Sanity check artifacts
         run: |
-          test -f linux/README.md
-          test -f linux/shell_demo.log
-          test -f linux/opensbi_boot.log
-          test -f linux/c-class.dts
+          echo "--- git ---"
+          git log -1 --oneline || true
+          echo "--- linux/ ---"
+          ls -la linux/
+          for f in linux/README.md linux/shell_demo.log linux/opensbi_boot.log linux/c-class.dts; do
+            if [ -f "$f" ]; then
+              echo "OK $f"
+            else
+              echo "MISSING $f"
+              exit 1
+            fi
+          done
           echo "Linux boot docs and logs present"
