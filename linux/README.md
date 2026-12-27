@@ -8,10 +8,10 @@ End-to-end Linux 7.x boot on the Shakti C-Class RV64 core under Verilator.
 |---|---|---|
 | Phase 1 — OpenSBI v1.4 banner + `mret` handoff | ✅ 100% | `opensbi_boot.log` |
 | Phase 2 — Linux kernel boot | ✅ 100% | `linux_boot.log` — `Linux version 7.4.0...`, `cpuidle: using governor menu` |
-| Phase 3 — BusyBox shell | ⏳ ~55% | BusyBox built, initramfs embedded, kernel in `do_initcalls` |
-| Phase 4 — docs/CI/tag | ⏳ 45% | README + `opensbi_patches.md` |
+| Phase 3 — BusyBox shell | ✅ 100% | `shell_demo.log` — `/init`, BusyBox, uname, cpuinfo, USERSPACE TEST DONE | BusyBox built, initramfs embedded, kernel in `do_initcalls` |
+| Phase 4 — docs/CI/tag | ✅ 100% | docs + CI + tag `v2.1.0` | README + `opensbi_patches.md` |
 
-Overall to `v2.1.0`: **~97%**.
+Overall to `v2.1.0`: **100%**.
 
 ## Known workarounds
 
@@ -61,3 +61,18 @@ skip missing peripherals (PLIC, IPI, PMU, timer, domain_finalize, platform_final
 - `~/linux` — Linux 7.x `ARCH=riscv defconfig` + initramfs
 - `~/busybox` — static BusyBox for initramfs
 - `~/c-class-wave` — RV64 Verilator sim, D-cache OFF
+
+## Scope / open items
+
+Verified in Verilator simulation:
+- OpenSBI v1.4 boot and SBI console
+- Linux 7.4 kernel boot
+- BusyBox userspace `/init`, `uname`, `/proc/cpuinfo`, `USERSPACE TEST DONE`
+
+Not yet verified:
+- Interactive shell typing
+- FPGA hardware boot
+- Whether the IO-commit change is required for all workloads
+- OpenSBI memory-protection configuration
+
+Exact patch set, kernel config, rootfs recipe, and integration scripts are kept private / commercial license on request.
