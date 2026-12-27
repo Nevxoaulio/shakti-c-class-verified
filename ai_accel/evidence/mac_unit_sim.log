@@ -1,0 +1,5 @@
+MAC_UNIT_TEST=PASS dot=8
+- ai_accel/tb/tb_mac_array_unit.sv:20: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01
+- Verilator: $finish at 50ps; walltime 0.001 s; speed 37.589 ns/s
+- Verilator: cpu 0.001 s on 1 threads; alloced 57 MB

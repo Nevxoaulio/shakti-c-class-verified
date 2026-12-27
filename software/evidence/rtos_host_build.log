@@ -1,0 +1,4 @@
+/usr/lib/gcc/riscv64-unknown-elf/14.2.0/../../../riscv64-unknown-elf/bin/ld: warning: software/build/rtos_demo.elf has a LOAD segment with RWX permissions
+   text	   data	    bss	    dec	    hex	filename
+    279	      0	     52	    331	    14b	software/build/rtos_demo.elf
+RTOS_BUILD_DONE

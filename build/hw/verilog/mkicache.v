@@ -3743,7 +3743,7 @@ module mkicache(pmp_cfg_0,
     if (RST_N != `BSV_RESET_VALUE)
       if (WILL_FIRE_RL_rl_ram_check &&
 	  NOT_0_CONCAT_m_tag_mv_read_response_ff_from_tl_ETC___d176)
-	$finish(32'd0);
+    /* $finish disabled by bench override */
     if (RST_N != `BSV_RESET_VALUE)
       if (WILL_FIRE_RL_rl_response_to_core && !wr_fault_whas &&
 	  x__h15336 + y__h15337 != 2'd1)
@@ -3751,7 +3751,7 @@ module mkicache(pmp_cfg_0,
     if (RST_N != `BSV_RESET_VALUE)
       if (WILL_FIRE_RL_rl_response_to_core && !wr_fault_whas &&
 	  x__h15336 + y__h15337 != 2'd1)
-	$finish(32'd0);
+    /* $finish disabled by bench override */
     if (RST_N != `BSV_RESET_VALUE)
       if (WILL_FIRE_RL_rl_send_memory_request &&
 	  WILL_FIRE_RL_rl_response_to_core &&

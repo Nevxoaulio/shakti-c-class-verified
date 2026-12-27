@@ -1,0 +1,30 @@
+PMP Security Demo — Shakti C-Class
+===================================
+
+Configuration:
+  PMP entry 0: NAPOT 4KB region at 0x80010000, R=0 W=0 X=0, locked=0 (M-mode bypass)
+  PMP entry 1: NAPOT 4GB region at 0x00000000,  R=1 W=1 X=1 (U-mode allow)
+  pmpaddr0   = 0x200041FF
+  pmpaddr1   = 0x1FFFFFFF
+  pmpcfg0    = 0x1F18
+
+Sequence:
+  1. M-mode: configure PMP, write 0xDEADBEEF to 0x80010000 → SUCCEEDS (M-mode bypass)
+  2. M-mode: mret to U-mode
+  3. U-mode: write 0xCAFEBABE to 0x80010000 → TRAPS (mcause=0x7 = store access fault)
+  4. M-mode trap handler: prints PMP_VIOLATION_CAUGHT, writes tohost=1
+
+UART log output (from RAM buffer at 0x80100000):
+  M_MODE_SETUP_OK
+  PMP_VIOLATION_CAUGHT
+
+Final tohost value: 0x1 (PASS)
+
+Simulation:
+  Verilator 5.032, --timing, tb_top.v
+  $finish at 22us, walltime 0.041s
+
+Files:
+  pmp_demo.S   — assembly source
+  link.ld      — memory map (RAM 0x80000000, tohost symbol, 256KB stack)
+  build.sh     — build + pack into code.mem

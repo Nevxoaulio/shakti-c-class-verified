@@ -1,0 +1,17 @@
+✓ DUT configs prepared: 1 config in 22.4s
+Selected test list: /home/hariom/c-class-gh/compliance/act-rv32/work/nexrv1-rv32imac/test_list.md
+
+✗ FAILED: Exceptions_S-00
+  Output: /home/hariom/c-class-gh/compliance/act-rv32/work/nexrv1-rv32imac/build/priv/Exceptions/Exceptions_S-00.sig
+  Error output:
+    sail_riscv_sim: /usr/local/share/sail/lib/sail.c:778: void zero_extend(lbits *, const lbits, const __mpz_struct *): Assertion `op.len <= mpz_get_ui(len)' failed.
+
+  Log file: /home/hariom/c-class-gh/compliance/act-rv32/work/nexrv1-rv32imac/build/priv/Exceptions/Exceptions_S-00.sig.log
+  Reproduce with:
+    /home/hariom/sail/bin/sail_riscv_sim \
+      --config /home/hariom/c-class-gh/compliance/act-rv32/sail.json \
+      --test-signature=/home/hariom/c-class-gh/compliance/act-rv32/work/nexrv1-rv32imac/build/priv/Exceptions/Exceptions_S-00.sig \
+      --signature-granularity 4 \
+      /home/hariom/c-class-gh/compliance/act-rv32/work/nexrv1-rv32imac/build/priv/Exceptions/Exceptions_S-00.sig.elf
+
+✗ Build failed: 361 succeeded, 1 failed

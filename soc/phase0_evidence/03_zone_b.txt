@@ -1,0 +1,53 @@
+./caches_mmu/devices/onfi/InterfaceECCdecoder.bsv
+./caches_mmu/devices/onfi/InterfaceECCencoder.bsv
+./caches_mmu/devices/ecc
+./build/hw/intermediate/ecc_hamming.bo
+./common_bsv/ecc_hamming.bsv
+./devices/onfi/InterfaceECCdecoder.bsv
+./devices/onfi/InterfaceECCencoder.bsv
+./devices/ecc
+./security/rot_puf_demo
+--- security/ tree ---
+security:
+total 28
+drwxr-xr-x  7 hariom hariom 4096 Dec 19 09:55 .
+drwxr-xr-x 29 hariom hariom 4096 Dec 19 19:04 ..
+drwxr-xr-x  2 hariom hariom 4096 Dec 19 09:55 bms_safety_ref
+drwxr-xr-x  2 hariom hariom 4096 Dec 19 09:55 foc_ref
+drwxr-xr-x  2 hariom hariom 4096 Dec 19 09:55 pmp_demo
+drwxr-xr-x  2 hariom hariom 4096 Dec 19 09:55 rot_puf_demo
+drwxr-xr-x  2 hariom hariom 4096 Dec 19 09:55 vega_ecosystem
+
+security/bms_safety_ref:
+total 12
+drwxr-xr-x 2 hariom hariom 4096 Dec 19 09:55 .
+drwxr-xr-x 7 hariom hariom 4096 Dec 19 09:55 ..
+-rw-r--r-- 1 hariom hariom  446 Dec 19 09:55 README.md
+
+security/foc_ref:
+total 12
+drwxr-xr-x 2 hariom hariom 4096 Dec 19 09:55 .
+drwxr-xr-x 7 hariom hariom 4096 Dec 19 09:55 ..
+-rw-r--r-- 1 hariom hariom  400 Dec 19 09:55 README.md
+
+security/pmp_demo:
+total 32
+drwxr-xr-x 2 hariom hariom 4096 Dec 19 09:55 .
+drwxr-xr-x 7 hariom hariom 4096 Dec 19 09:55 ..
+-rwxr-xr-x 1 hariom hariom  659 Dec 19 09:55 build.sh
+-rw-r--r-- 1 hariom hariom  632 Dec 19 09:55 link.ld
+-rw-r--r-- 1 hariom hariom 2176 Dec 19 09:55 pmp_demo.S
+-rwxr-xr-x 1 hariom hariom 6608 Dec 19 09:55 pmp_demo.elf
+-rw-r--r-- 1 hariom hariom  982 Dec 19 09:55 pmp_demo.log
+
+security/rot_puf_demo:
+total 12
+drwxr-xr-x 2 hariom hariom 4096 Dec 19 09:55 .
+drwxr-xr-x 7 hariom hariom 4096 Dec 19 09:55 ..
+-rw-r--r-- 1 hariom hariom  423 Dec 19 09:55 README.md
+
+security/vega_ecosystem:
+total 12
+drwxr-xr-x 2 hariom hariom 4096 Dec 19 09:55 .
+drwxr-xr-x 7 hariom hariom 4096 Dec 19 09:55 ..
+-rw-r--r-- 1 hariom hariom  397 Dec 19 09:55 README.md
